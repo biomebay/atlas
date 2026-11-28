@@ -11,7 +11,7 @@ export const Logotype = () => {
     >
       <img src="/favicon-full.png" width={40} height={40} alt="" className="min-w-10 w-10 max-h-10 min-h-10" />
       <Typography className="font-[PIXY] self-end text-3xl">
-        Fasberry
+        Biomebay
       </Typography>
     </Link>
   )

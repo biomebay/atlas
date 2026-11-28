@@ -3,7 +3,7 @@ import vikeReact from "vike-react/config";
 import type { Config } from "vike/types";
 
 export default {
-	title: "Fasberry",
+	title: "Biomebay",
 	extends: [vikeReact],
 	reactStrictMode: false,
 	passToClient: ["snapshot", "locale"],

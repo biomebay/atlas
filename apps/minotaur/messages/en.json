@@ -134,15 +134,15 @@
   "index": {
     "page": {
       "title": "Home",
-      "description": "Official application of the Fasberry Minecraft project. Genre: RP, RPG, semi-vanilla. 1.20.1+. Server versions are on the site. Play at: {IP}"
+      "description": "Official application of the Biomebay Minecraft project. Genre: RP, RPG, semi-vanilla. 1.20.1+. Server versions are on the site. Play at: {IP}"
     },
     "news": "News",
     "latest-events": "Latest events",
     "lands": "Server territories",
     "intro": {
       "title": "Welcome!",
-      "subtitle": "Fasberry Project",
-      "description": "Join the Fasberry community, grow, and spend time in a warm and friendly environment!",
+      "subtitle": "Biomebay Project",
+      "description": "Join the Biomebay community, grow, and spend time in a warm and friendly environment!",
       "actionButton": "Start playing",
       "statusLabel": "playing now"
     },
@@ -151,11 +151,11 @@
   "auth": {
     "page": {
       "title": "Authorization",
-      "description": "Join the best Minecraft project. Registration on the Fasberry project",
-      "heading": "Fasberry account",
+      "description": "Join the best Minecraft project. Registration on the Biomebay project",
+      "heading": "Biomebay account",
       "subheading": "Sign in or create an account to play and manage your purchases. Server address: play.fasberry.fun.",
       "brand-title": "Welcome!",
-      "brand-description": "Join the Fasberry community: play, chat and grow with us.",
+      "brand-description": "Join the Biomebay community: play, chat and grow with us.",
       "online": "playing now",
       "rules": "Project rules",
       "support": "Support"
@@ -174,7 +174,7 @@
       },
       "qr": {
         "steps": {
-          "1": "1. Open Fasberry on your phone and sign in",
+          "1": "1. Open Biomebay on your phone and sign in",
           "2": "2. Open Settings > Devices > Link a device",
           "3": "3. Point your phone at the QR code on the screen"
         },
@@ -198,7 +198,7 @@
       }
     },
     "register": {
-      "success": "You have successfully registered on the Fasberry project!",
+      "success": "You have successfully registered on the Biomebay project!",
       "toLogin": "Go to login",
       "placeholders": {
         "findoutOther": "For example: Telegram channel",
@@ -269,7 +269,7 @@
       "game": {
         "title": "Through the game",
         "description": "If the launcher or the game still signs you in, change the password in settings.",
-        "step-1": "Open the Fasberry launcher settings.",
+        "step-1": "Open the Biomebay launcher settings.",
         "step-2": "Find the password change and enter your current password.",
         "step-3": "Choose a new password and repeat it.",
         "note": "If you do not remember the current password, this way will not work."
@@ -379,9 +379,9 @@
     },
     "meta": {
       "title": "{type} rating — {server}",
-      "description": "Fasberry rating: {type} — {server}. The top players, scores and stats update automatically."
+      "description": "Biomebay rating: {type} — {server}. The top players, scores and stats update automatically."
     },
-    "intro": "Playtime, economy, lands, parkour, wiki and referrals - every Fasberry rating in one place."
+    "intro": "Playtime, economy, lands, parkour, wiki and referrals - every Biomebay rating in one place."
   },
   "land": {
     "not-found": "It seems this region no longer exists",
@@ -414,7 +414,7 @@
     "color-codes": "Color codes: &0-&f, &l, &o, &n, &m",
     "page": {
       "description": "{name} land. Created {date}. Members: {count}",
-      "keywords": "{name}, fasberry, fasberry page, land, fasberry land"
+      "keywords": "{name}, biomebay, biomebay page, land, biomebay land"
     }
   },
   "default": {
@@ -513,7 +513,7 @@
     },
     "page": {
       "description": "Player {nickname} profile. Role: {group}. Playing since {reg}. Last login: {login}.",
-      "keywords": "{nickname}, fasberry, fasberry page, player profile"
+      "keywords": "{nickname}, biomebay, biomebay page, player profile"
     },
     "groups": {
       "default": "Player",
@@ -537,7 +537,7 @@
   "store": {
     "page": {
       "title": "Store",
-      "description": "Support the Fasberry project by purchasing ranks, unique items, and in-game currency. Enhance your gameplay and help the project grow!"
+      "description": "Support the Biomebay project by purchasing ranks, unique items, and in-game currency. Enhance your gameplay and help the project grow!"
     },
     "title": "Store",
     "buy": "Buy",
@@ -778,7 +778,7 @@
   "map": {
     "page": {
       "title": "Map",
-      "description": "Interactive Fasberry world map: players, markers and builds"
+      "description": "Interactive Biomebay world map: players, markers and builds"
     },
     "title": "Map",
     "goTo": "Open map",
@@ -807,7 +807,7 @@
   "news": {
     "page": {
       "title": "News",
-      "description": "Fasberry project news"
+      "description": "Biomebay project news"
     },
     "sort": "Sort",
     "filters": {
@@ -1219,7 +1219,7 @@
   "home": {
     "hero": {
       "welcome": "Welcome back, {nickname}",
-      "brand": "Fasberry",
+      "brand": "Biomebay",
       "title_user": "Your adventure continues",
       "title_guest": "A world you build yourself",
       "text_user": "Tasks, referrals and your land - all in one place. Join the game or catch up on the news.",

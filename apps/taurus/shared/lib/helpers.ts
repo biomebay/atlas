@@ -20,9 +20,9 @@ export const getLauncherDownloadUrl = (platform: LauncherPlatform) =>
 
 /**
  * Title suffix. A title that already carries the brand stays as is, so the
- * landing page can lead with the keyword instead of repeating "Fasberry".
+ * landing page can lead with the keyword instead of repeating "Biomebay".
  */
 export const wrapTitle = (title: string) =>
-  /fasberry/i.test(title) ? title : `${title} - Fasberry`
+  /biomebay/i.test(title) ? title : `${title} - Biomebay`
 
 export const isError = (e: Error | unknown): e is Error => e instanceof Error;

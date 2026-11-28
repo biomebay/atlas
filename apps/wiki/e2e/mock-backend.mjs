@@ -1,7 +1,7 @@
 import http from 'node:http';
 
 /**
- * Stand-in for the Fasberry backend during e2e runs: it answers `/wiki/access` from the
+ * Stand-in for the Biomebay backend during e2e runs: it answers `/wiki/access` from the
  * `e2e-role` cookie, so a test can be an editor, a reader or an anonymous visitor.
  */
 const AVATAR = 'https://volume.fasberry.fun/avatars/distribate-sr-distribate-ffPT.png';

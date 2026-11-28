@@ -53,7 +53,7 @@ the shared `general` database.
 ## Scripts
 
 ```bash
-pnpm sync:wiki                    # Fasberry backend -> PostgreSQL (bisquite)
+pnpm sync:wiki                    # Biomebay backend -> PostgreSQL (bisquite)
 pnpm sync:wiki --force            # also overwrite pages edited in the editor
 pnpm sync:wiki --server muffin    # write the same backend content into another server
 pnpm db:import                    # content/seed.json -> PostgreSQL

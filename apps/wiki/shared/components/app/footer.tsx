@@ -61,7 +61,7 @@ export async function Footer() {
             className="size-10 shrink-0 object-contain"
           />
           <span className="flex items-baseline gap-1.5 self-end font-[PIXY] text-3xl">
-            Fasberry
+            Biomebay
             <span className="relative top-[0.16em] text-base text-neutral-400">wiki</span>
           </span>
         </a>

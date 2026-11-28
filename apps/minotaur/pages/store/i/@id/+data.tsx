@@ -15,7 +15,7 @@ function metadata(
   const title = wrapTitle(item.title).slice(0, 64)
   const description = item.description ?? "";
   const image = item.imageUrl
-  const keywords = `${item.title}, fasberry, fasberry page, store, marketplace, item`
+  const keywords = `${item.title}, biomebay, biomebay page, store, marketplace, item`
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",

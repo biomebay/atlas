@@ -87,7 +87,7 @@ The app lives in the pnpm workspace, so the build context is the repository root
 `apps/wiki` and there is no local config, so `pnpm lint` here checks nothing.
 
 Everything host-side - service and container names, ports, routes, rollout and
-rollback - is owned by the infrastructure repository (`ProjectFasberry/infra`).
+rollback - is owned by the infrastructure repository (`biomebay/infra`).
 A rollback pins `:sha-<commit>` there instead of rebuilding. Do not run compose
 or any host command from this checkout.
 

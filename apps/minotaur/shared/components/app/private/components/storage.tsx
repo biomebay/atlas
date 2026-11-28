@@ -1,5 +1,5 @@
 import { reatomComponent } from "@reatom/npm-react";
-import { createStorageView } from "@projectfasberry/storage/react";
+import { createStorageView } from "@distribate/storage/react";
 import type { Ctx } from "@reatom/framework";
 import { createStorageModel } from "../models/storage.model";
 import { dayjs } from "@/shared/lib/dayjs";

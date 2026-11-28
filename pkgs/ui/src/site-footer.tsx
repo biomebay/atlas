@@ -45,7 +45,7 @@ function SocialIcon({ icon }: { icon: SiteFooterSocial["icon"] }) {
 }
 
 /**
- * Footer shared by the Fasberry apps: the same structure, columns and rhythm
+ * Footer shared by the Biomebay apps: the same structure, columns and rhythm
  * everywhere, each app passes its own logo and the links it can reach. A dark
  * green band, so it looks the same on a light and on a dark page.
  */

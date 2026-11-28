@@ -72,7 +72,7 @@
 		"@inlang/cli": "3.0.0",
 		"@inlang/paraglide-js": "2.18.0",
 		"@neodx/svg": "0.8.0",
-		"@projectfasberry/storage": "0.3.0",
+		"@distribate/storage": "0.3.0",
 		"@repo/config-biome": "workspace:*",
 		"@repo/config-typescript": "workspace:*",
 		"@repo/shared": "workspace:*",

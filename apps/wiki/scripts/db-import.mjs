@@ -137,7 +137,7 @@ async function main() {
     await upsertPage(db, {
       server: DEFAULT_SERVER,
       slug,
-      title: data.title || slug || 'Fasberry Wiki',
+      title: data.title || slug || 'Biomebay Wiki',
       description: data.description || '',
       html,
       markdown: htmlToMarkdown(html),

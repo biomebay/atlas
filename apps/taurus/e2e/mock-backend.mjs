@@ -1,7 +1,7 @@
 import http from 'node:http';
 
 /**
- * Fasberry api stand-in for the landing e2e run. Only the endpoints the pages read on
+ * Biomebay api stand-in for the landing e2e run. Only the endpoints the pages read on
  * load are answered; everything else 404s, so an unexpected call is visible in the test.
  */
 const routes = {

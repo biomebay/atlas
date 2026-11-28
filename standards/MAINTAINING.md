@@ -66,7 +66,7 @@ Container apps (`minotaur`, `taurus`, `wiki`) are built by GitHub Actions only:
   minutes). It pulls the configured services and recreates a container only when
   the digest changed.
 - Repo secrets: `REGISTRY_USERNAME`, `REGISTRY_PASSWORD`; `NODE_AUTH_TOKEN` only
-  when private `@projectfasberry` packages are installed (passed as the BuildKit
+  when private `@distribate` packages are installed (passed as the BuildKit
   secret `npm_token`).
 - Public URLs for the client bundles come from GitHub repo variables
   (`VITE_API_URL`, `VITE_APP_URL`, `VITE_PANEL_API_URL` for minotaur,

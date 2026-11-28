@@ -162,7 +162,7 @@ export const Header = () => {
       style={{ "background-size": '160px', "background-image": `url(${bgImage})` }}
     >
       <Link href="/" class="bg-transparent cursor-pointer relative top-3">
-        <img src={logoImage} draggable={false} width={224} height={64} title="Fasberry" alt="Fasberry" />
+        <img src={logoImage} draggable={false} width={224} height={64} title="Biomebay" alt="Biomebay" />
       </Link>
       <div class="absolute inset-y-0 left-1/2 hidden -translate-x-1/2 items-center gap-8 xl:flex">
         <For each={createMainHeaderLinks()}>

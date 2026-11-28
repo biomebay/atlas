@@ -23,7 +23,7 @@ const schema = z
       .transform((value) => value === '1'),
     /** Backend endpoint that answers whether the current cookie may edit. */
     WIKI_AUTH_CHECK_URL: z.url().optional(),
-    /** Public Fasberry api, read for the server switcher. */
+    /** Public Biomebay api, read for the server switcher. */
     WIKI_API_URL: z.url().default('https://api.fasberry.fun'),
   })
   .superRefine((value, ctx) => {

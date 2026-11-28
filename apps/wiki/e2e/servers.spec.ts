@@ -61,7 +61,7 @@ test.describe('servers', () => {
     await page.goto('/armor');
     const footer = page.locator('footer');
     await footer.scrollIntoViewIfNeeded();
-    await expect(footer).toContainText('Fasberry');
+    await expect(footer).toContainText('Biomebay');
     await expect(footer).toContainText('wiki');
     await expect(footer).toContainText('О проекте');
   });

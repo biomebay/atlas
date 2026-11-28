@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Sync of the Fasberry wiki with the backend.
+ * Sync of the Biomebay wiki with the backend.
  *
  *   pnpm sync:wiki
  *   pnpm sync:wiki --force          # also overwrite pages edited in the editor

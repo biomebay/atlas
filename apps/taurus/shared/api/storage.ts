@@ -1,4 +1,4 @@
-import type { StorageApi, StorageBucket, StorageObjectPage } from "@projectfasberry/storage"
+import type { StorageApi, StorageBucket, StorageObjectPage } from "@distribate/storage"
 import { mainClient } from "./client"
 
 /**

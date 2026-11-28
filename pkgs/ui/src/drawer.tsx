@@ -33,7 +33,7 @@ type DrawerRootProps = PropsWithChildren<{
 }>;
 
 /**
- * Bottom sheet shell shared by the Fasberry apps: the same geometry, backdrop and
+ * Bottom sheet shell shared by the Biomebay apps: the same geometry, backdrop and
  * grabber as the minotaur drawer. Colours come from the app through `className`,
  * so it works with the neutral palette and with the fumadocs tokens.
  */

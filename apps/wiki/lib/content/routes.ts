@@ -1,7 +1,7 @@
 import { createGetUrl } from 'fumadocs-core/source';
 import { pagePath } from '@/lib/content/default-server';
 
-export const appName = 'Fasberry Wiki';
+export const appName = 'Biomebay Wiki';
 export const docsImageRoute = '/og/docs';
 export const docsContentRoute = '/llms.mdx/docs';
 

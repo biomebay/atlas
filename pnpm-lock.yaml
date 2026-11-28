@@ -171,6 +171,9 @@ importers:
         specifier: 4.2.1
         version: 4.2.1
     devDependencies:
+      '@distribate/storage':
+        specifier: 0.3.0
+        version: 0.3.0(@reatom/framework@3.4.68)(@reatom/npm-react@3.10.6(react@19.3.1))(react@19.3.1)
       '@inlang/cli':
         specifier: 3.0.0
         version: 3.0.0
@@ -180,9 +183,6 @@ importers:
       '@neodx/svg':
         specifier: 0.8.0
         version: 0.8.0(prettier@3.8.4)
-      '@projectfasberry/storage':
-        specifier: 0.3.0
-        version: 0.3.0(@reatom/framework@3.4.68)(@reatom/npm-react@3.10.6(react@19.3.1))(react@19.3.1)
       '@repo/config-biome':
         specifier: workspace:*
         version: link:../../pkgs/config-biome
@@ -255,7 +255,7 @@ importers:
       '@corvu/drawer':
         specifier: 0.2.4
         version: 0.2.4(solid-js@1.9.13)
-      '@projectfasberry/storage':
+      '@distribate/storage':
         specifier: 0.3.0
         version: 0.3.0(@reatom/framework@3.4.68)(@reatom/npm-react@3.10.6(react@19.3.1))(react@19.3.1)
       '@reatom/framework':
@@ -860,6 +860,18 @@ packages:
       '@reatom/effects':
         optional: true
       '@tanstack/react-router':
+        optional: true
+
+  '@distribate/storage@0.3.0':
+    resolution: {integrity: sha512-z1W5a7zHIds/k0rmrltLMPlZUyIh+bOwr/BZcMYaWThIulP7h218CE8OOXYd80CpC4d7VJg4opYBOlcoiL2y4g==}
+    peerDependencies:
+      '@reatom/framework': '>=3.4'
+      '@reatom/npm-react': '>=3.10'
+      react: '>=18'
+    peerDependenciesMeta:
+      '@reatom/npm-react':
+        optional: true
+      react:
         optional: true
 
   '@drizzle-team/brocli@0.10.2':
@@ -1954,18 +1966,6 @@ packages:
 
   '@polka/url@1.0.0-next.29':
     resolution: {integrity: sha512-wwQAWhWSuHaag8c4q/KN/vCoeOJYshAIvMQwD4GpSb3OiZklFfvAgmj0VCBBImRpuF/aFgIRzllXlVX93Jevww==}
-
-  '@projectfasberry/storage@0.3.0':
-    resolution: {integrity: sha512-IWIHpHmMSpYBcGFQuUIUIlscsf/eYC4vjSi5GLURj7PchtH65mekzqdUiN3fxpVyWNUp9eJuMP479QXn+2OAvA==}
-    peerDependencies:
-      '@reatom/framework': '>=3.4'
-      '@reatom/npm-react': '>=3.10'
-      react: '>=18'
-    peerDependenciesMeta:
-      '@reatom/npm-react':
-        optional: true
-      react:
-        optional: true
 
   '@reatom/async@3.16.10':
     resolution: {integrity: sha512-HxZwS7EydTcBKoKd3Z2VIi0O8YjJrkYWLSH0wxEPUhZcuWILjyuYSFBSAq4wFFkvQlbh9L7g6T4hr7lhQDhkbA==}
@@ -6542,6 +6542,13 @@ snapshots:
     optionalDependencies:
       '@reatom/effects': 3.11.3
 
+  '@distribate/storage@0.3.0(@reatom/framework@3.4.68)(@reatom/npm-react@3.10.6(react@19.3.1))(react@19.3.1)':
+    dependencies:
+      '@reatom/framework': 3.4.68
+    optionalDependencies:
+      '@reatom/npm-react': 3.10.6(react@19.3.1)
+      react: 19.3.1
+
   '@drizzle-team/brocli@0.10.2': {}
 
   '@emnapi/core@1.10.0':
@@ -7373,13 +7380,6 @@ snapshots:
       playwright: 1.55.0
 
   '@polka/url@1.0.0-next.29': {}
-
-  '@projectfasberry/storage@0.3.0(@reatom/framework@3.4.68)(@reatom/npm-react@3.10.6(react@19.3.1))(react@19.3.1)':
-    dependencies:
-      '@reatom/framework': 3.4.68
-    optionalDependencies:
-      '@reatom/npm-react': 3.10.6(react@19.3.1)
-      react: 19.3.1
 
   '@reatom/async@3.16.10':
     dependencies:

@@ -1,6 +1,6 @@
 # Project map for agents
 
-Fasberry wiki: Next.js 16 (App Router) + Fumadocs UI, content in PostgreSQL, editor built on TipTap,
+Biomebay wiki: Next.js 16 (App Router) + Fumadocs UI, content in PostgreSQL, editor built on TipTap,
 state on Reatom v3. It lives at `https://wiki.fasberry.fun`; the wiki sits at the domain root and
 is split by server: `/` and `/<slug>` are the default server (`bisquite`), `/<server>/<slug>` is
 another one, for example `/muffin/armor`.

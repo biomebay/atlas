@@ -10,7 +10,7 @@ const landing = env.VITE_LANDING_ENDPOINT
 const organizationLd = {
   "@context": "https://schema.org",
   "@type": "Organization",
-  name: "Fasberry",
+  name: "Biomebay",
   url: landing,
   logo: image,
 }
@@ -18,7 +18,7 @@ const organizationLd = {
 const websiteLd = {
   "@context": "https://schema.org",
   "@type": "WebSite",
-  name: "Fasberry",
+  name: "Biomebay",
   url: landing,
   inLanguage: "ru",
 }
@@ -30,25 +30,25 @@ export default function HeadDefault() {
       <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
       <link rel="shortcut icon" href="/favicon.ico" />
       <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-      <meta name="apple-mobile-web-app-title" content="Fasberry" />
+      <meta name="apple-mobile-web-app-title" content="Biomebay" />
       <link rel="manifest" href="/site.webmanifest" />
-      <meta name="author" content="Fasberry Team" />
+      <meta name="author" content="Biomebay Team" />
       <meta name="format-detection" content="email=yes, address=yes, telephone=yes" />
       <meta name="description" content={translate["pages.global.description"]()} />
-      <meta property="og:title" content="Fasberry" />
+      <meta property="og:title" content="Biomebay" />
       <meta property="og:description" content={translate["pages.global.description-global"]()} />
       <meta property="og:locale" content="ru_RU" />
       <meta property="og:type" content="website" />
       <meta property="og:site_name" content={translate["pages.global.site_name"]()} />
       <meta property="og:image" content={image} />
       <meta property="og:image:type" content="image/png" />
-      <meta property="og:image:alt" content="Fasberry — майнкрафт-проект" />
+      <meta property="og:image:alt" content="Biomebay — майнкрафт-проект" />
       <meta property="og:image:width" content="1200" />
       <meta property="og:image:height" content="630" />
-      <meta name="twitter:title" content="Fasberry" />
+      <meta name="twitter:title" content="Biomebay" />
       <meta name="twitter:description" content={translate["pages.global.description-global"]()} />
       <meta name="twitter:image" content={image} />
-      <meta name="twitter:image:alt" content="Fasberry — майнкрафт-проект" />
+      <meta name="twitter:image:alt" content="Biomebay — майнкрафт-проект" />
       <meta property="twitter:image:type" content="image/png" />
       <meta property="twitter:image:width" content="1200" />
       <meta property="twitter:image:height" content="630" />

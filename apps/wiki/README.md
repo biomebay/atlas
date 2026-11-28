@@ -1,4 +1,4 @@
-# Fasberry Wiki
+# Biomebay Wiki
 
 Project wiki at `https://wiki.fasberry.fun`: server mechanics, economy and
 accounts. Articles live in PostgreSQL and are rendered on every request, so an
@@ -29,7 +29,7 @@ Push to `main`.
 `ssh i-m '/opt/main/fasberry deploy prod wiki'`. `NEXT_PUBLIC_SITE_URL` is baked
 at build time, database/auth settings are read at runtime, and rollback pins
 `:sha-<commit>` in the host compose. Registry, routes and rollout belong to
-`ProjectFasberry/infra`.
+`biomebay/infra`.
 
 ## Development
 

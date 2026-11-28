@@ -20,7 +20,7 @@ const bytea = customType<{ data: Buffer; driverData: Buffer }>({
 
 /**
  * Wiki content, one page per server. Tables are prefixed with `wiki_` so the
- * database can be shared with other Fasberry services. Migrations live in
+ * database can be shared with other Biomebay services. Migrations live in
  * `drizzle/` and are applied by `lib/db/index.ts` on start, so this file is the
  * single source of truth.
  *

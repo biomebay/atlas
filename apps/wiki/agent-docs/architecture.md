@@ -94,7 +94,7 @@ editor saves show up without a restart.
 ## Data flow
 
 ```
-Fasberry backend --pnpm sync:wiki [--server]--> PostgreSQL --> getPageTree(server) --> sidebar
+Biomebay backend --pnpm sync:wiki [--server]--> PostgreSQL --> getPageTree(server) --> sidebar
 content/seed.json --pnpm db:import--> PostgreSQL --> getPage(server, slug) --> page
 editor --PUT /api/wiki/pages/<slug>?server=--> wiki_pages + wiki_revisions (one transaction) --> page
 ```

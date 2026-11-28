@@ -28,7 +28,7 @@ export async function data(pageCtx: PageContextServer): Promise<Data> {
   const gameLd = {
     "@context": "https://schema.org",
     "@type": "VideoGame",
-    name: "Fasberry",
+    name: "Biomebay",
     url: getUrl(pageCtx),
     description,
     genre: ["Sandbox", "Survival", "MMORPG"],

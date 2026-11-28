@@ -1,6 +1,6 @@
 # AGENTS.md - working in minotaur
 
-Minotaur is the Fasberry web app (`app.fasberry.fun`) built on Vike + React 19,
+Minotaur is the Biomebay web app (`app.fasberry.fun`) built on Vike + React 19,
 Reatom v3, Tailwind v4 and Ark UI. The rules in
 [`atlas/AGENTS.md`](../../AGENTS.md) apply here and take precedence; this file
 adds only minotaur specifics.

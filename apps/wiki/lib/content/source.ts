@@ -70,7 +70,7 @@ function createSource(server: string) {
         files.push({
           type: 'meta',
           path: 'meta.json',
-          data: { title: 'Fasberry Wiki', pages: meta },
+          data: { title: 'Biomebay Wiki', pages: meta },
         });
         return files;
       },

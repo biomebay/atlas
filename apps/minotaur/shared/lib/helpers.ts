@@ -5,7 +5,7 @@ export const getApiMiscRoute = (path: string) => `${env.VITE_API_URL}/misc/${pat
 export const getApiHost = () => new URL(env.VITE_API_URL).hostname;
 export const getIsMobile = (ua: string) => /Mobile|Android|iPhone|iPad/i.test(ua);
 
-export const wrapTitle = (i: string) => `Fasberry > ${i}`;
+export const wrapTitle = (i: string) => `Biomebay > ${i}`;
 
 type CreateWs = {
   host: string;

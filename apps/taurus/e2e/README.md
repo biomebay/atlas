@@ -1,7 +1,7 @@
 # End-to-end tests
 
 The landing is server rendered, so the suite drives it through real HTTP requests against
-`vike dev` with a mocked Fasberry api: pages, the api-backed lists and the redirects from
+`vike dev` with a mocked Biomebay api: pages, the api-backed lists and the redirects from
 `renderer/+config.ts`. No production service is touched.
 
 ```bash

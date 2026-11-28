@@ -39,7 +39,7 @@ reads `$servers` / `$serverSlugs` from Reatom, seeded by the layout through `Ser
 derives the current server from `usePathname`, so no props cross the fumadocs client boundary.
 
 `lib/ui/layout.tsx` defines `nav.title`: the `/favicon.svg` image at 40x40, the name
-`Fasberry` in PIXY and a small `wiki` under it (`subscript`), like on the main site. The same
+`Biomebay` in PIXY and a small `wiki` under it (`subscript`), like on the main site. The same
 file holds the Fumadocs translations (`i18nProvider(translations)`).
 
 ## Drawer
@@ -73,7 +73,7 @@ The same set as on `app.fasberry.fun`, stored in `public/`:
 `web-app-manifest-192x192.png`, `web-app-manifest-512x512.png`.
 
 Wired up in `metadata` (`app/layout.tsx`): `icons.icon` (ico + 96 png + svg),
-`icons.shortcut`, `icons.apple`, `manifest`, `appleWebApp.title = 'Fasberry'`.
+`icons.shortcut`, `icons.apple`, `manifest`, `appleWebApp.title = 'Biomebay'`.
 
 ## Theme switch
 

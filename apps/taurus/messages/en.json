@@ -16,7 +16,7 @@
   "servers": {
     "page": {
       "title": "Project Servers",
-      "description": "Fasberry modes: RP, RPG and survival - pick a server and start playing."
+      "description": "Biomebay modes: RP, RPG and survival - pick a server and start playing."
     },
     "status": {
       "online": "{count} online",
@@ -124,7 +124,7 @@
       "credits": "Credits",
       "team": "Team"
     },
-    "copyright": "Fasberry Project. Original rights belong to Mojang AB."
+    "copyright": "Biomebay Project. Original rights belong to Mojang AB."
   },
   "spawn-server": {
     "title": "Server Spawn",
@@ -280,7 +280,7 @@
       "steps": {
         "title": "How to start playing",
         "luckily-game": "Have a great game!",
-        "download": "Play through the Fasberry launcher: it picks the version, mods and textures for you. A third-party launcher works too: play.fasberry.fun, sign in with your password.",
+        "download": "Play through the Biomebay launcher: it picks the version, mods and textures for you. A third-party launcher works too: play.fasberry.fun, sign in with your password.",
         "download-windows": "Download for Windows",
         "download-macos": "Download for macOS",
         "download-hint": "Windows 10/11 x64. macOS is not available yet."
@@ -294,26 +294,26 @@
   },
   "pages": {
     "index": {
-      "title": "Minecraft project Fasberry",
-      "description": "Fasberry is a Minecraft project with vanilla survival, SMP and RP modes. Join through the Fasberry launcher or a third-party client with your password: several servers, cities, events and a friendly community."
+      "title": "Minecraft project Biomebay",
+      "description": "Biomebay is a Minecraft project with vanilla survival, SMP and RP modes. Join through the Biomebay launcher or a third-party client with your password: several servers, cities, events and a friendly community."
     },
     "gallery": {
       "title": "Gallery",
-      "description": "Fasberry gallery: screenshots of cities, events, builds and nature from the Minecraft project."
+      "description": "Biomebay gallery: screenshots of cities, events, builds and nature from the Minecraft project."
     },
     "global": {
-      "description": "The official page of the Fasberry Minecraft project. Different servers and modes. Play through the Fasberry launcher or with your password.",
+      "description": "The official page of the Biomebay Minecraft project. Different servers and modes. Play through the Biomebay launcher or with your password.",
       "description-global": "How many top Minecraft projects do you know? Now you know one more.",
-      "site_name": "Official website of the Fasberry Minecraft project."
+      "site_name": "Official website of the Biomebay Minecraft project."
     },
     "rules": {
       "title": "Rules",
-      "description": "Read the rules of the Fasberry project to ensure a fair and friendly game for all participants. Respect other players and follow the established code of conduct.",
-      "description-additional": "Rules of the Fasberry project for comfortable gameplay. Follow the established standards and maintain a friendly atmosphere!"
+      "description": "Read the rules of the Biomebay project to ensure a fair and friendly game for all participants. Respect other players and follow the established code of conduct.",
+      "description-additional": "Rules of the Biomebay project for comfortable gameplay. Follow the established standards and maintain a friendly atmosphere!"
     },
     "status": {
       "title": "Server status",
-      "description": "Live Fasberry server status: online players, availability and versions. Check the servers before joining.",
+      "description": "Live Biomebay server status: online players, availability and versions. Check the servers before joining.",
       "overview.title": "Status",
       "overview.players": "{count} playing",
       "overview.total-label": "Total:",
@@ -326,11 +326,11 @@
     },
     "support": {
       "title": "Support",
-      "description": "Help develop the Fasberry project by supporting us! Your contribution will go toward developing the project, improving the gaming experience, and creating unique content for players."
+      "description": "Help develop the Biomebay project by supporting us! Your contribution will go toward developing the project, improving the gaming experience, and creating unique content for players."
     },
     "start-play": {
       "title": "Start Playing",
-      "description": "Join the Fasberry community and help us grow! Your support matters."
+      "description": "Join the Biomebay community and help us grow! Your support matters."
     },
     "credits": {
       "title": "Credits"
@@ -480,7 +480,7 @@
     "items": {
       "1": {
         "question": "Do I need the launcher to play?",
-        "answer": "We recommend the Fasberry launcher: it downloads the version, mods and updates. Without it, join play.fasberry.fun from any 1.20.1+ client with your password."
+        "answer": "We recommend the Biomebay launcher: it downloads the version, mods and updates. Without it, join play.fasberry.fun from any 1.20.1+ client with your password."
       },
       "2": {
         "question": "Which Minecraft version do I need?",

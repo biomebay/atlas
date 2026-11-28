@@ -33,7 +33,7 @@ test.describe('landing pages', () => {
     for (const path of ['/support', '/gallery', '/credits', '/status', '/start']) {
       const { response, body } = await text(request, path);
       expect(response.status(), path).toBe(200);
-      expect(body, path).toContain('Fasberry');
+      expect(body, path).toContain('Biomebay');
     }
   });
 

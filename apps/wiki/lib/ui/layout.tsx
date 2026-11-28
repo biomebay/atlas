@@ -69,7 +69,7 @@ export function baseOptions(): BaseLayoutProps {
             className="size-10 shrink-0 object-contain"
           />
           <span className="flex items-baseline gap-1.5 self-end">
-            <span className="font-[PIXY] font-normal text-3xl">Fasberry</span>
+            <span className="font-[PIXY] font-normal text-3xl">Biomebay</span>
             <span className="relative top-[0.16em] font-[PIXY] font-normal text-base text-fd-muted-foreground">
               wiki
             </span>

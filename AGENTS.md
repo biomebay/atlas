@@ -115,7 +115,7 @@ manual: `ssh i-m '/opt/main/fasberry deploy prod <app>'`.
 
 ## Issue tracking
 
-Work is tracked in Plane (project Fasberry); the label and priority convention
+Work is tracked in Plane (project Biomebay); the label and priority convention
 is in `standards/PLANE.md`. Agent-created issues get `AI` plus the app label;
 audit batches include mid severity and above unless asked otherwise.
 
@@ -127,5 +127,5 @@ scope, and leave unrelated changes in the tree untouched.
 ## Infra boundary
 
 Host topology, compose files, Traefik, the registry and the rollout live in
-`ProjectFasberry/infra`. This repository builds and publishes images only: no host
+`biomebay/infra`. This repository builds and publishes images only: no host
 names, ports, paths or deploy commands belong here.

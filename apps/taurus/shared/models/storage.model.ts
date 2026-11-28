@@ -1,10 +1,10 @@
 import { action, atom, withAssign } from "@reatom/framework"
-import { createStorageModel as createBaseStorageModel } from "@projectfasberry/storage"
+import { createStorageModel as createBaseStorageModel } from "@distribate/storage"
 import { taurusStorageApi } from "@/shared/api/storage"
 
 /**
  * Bucket browser used by the site editor. The model comes from
- * `@projectfasberry/storage`; the view is ours because that package ships a
+ * `@distribate/storage`; the view is ours because that package ships a
  * React binding only.
  */
 export const {
