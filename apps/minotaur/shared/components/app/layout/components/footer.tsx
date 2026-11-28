@@ -55,8 +55,8 @@ export const Footer = reatomComponent(({ ctx }) => {
       links: [
         { label: translate["shared.footer.help.support"](), href: createLandingUrl("/support") },
         { label: translate["shared.footer.help.report"](), href: "/report" },
-        { label: translate["shared.footer.help.contacts"](), href: "/contacts" },
-        { label: translate["shared.footer.help.privacy"](), href: "/privacy" },
+        { label: translate["shared.footer.help.contacts"](), href: "https://api.fasberry.fun/misc/contacts" },
+        { label: translate["shared.footer.help.privacy"](), href: "https://api.fasberry.fun/misc/privacy" },
       ],
     },
   ]
