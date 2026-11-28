@@ -87,22 +87,26 @@
       "logotype": "Перейти на главную"
     },
     "footer": {
-      "about": {
-        "title": "О проекте",
+      "project": {
+        "title": "Проект",
         "news": "Новости",
-        "status": "Статус",
         "team": "Команда",
-        "report": "Сообщить о проблеме"
+        "servers": "Серверы",
+        "rules": "Правила"
       },
-      "info": {
-        "title": "Информация",
+      "game": {
+        "title": "Игра",
+        "map": "Карта мира",
+        "store": "Магазин",
+        "ratings": "Рейтинги",
+        "wiki": "Вики"
+      },
+      "help": {
+        "title": "Помощь",
+        "support": "Поддержка",
+        "report": "Сообщить о проблеме",
         "contacts": "Контакты",
         "privacy": "Конфиденциальность"
-      },
-      "resources": {
-        "title": "Ресурсы",
-        "status": "Статус серверов",
-        "faq": "FAQ"
       },
       "warning": "НЕ ЯВЛЯЕТСЯ ОФИЦИАЛЬНЫМ СЕРВИСОМ MINECRAFT. НЕ ОДОБРЕНО И НЕ СВЯЗАНО С MOJANG ИЛИ MICROSOFT."
     },
@@ -141,7 +145,7 @@
     "lands": "Территории сервера",
     "intro": {
       "title": "Добро пожаловать!",
-      "subtitle": "Biomebay Project",
+      "subtitle": "Biomebay",
       "description": "Присоединяйтесь к сообществу Biomebay, развивайтесь и проводите время в теплой и уютной компании!",
       "actionButton": "Начать играть",
       "statusLabel": "играют сейчас"

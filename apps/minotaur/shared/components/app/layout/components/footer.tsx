@@ -33,26 +33,30 @@ export const Footer = reatomComponent(({ ctx }) => {
 
   const columns: SiteFooterColumn[] = [
     {
-      title: translate["shared.footer.about.title"](),
+      title: translate["shared.footer.project.title"](),
       links: [
-        { label: translate["shared.footer.about.news"](), href: "/news" },
-        { label: translate["shared.footer.about.team"](), href: "/join" },
-        { label: translate["shared.footer.about.report"](), href: "/report" },
-        { label: translate["shared.footer.about.status"](), href: "https://status.fasberry.fun" },
+        { label: translate["shared.footer.project.news"](), href: "/news" },
+        { label: translate["shared.footer.project.team"](), href: "/join" },
+        { label: translate["shared.footer.project.servers"](), href: createLandingUrl("/servers") },
+        { label: translate["shared.footer.project.rules"](), href: createLandingUrl("/rules") },
       ],
     },
     {
-      title: translate["shared.footer.info.title"](),
+      title: translate["shared.footer.game.title"](),
       links: [
-        { label: translate["shared.footer.info.contacts"](), href: "/contacts" },
-        { label: translate["shared.footer.info.privacy"](), href: "/privacy" },
+        { label: translate["shared.footer.game.map"](), href: "/map" },
+        { label: translate["shared.footer.game.store"](), href: "/store" },
+        { label: translate["shared.footer.game.ratings"](), href: "/ratings" },
+        { label: translate["shared.footer.game.wiki"](), href: "https://wiki.fasberry.fun" },
       ],
     },
     {
-      title: translate["shared.footer.resources.title"](),
+      title: translate["shared.footer.help.title"](),
       links: [
-        { label: translate["shared.footer.resources.status"](), href: createLandingUrl("/status") },
-        { label: translate["shared.footer.resources.faq"](), href: createLandingUrl("/wiki") },
+        { label: translate["shared.footer.help.support"](), href: createLandingUrl("/support") },
+        { label: translate["shared.footer.help.report"](), href: "/report" },
+        { label: translate["shared.footer.help.contacts"](), href: "/contacts" },
+        { label: translate["shared.footer.help.privacy"](), href: "/privacy" },
       ],
     },
   ]

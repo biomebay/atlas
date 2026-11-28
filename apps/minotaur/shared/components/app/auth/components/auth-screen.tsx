@@ -29,7 +29,7 @@ export const AuthScreen = reatomComponent(({ ctx }) => {
             href="/report"
             className="text-green-400 duration-150 hover:text-green-300"
           >
-            {translate["shared.footer.about.report"]()}
+            {translate["shared.footer.help.report"]()}
           </Link>
         </p>
       </div>

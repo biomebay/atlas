@@ -25,11 +25,11 @@ export default function HeadDefault() {
       полу-ванильные сервера майнкрафта, полуванила майнкрафт, rp сервер майнкрафт, rpg сервер майнкрафт,
       rp rpg сервер майнкрафт, город в майнкрафте сервер, minecraft server, выживание, survival minecraft,
       survival, smp, biomebay project, minecraft biomebay, minecraft server play"/>
-      <meta name="author" content="Biomebay Project Team" />
+      <meta name="author" content="Biomebay Team" />
       <meta name="format-detection" content="email=yes, address=yes, telephone=yes" />
       <meta property="og:locale" content={ogLocale} />
       <meta property="og:type" content="website" />
-      <meta property="og:site_name" content="Biomebay Project" />
+      <meta property="og:site_name" content="Biomebay" />
       <link rel="preconnect" href="https://fonts.googleapis.com" />
       <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
       <link

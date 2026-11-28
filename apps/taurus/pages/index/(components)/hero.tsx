@@ -36,7 +36,7 @@ export const HeroSection = () => {
             <div class="flex flex-col items-start justify-center w-full">
               <BlockTitle
                 id="hero"
-                fallback="Biomebay Project"
+                fallback="Biomebay"
                 as="h1"
                 class={sectionVariantChild().title({ className: "text-pink-300" })}
               />

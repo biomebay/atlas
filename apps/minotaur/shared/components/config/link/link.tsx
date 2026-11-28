@@ -18,14 +18,15 @@ const withLocale = (href: string, locale?: string) => {
 export const Link = ({ href, locale, className, active, ...props }: LinkProps) => {
   const pageCtx = usePageContext();
   const pathname = pageCtx.urlPathname ?? "/";
+  const isExternal = /^(https?:)?\/\//i.test(href);
 
-  const finalHref = withLocale(href, locale);
+  const finalHref = isExternal ? href : withLocale(href, locale);
 
   const normalizedPathname = normalize(pathname);
   const normalizedHref = normalize(finalHref);
 
   const isActive =
-    active ?? normalizedPathname === normalizedHref;
+    !isExternal && (active ?? normalizedPathname === normalizedHref);
 
   const isIdentity = normalizedPathname === normalizedHref;
 

@@ -87,22 +87,26 @@
       "logotype": "Go to homepage"
     },
     "footer": {
-      "about": {
-        "title": "About the project",
+      "project": {
+        "title": "Project",
         "news": "News",
-        "status": "Status",
         "team": "Team",
-        "report": "Report a problem"
+        "servers": "Servers",
+        "rules": "Rules"
       },
-      "info": {
-        "title": "Information",
+      "game": {
+        "title": "Game",
+        "map": "World map",
+        "store": "Store",
+        "ratings": "Ratings",
+        "wiki": "Wiki"
+      },
+      "help": {
+        "title": "Help",
+        "support": "Support",
+        "report": "Report a problem",
         "contacts": "Contacts",
         "privacy": "Privacy"
-      },
-      "resources": {
-        "title": "Resources",
-        "status": "Server status",
-        "faq": "FAQ"
       },
       "warning": "NOT AN OFFICIAL MINECRAFT SERVICE. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT."
     },
@@ -141,7 +145,7 @@
     "lands": "Server territories",
     "intro": {
       "title": "Welcome!",
-      "subtitle": "Biomebay Project",
+      "subtitle": "Biomebay",
       "description": "Join the Biomebay community, grow, and spend time in a warm and friendly environment!",
       "actionButton": "Start playing",
       "statusLabel": "playing now"
