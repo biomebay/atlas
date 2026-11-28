@@ -4,7 +4,7 @@ import { action, atom, withAssign } from "@reatom/framework"
  * Whether the editor wants to see the draft. Local to the browser, so the page
  * itself always renders published content and nothing depends on a query flag.
  */
-const STORAGE_KEY = "fasberry:site-edit"
+const STORAGE_KEY = "site-edit"
 
 export const siteEditMode = atom(null, "siteEditMode").pipe(
   withAssign((_, name) => ({

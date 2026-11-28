@@ -27,7 +27,7 @@ export function connectionConfig() {
 export async function openDb() {
   const client = new pg.Client({
     ...connectionConfig(),
-    application_name: 'fasberry-wiki-scripts',
+    application_name: 'wiki-scripts',
   });
   await client.connect();
   return { client, db: drizzle(client, { schema }) };

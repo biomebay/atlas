@@ -1,5 +1,5 @@
 {
-	"name": "fasberry-client",
+	"name": "atlas",
 	"private": true,
 	"scripts": {
 		"start": "pnpm --filter * start",

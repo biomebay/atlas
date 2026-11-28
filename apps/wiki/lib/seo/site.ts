@@ -23,7 +23,7 @@ export const SITE_KEYWORDS = [
 export const DEFAULT_OG_IMAGE = '/og/docs/image.png';
 export const OG_SIZE = { width: 1200, height: 630 };
 
-export const SOCIAL_LINKS = ['https://t.me/fasberry'];
+export const SOCIAL_LINKS = ['https://t.me/biomebay'];
 
 export const ORGANIZATION = {
   '@type': 'Organization',

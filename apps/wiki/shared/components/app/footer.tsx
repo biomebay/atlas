@@ -5,10 +5,6 @@ import { m } from '@/paraglide/messages';
 
 const LANDING = 'https://fasberry.fun';
 
-/**
- * Site footer shared with minotaur: the same component and columns, the logo
- * carries the `wiki` suffix. Server-rendered, so it follows the reading locale.
- */
 export async function Footer() {
   const locale = await getLocale();
 
@@ -44,7 +40,7 @@ export async function Footer() {
   const socials: SiteFooterSocial[] = [
     {
       label: m['footer.social.telegram']({}, { locale }),
-      href: 'https://t.me/fasberry',
+      href: 'https://t.me/biomebay',
       icon: 'telegram',
     },
   ];

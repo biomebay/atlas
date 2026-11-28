@@ -8,9 +8,9 @@ import { getServerEnv } from '@/lib/env/server';
 export type Database = NodePgDatabase<typeof schema>;
 
 type Global = typeof globalThis & {
-  __fasberryWikiPool?: pg.Pool;
-  __fasberryWikiDb?: Database;
-  __fasberryWikiReady?: Promise<void>;
+  __wikiPool?: pg.Pool;
+  __wikiDb?: Database;
+  __wikiReady?: Promise<void>;
 };
 
 /**
@@ -24,26 +24,26 @@ export function connectionConfig(): pg.PoolConfig {
 
 export function getPool() {
   const g = globalThis as Global;
-  if (g.__fasberryWikiPool) return g.__fasberryWikiPool;
+  if (g.__wikiPool) return g.__wikiPool;
 
   const pool = new pg.Pool({
     ...connectionConfig(),
     max: getServerEnv().poolMax,
     idleTimeoutMillis: 30_000,
     connectionTimeoutMillis: 5_000,
-    application_name: 'fasberry-wiki',
+    application_name: 'wiki',
   });
 
-  g.__fasberryWikiPool = pool;
+  g.__wikiPool = pool;
   return pool;
 }
 
 export function getDb(): Database {
   const g = globalThis as Global;
-  if (g.__fasberryWikiDb) return g.__fasberryWikiDb;
+  if (g.__wikiDb) return g.__wikiDb;
 
   const db = drizzle(getPool(), { schema });
-  g.__fasberryWikiDb = db;
+  g.__wikiDb = db;
   return db;
 }
 
@@ -63,13 +63,13 @@ export async function database(): Promise<Database> {
   const g = globalThis as Global;
   const db = getDb();
 
-  if (!g.__fasberryWikiReady) {
-    g.__fasberryWikiReady = runMigrations(db).catch((error) => {
-      g.__fasberryWikiReady = undefined;
+  if (!g.__wikiReady) {
+    g.__wikiReady = runMigrations(db).catch((error) => {
+      g.__wikiReady = undefined;
       throw error;
     });
   }
 
-  await g.__fasberryWikiReady;
+  await g.__wikiReady;
   return db;
 }

@@ -5,7 +5,7 @@ import { translate } from "../../locales/helpers";
 
 const APP_URL = env.VITE_APP_URL
 
-export const logoImage = getStaticObject("minecraft", "static/fasberry_logo.webp")
+export const logoImage = getStaticObject("minecraft", "static/biomebay_logo.webp")
 export const expImage = getStaticObject("minecraft", "icons/experience_big.webp")
 
 export type MainHeaderLink = {

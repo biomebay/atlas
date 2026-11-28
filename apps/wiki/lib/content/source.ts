@@ -99,10 +99,10 @@ function createSource(server: string) {
 
 type Source = ReturnType<typeof createSource>;
 
-const globalSources = globalThis as { __fasberryWikiSources?: Map<string, Source> };
+const globalSources = globalThis as { __wikiSources?: Map<string, Source> };
 
 export function getSource(server: string = DEFAULT_SERVER) {
-  const sources = (globalSources.__fasberryWikiSources ??= new Map());
+  const sources = (globalSources.__wikiSources ??= new Map());
   let source = sources.get(server);
   if (!source) {
     source = createSource(server);

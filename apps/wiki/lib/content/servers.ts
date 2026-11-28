@@ -20,7 +20,7 @@ const FALLBACK: Server[] = [{ id: DEFAULT_SERVER, name: 'Bisquite', mapUrl: null
 const CACHE_TTL = 5 * 60 * 1000;
 
 type Cache = { at: number; servers: Server[] };
-const globalCache = globalThis as { __fasberryWikiServers?: Cache };
+const globalCache = globalThis as { __wikiServers?: Cache };
 
 /**
  * Servers the wiki can show, from the public `/servers-with-map` endpoint. The api
@@ -28,7 +28,7 @@ const globalCache = globalThis as { __fasberryWikiServers?: Cache };
  * falls back to the default server so the wiki never goes down with the api.
  */
 export async function getServers(): Promise<Server[]> {
-  const cached = globalCache.__fasberryWikiServers;
+  const cached = globalCache.__wikiServers;
   if (cached && Date.now() - cached.at < CACHE_TTL) return cached.servers;
 
   let servers: Server[] = [];
@@ -65,6 +65,6 @@ export async function getServers(): Promise<Server[]> {
   // the default server comes first: it owns the unprefixed URLs
   servers.sort((a, b) => Number(b.id === DEFAULT_SERVER) - Number(a.id === DEFAULT_SERVER));
 
-  globalCache.__fasberryWikiServers = { at: Date.now(), servers };
+  globalCache.__wikiServers = { at: Date.now(), servers };
   return servers;
 }

@@ -7,5 +7,5 @@ import ky from 'ky';
 export const http = ky.create({
   timeout: 5000,
   retry: 0,
-  headers: { 'user-agent': 'fasberry-wiki' },
+  headers: { 'user-agent': 'wiki' },
 });

@@ -2,7 +2,7 @@ import { atom, withAssign } from "@reatom/framework";
 import { withSsr } from "./ssr";
 import type { Locale } from "@/paraglide/runtime";
 
-const WEATHER_COOKIE = "fasberry-weather"
+const WEATHER_COOKIE = "weather"
 const WEATHERS = ["clean", "rain", "snow"] as const
 
 type Weather = (typeof WEATHERS)[number]
