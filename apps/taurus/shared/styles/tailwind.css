@@ -63,6 +63,7 @@
     content: "";
     width: 100%;
     position: absolute;
+    left: 0;
     height: 50px;
     background-image: url("_VOLUME_URL/static/minecraft/static/borders.webp");
     background-size: 960px;
@@ -74,6 +75,7 @@
     content: "";
     width: 100%;
     position: absolute;
+    left: 0;
     height: 50px;
     background-image: url("_VOLUME_URL/static/minecraft/static/borders.webp");
     background-size: 960px;
@@ -85,6 +87,7 @@
     content: "";
     width: 100%;
     position: absolute;
+    left: 0;
     height: 50px;
     background-image: url("_VOLUME_URL/static/minecraft/static/borders.webp");
     background-size: 960px;
@@ -96,6 +99,7 @@
     content: "";
     width: 100%;
     position: absolute;
+    left: 0;
     height: 50px;
     background-image: url("_VOLUME_URL/static/minecraft/static/borders.webp");
     background-size: 960px;
@@ -107,6 +111,7 @@
     content: "";
     width: 100%;
     position: absolute;
+    left: 0;
     height: 50px;
     background-image: url("_VOLUME_URL/static/minecraft/static/borders.webp");
     background-size: 960px;
@@ -123,6 +128,7 @@
     content: "";
     width: 100%;
     position: absolute;
+    left: 0;
     height: 50px;
     background-image: url("_VOLUME_URL/static/minecraft/static/borders.webp");
     background-size: 960px;
@@ -134,6 +140,7 @@
     content: "";
     width: 100%;
     position: absolute;
+    left: 0;
     height: 50px;
     background-image: url("_VOLUME_URL/static/minecraft/static/borders.webp");
     background-size: 960px;
@@ -164,6 +171,7 @@
     content: "";
     width: 100%;
     position: absolute;
+    left: 0;
     height: 4px;
     background: linear-gradient(to bottom, #1b1b1b 0 2px, #333333 2px 100%);
     z-index: 22;
@@ -178,6 +186,7 @@
     content: "";
     width: 100%;
     position: absolute;
+    left: 0;
     height: 50px;
     background-image: url("_VOLUME_URL/static/minecraft/static/borders.webp");
     background-size: 960px;

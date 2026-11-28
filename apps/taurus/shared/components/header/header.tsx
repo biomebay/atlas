@@ -158,7 +158,7 @@ const HeaderItemMenu = (props: MainHeaderLink) => {
 export const Header = () => {
   return (
     <div
-      class={`header flex h-16 items-center justify-between fixed top-0 w-full bg-repeat-x bg-origin-border z-50 px-4 xl:absolute xl:px-8`}
+      class={`header flex h-16 items-center justify-between fixed top-0 w-full bg-repeat-x z-50 px-4 xl:absolute xl:px-8`}
       style={{ "background-size": '160px', "background-image": `url(${bgImage})` }}
     >
       <Link href="/" class="bg-transparent cursor-pointer flex items-center">
