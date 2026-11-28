@@ -158,10 +158,10 @@ const HeaderItemMenu = (props: MainHeaderLink) => {
 export const Header = () => {
   return (
     <div
-      class={`header flex items-center justify-between fixed top-0 w-full bg-repeat-x z-50 px-4 xl:absolute xl:px-8`}
+      class={`header flex h-16 items-center justify-between fixed top-0 w-full bg-repeat-x z-50 px-4 xl:absolute xl:px-8`}
       style={{ "background-size": '160px', "background-image": `url(${bgImage})` }}
     >
-      <Link href="/" class="bg-transparent cursor-pointer relative top-3">
+      <Link href="/" class="bg-transparent cursor-pointer flex items-center">
         <img src={logoImage} draggable={false} width={40} height={40} class="rounded-[10px]" title="Biomebay" alt="Biomebay" />
       </Link>
       <div class="absolute inset-y-0 left-1/2 hidden -translate-x-1/2 items-center gap-8 xl:flex">
