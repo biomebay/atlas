@@ -1,7 +1,7 @@
 # Plane
 
 Work for this repo is tracked in Plane: workspace **modkeep**, project
-**Biomebay** (`FASBERRY`). This file is the label/priority convention and the
+**Biomebay** (`BIOMEBAY`). This file is the label/priority convention and the
 short recipe for agents.
 
 ## Where things live
@@ -9,7 +9,7 @@ short recipe for agents.
 | Entity | Value | ID |
 |---|---|---|
 | Workspace | modkeep | `cc826215-1001-4f5d-a33d-474ff272a14e` |
-| Project | Biomebay (`FASBERRY`) | `a2c819ff-ba47-48eb-94b1-4d3156373eae` |
+| Project | Biomebay (`BIOMEBAY`) | `a2c819ff-ba47-48eb-94b1-4d3156373eae` |
 | Base API | `https://api.plane.so/api/v1/workspaces/modkeep` | `X-API-Key` header |
 
 Agent identity is `opencode-agent`, project role **contributor**: work items and
@@ -96,7 +96,7 @@ belong in the description; long analysis goes to a linked Plane page.
 - `labels` replaces the whole set on update; send the full list when changing it.
 - The rate limit is 60 requests per minute per API key. Batch ~10-15 writes per
   `execute` call; the sandbox has no timers, so rely on the gap between calls.
-- Identifiers are `FASBERRY-<n>`; `a2c819ff-...` is the project, not an issue.
+- Identifiers are `BIOMEBAY-<n>`; `a2c819ff-...` is the project, not an issue.
 - Items imported from Linear keep the old key in `external_id` (`MN-<n>`); use it
   to avoid creating a duplicate during or after the migration.
 - Deleting a work item needs the Admin role; a contributor can create, update,

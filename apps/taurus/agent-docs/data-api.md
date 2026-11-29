@@ -45,7 +45,7 @@ resolved with `getStaticAsset`; `toStaticKey` reverses it for edit mode.
 
 ## Edit mode
 
-Edit mode is client-only and lives in `localStorage` (`fasberry:site-edit`,
+Edit mode is client-only and lives in `localStorage` (`site-edit`,
 `shared/models/site-edit-mode.model.ts`); no query flag is involved. The page
 always renders published content; `EditProvider` (`shared/components/edit/`)
 fetches `/site/content/{page}?draft=1` with the browser cookie when an editor

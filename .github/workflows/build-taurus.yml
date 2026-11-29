@@ -83,7 +83,7 @@ jobs:
             echo "VITE_MAIN_DOMAIN=${VITE_MAIN_DOMAIN:-fasberry.fun}"
             echo "VITE_SUPPORT_EMAIL=${VITE_SUPPORT_EMAIL:-support@fasberry.fun}"
             echo "VITE_LANDING_ENDPOINT=${VITE_LANDING_ENDPOINT:-https://fasberry.fun}"
-            echo "PUBLIC_ENV__TG_NAME=${PUBLIC_ENV__TG_NAME:-fasberry}"
+            echo "PUBLIC_ENV__TG_NAME=${PUBLIC_ENV__TG_NAME:-biomebay}"
           } >> "$GITHUB_ENV"
 
       - name: Install dependencies

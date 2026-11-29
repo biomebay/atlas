@@ -12,7 +12,7 @@ const mockPort = process.env.MOCK_PORT ?? '4546';
 const env = {
   ...process.env,
   PUBLIC_ENV__API_URL: `http://127.0.0.1:${mockPort}`,
-  PUBLIC_ENV__TG_NAME: 'fasberry',
+  PUBLIC_ENV__TG_NAME: 'biomebay',
   VITE_LANDING_ENDPOINT: `http://127.0.0.1:${port}`,
   VITE_VOLUME_URL: 'https://volume.fasberry.fun',
   VITE_APP_URL: 'https://app.fasberry.fun',
