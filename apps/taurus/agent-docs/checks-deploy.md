@@ -51,7 +51,7 @@ Taurus ships as a container image, like the other container apps.
 - The image carries only `dist/`; `entrypoint.sh` runs
   `bun run ./dist/server/index.mjs`.
 - Rollout is manual on the host and belongs to the infra repo:
-  `ssh i-m '/opt/main/fasberry deploy prod taurus'`.
+  `ssh i-m '/opt/main/mc deploy prod taurus'`.
 - Rollback pins `prod/taurus:sha-<commit>` in the host compose file, not a rebuild.
 - Deploy only on an explicit request, from a tree whose changes are understood.
   Other apps may be dirty; do not include them.

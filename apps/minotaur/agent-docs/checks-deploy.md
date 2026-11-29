@@ -43,8 +43,8 @@ bun run gen:icons                     # regenerate the SVG sprite
   `registry.fasberry.fun/prod/minotaur:latest` and `:sha-<commit>`.
 - Only `main` is built.
 - Rollout is manual: after CI pushes, run
-  `ssh i-m '/opt/main/fasberry deploy prod minotaur'`. The
-  `fasberry-pull-update.timer` is not installed; do not edit the host or compose
+  `ssh i-m '/opt/main/mc deploy prod minotaur'`. The
+  `mc-pull-update.timer` is not installed; do not edit the host or compose
   files from a workstation.
 - Deploy only on an explicit request, from a clean tree, and report the image
   digest plus a health check.

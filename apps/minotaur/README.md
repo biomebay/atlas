@@ -16,7 +16,7 @@ See [SETUP.md](./SETUP.md).
 Images are built by `.github/workflows/build-minotaur.yml` on push to `main`.
 CI builds on `ubuntu-latest` and pushes
 `registry.fasberry.fun/prod/minotaur:latest` and `:sha-<commit>`. Rollout is
-manual: `ssh i-m '/opt/main/fasberry deploy prod minotaur'`.
+manual: `ssh i-m '/opt/main/mc deploy prod minotaur'`.
 
 ## Development
 

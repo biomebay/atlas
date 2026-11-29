@@ -104,7 +104,7 @@ filter for one app.
 Container apps (`minotaur`, `taurus`, `wiki`) deploy by push to `main`.
 `.github/workflows/build-<app>.yml` builds a `linux/amd64` image and pushes
 `registry.fasberry.fun/prod/<app>:latest` plus `:sha-<commit>`. Rollout is
-manual: `ssh i-m '/opt/main/fasberry deploy prod <app>'`.
+manual: `ssh i-m '/opt/main/mc deploy prod <app>'`.
 
 - Required repo secrets: `REGISTRY_USERNAME`, `REGISTRY_PASSWORD`; add
   `NODE_AUTH_TOKEN` only when the build installs private packages.

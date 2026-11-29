@@ -26,7 +26,7 @@ Content commands and storage are in [`agent-docs/data.md`](./agent-docs/data.md)
 Push to `main`.
 `.github/workflows/build-wiki.yml` builds `linux/amd64` and pushes
 `registry.fasberry.fun/prod/wiki:latest` plus `:sha-<commit>`. Rollout is manual:
-`ssh i-m '/opt/main/fasberry deploy prod wiki'`. `NEXT_PUBLIC_SITE_URL` is baked
+`ssh i-m '/opt/main/mc deploy prod wiki'`. `NEXT_PUBLIC_SITE_URL` is baked
 at build time, database/auth settings are read at runtime, and rollback pins
 `:sha-<commit>` in the host compose. Registry, routes and rollout belong to
 `biomebay/infra`.

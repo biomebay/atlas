@@ -73,7 +73,7 @@ pnpm --filter wiki type-check
 Deploys are pull-based: push to `main`.
 `.github/workflows/build-wiki.yml` builds `linux/amd64` on `ubuntu-latest` and pushes
 `registry.fasberry.fun/prod/wiki:latest` plus `:sha-<commit>`. Rollout is manual:
-`ssh i-m '/opt/main/fasberry deploy prod wiki'`; there is no ssh/buildx path from a
+`ssh i-m '/opt/main/mc deploy prod wiki'`; there is no ssh/buildx path from a
 workstation.
 
 The workflow needs `REGISTRY_USERNAME` and `REGISTRY_PASSWORD`; `NODE_AUTH_TOKEN` is optional and
