@@ -1,4 +1,7 @@
-import { action, reatomAsync, withErrorAtom, withStatusesAtom } from "@reatom/framework"
+import {
+  action, reatomAsync,
+  withErrorAtom, withStatusesAtom
+} from "@reatom/framework"
 import { logError } from "@/shared/lib/log"
 import { atom } from "@reatom/framework"
 import { withAssign, withReset } from "@reatom/framework"

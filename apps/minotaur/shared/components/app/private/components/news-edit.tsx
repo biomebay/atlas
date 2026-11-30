@@ -14,7 +14,8 @@ const { Storage } = storageModel({
   as: "drawer",
   Slot: (
     <Button background="default" className="h-8 shrink-0 text-sm font-semibold">
-      {translate["panel.from-storage"]()}</Button>
+      {translate["panel.from-storage"]()}
+    </Button>
   ),
   onSelectFile(ctx, fileName) {
     editNews.updateField(ctx, "imageUrl", fileName);
@@ -22,7 +23,8 @@ const { Storage } = storageModel({
 });
 
 export const EditNewsSubmit = reatomComponent(({ ctx }) => {
-  const isDisabled = !ctx.spy(editNews.isValid) || ctx.spy(editNews.submit.statusesAtom).isPending;
+  const isDisabled = !ctx.spy(editNews.isValid)
+    || ctx.spy(editNews.submit.statusesAtom).isPending;
 
   return <ButtonXSubmit onClick={() => editNews.submit(ctx)} disabled={isDisabled} />;
 }, "EditNewsSubmit");
@@ -51,18 +53,18 @@ export const EditNewsForm = reatomComponent(({ ctx }) => {
           label={translate["panel.title"]()}
           required
           value={ctx.spy(editNewsState.title)}
-          onChange={(value) => editNews.updateField(ctx, "title", value)}
+          onChange={(v) => editNews.updateField(ctx, "title", v)}
         />
         <NewsField
           label={translate["panel.description"]()}
           required
           value={ctx.spy(editNewsState.description)}
-          onChange={(value) => editNews.updateField(ctx, "description", value)}
+          onChange={(v) => editNews.updateField(ctx, "description", v)}
         />
       </div>
       <NewsImagePanel
         url={ctx.spy(editNewsState.imageUrl)}
-        onUrlChange={(value) => editNews.updateField(ctx, "imageUrl", value)}
+        onUrlChange={(v) => editNews.updateField(ctx, "imageUrl", v)}
         onClear={() => editNews.updateField(ctx, "imageUrl", "")}
         storage={<Storage />}
       />

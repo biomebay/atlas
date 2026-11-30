@@ -20,7 +20,6 @@ export const NewsList = reatomComponent(({ ctx }) => {
   if (error) return <ErrorBlock title={error.message} />
 
   const data = ctx.spy(newsAllDataArrAtom);
-
   if (!data || isEmptyArray(data)) {
     return <NewsListNotFound />
   }

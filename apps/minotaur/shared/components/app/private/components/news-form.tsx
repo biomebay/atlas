@@ -51,7 +51,9 @@ type NewsEditorProps = {
  * typing and only turns it into JSON when the author applies it, so a partially
  * typed document never reaches the model.
  */
-export const NewsEditor = reatomComponent<NewsEditorProps>(({ ctx, tempContentAtom, isValidAtom, saveAction, initValue }) => {
+export const NewsEditor = reatomComponent<NewsEditorProps>(({
+  ctx, tempContentAtom, isValidAtom, saveAction, initValue
+}) => {
   const editor = useEditor({
     extensions: [
       ...editorExtensions,
@@ -86,7 +88,10 @@ export const NewsEditor = reatomComponent<NewsEditorProps>(({ ctx, tempContentAt
           {translate["panel.content-2"]()}<span className="text-red-400"> *</span>
         </span>
         <span className={`text-[11px] ${overLimit ? "text-red-400" : "text-neutral-500"}`}>
-          {charactersCount}/{CONTENT_LIMIT} {translate["panel.characters"]()}{wordsCount} {translate["panel.words"]()}</span>
+          {charactersCount}/{CONTENT_LIMIT}&nbsp;
+          {translate["panel.characters"]()}{wordsCount}&nbsp;
+          {translate["panel.words"]()}
+        </span>
       </div>
       <div className="flex flex-col overflow-hidden rounded-lg border border-neutral-800">
         <EditorMenuBar editor={editor} />
@@ -97,7 +102,10 @@ export const NewsEditor = reatomComponent<NewsEditorProps>(({ ctx, tempContentAt
       </div>
       <div className="flex items-center justify-between gap-2">
         <span className="text-[11px] text-neutral-500">
-          {overLimit ? translate["panel.the-text-is-too-long-shorten-it"]() : translate["panel.links-lists-and-tables-are-supported"]()}
+          {overLimit
+            ? translate["panel.the-text-is-too-long-shorten-it"]()
+            : translate["panel.links-lists-and-tables-are-supported"]()
+          }
         </span>
         <Button
           type="button"
@@ -134,25 +142,30 @@ type NewsImagePanelProps = {
   loading?: boolean;
 };
 
-export const NewsImagePanel = reatomComponent<NewsImagePanelProps>(({ ctx, url, onUrlChange, onClear, storage, loading }) => {
+export const NewsImagePanel = reatomComponent<NewsImagePanelProps>(({
+  ctx, url, onUrlChange, onClear, storage, loading
+}) => {
   const linkError = ctx.spy(linkErrorAtom);
   const fullUrl = url ? resolveVolumeUrl(url) : "";
 
   return (
     <div className="flex w-full flex-col gap-2 rounded-xl border border-neutral-800 bg-neutral-900/40 p-3">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[11px] font-medium uppercase tracking-wide text-neutral-500">{translate["panel.image"]()}</span>
-        {url ? (
+        <span className="text-[11px] font-medium uppercase tracking-wide text-neutral-500">
+          {translate["panel.image"]()}
+        </span>
+        {url && (
           <button
             type="button"
             onClick={onClear}
             className="text-[11px] text-neutral-400 underline hover:text-red-300"
           >
             {translate["panel.delete"]()}</button>
-        ) : null}
+        )}
       </div>
       <div className="flex flex-col gap-3 sm:flex-row">
-        <div className="relative flex h-28 w-full shrink-0 items-center justify-center overflow-hidden rounded-lg bg-neutral-800 sm:w-44">
+        <div className="relative flex h-28 w-full shrink-0
+          items-center justify-center overflow-hidden rounded-lg bg-neutral-800 sm:w-44">
           {url ? (
             <img
               src={fullUrl}
@@ -169,9 +182,9 @@ export const NewsImagePanel = reatomComponent<NewsImagePanelProps>(({ ctx, url, 
         <div className="flex min-w-0 flex-1 flex-col gap-2">
           <form
             className="flex items-center gap-1"
-            onSubmit={(event) => {
-              event.preventDefault();
-              const value = String(new FormData(event.currentTarget).get("url") ?? "").trim();
+            onSubmit={(e) => {
+              e.preventDefault();
+              const value = String(new FormData(e.currentTarget).get("url") ?? "").trim();
 
               if (!isAbsoluteUrl(value)) {
                 linkErrorAtom(ctx, true);
@@ -192,9 +205,11 @@ export const NewsImagePanel = reatomComponent<NewsImagePanelProps>(({ ctx, url, 
             <Button type="submit" background="default" className="h-8 shrink-0 text-sm font-semibold">
               {translate["panel.apply"]()}</Button>
           </form>
-          {linkError ? (
-            <span className="text-[11px] text-red-400">{translate["panel.the-link-must-start-with-http-or-https"]()}</span>
-          ) : null}
+          {linkError && (
+            <span className="text-[11px] text-red-400">
+              {translate["panel.the-link-must-start-with-http-or-https"]()}
+            </span>
+          )}
           <div className="flex items-center gap-2">
             <span className="text-[11px] text-neutral-500">{translate["panel.or"]()}</span>
             {storage}

@@ -1,11 +1,12 @@
 import { client } from "@/shared/lib/client-wrapper";
 import { logError } from "@/shared/lib/log";
-import { reatomAsync, withCache, withErrorAtom, withStatusesAtom } from "@reatom/framework";
+import {
+  reatomAsync,
+  withCache, withErrorAtom, withStatusesAtom
+} from "@reatom/framework";
 import { action, atom, batch } from "@reatom/framework";
 import { withAssign } from "@reatom/framework";
 import { withLocalStorage } from "@reatom/persist-web-storage";
-
-type BalancePayload = ExtractApiData<"getServerBalance">["data"] & { available?: boolean; purchasable?: boolean }
 
 export const balanceState = atom(null, "balanceState").pipe(
   withAssign((_, name) => ({

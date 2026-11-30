@@ -10,18 +10,12 @@ export type PageDraft = {
   html: string;
 };
 
-/** Message keys, translated at render time so the model stays locale-agnostic. */
 export type SaveError = 'no-permission' | 'save-error' | 'upload-error';
-
 export type SaveState = {
   status: 'idle' | 'saving' | 'error';
   error: SaveError | null;
 };
 
-/**
- * Article editor state: `null` means read mode.
- * The scope atoms below derive flags from this nullable state.
- */
 export const $saveState = atom<SaveState>({ status: 'idle', error: null }, 'wikiPage.saveState');
 
 export const $draft = atom<PageDraft | null>(null, 'wikiPage.draft').pipe(
@@ -30,23 +24,19 @@ export const $draft = atom<PageDraft | null>(null, 'wikiPage.draft').pipe(
       $draft(ctx, draft);
       $saveState(ctx, { status: 'idle', error: null });
     }, `${name}.start`),
-
     patch: action((ctx, patch: Partial<PageDraft>) => {
       const draft = ctx.get($draft);
       if (!draft) return;
 
       $draft(ctx, { ...draft, ...patch });
     }, `${name}.patch`),
-
     cancel: action((ctx) => {
       $draft(ctx, null);
       $saveState(ctx, { status: 'idle', error: null });
     }, `${name}.cancel`),
-
     fail: action((ctx, error: SaveError) => {
       $saveState(ctx, { status: 'error', error });
     }, `${name}.fail`),
-
     save: reatomAsync(
       async (ctx, html: string) => {
         const draft = ctx.get($draft);
@@ -78,11 +68,11 @@ export const $draft = atom<PageDraft | null>(null, 'wikiPage.draft').pipe(
           // the title may have changed and it is also shown in the sidebar
           window.location.reload();
         },
-        onReject: (ctx, error) => {
+        onReject: (ctx, err) => {
           $saveState(ctx, {
             status: 'error',
             error:
-              error instanceof Error && error.message === 'no-permission'
+              err instanceof Error && err.message === 'no-permission'
                 ? 'no-permission'
                 : 'save-error',
           });
@@ -94,7 +84,6 @@ export const $draft = atom<PageDraft | null>(null, 'wikiPage.draft').pipe(
 
 export const $isEditing = atom((ctx) => ctx.spy($draft) !== null, 'wikiPage.isEditing');
 
-/** Uploads an image for the editor: returns the URL from `/api/images/<id>`. */
 export async function uploadImage(file: File) {
   const body = new FormData();
   body.append('file', file);

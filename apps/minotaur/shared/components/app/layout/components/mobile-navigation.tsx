@@ -12,8 +12,8 @@ export const MobileBottomBar = () => {
   return (
     <div
       className="
-        fixed flex items-center rounded-t-xl justify-center z-[50] bottom-0 px-4
-        border-t border-neutral-800 bg-neutral-900 h-[calc(4rem_+_env(safe-area-inset-bottom,0px))]
+        fixed flex items-center rounded-t-xl justify-center z-50 bottom-0 px-4
+        border-t border-neutral-800 bg-neutral-900 h-[calc(4rem+env(safe-area-inset-bottom,0px))]
         pb-[env(safe-area-inset-bottom)] w-full
       "
     >
@@ -29,7 +29,7 @@ export const MobileBottomBar = () => {
               data-[state=inactive]:text-neutral-50 data-[state=active]:text-green-400
             "
           >
-            <Icon name={link.icon} className="size-[26px]" />
+            <Icon name={link.icon} className="size-6.5" />
             <span className="font-semibold text-[13px]">{link.title}</span>
           </Link>
         ))}

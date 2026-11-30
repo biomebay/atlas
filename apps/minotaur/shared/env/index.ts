@@ -19,6 +19,5 @@ export const env = {
   VITE_VOLUME_URL: import.meta.env.VITE_VOLUME_URL,
   VITE_CAP_URL: import.meta.env.VITE_CAP_URL,
   VITE_CAP_SITE_KEY: import.meta.env.VITE_CAP_SITE_KEY,
-  VITE_APAY_TAG: import.meta.env.VITE_APAY_TAG,
   VITE_SENTRY_DSN: import.meta.env.VITE_SENTRY_DSN,
 }

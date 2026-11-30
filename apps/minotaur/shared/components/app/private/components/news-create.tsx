@@ -11,7 +11,8 @@ const { Storage } = storageModel({
   as: "drawer",
   Slot: (
     <Button background="default" className="h-8 shrink-0 text-sm font-semibold">
-      {translate["panel.from-storage"]()}</Button>
+      {translate["panel.from-storage"]()}
+    </Button>
   ),
   onSelectFile(ctx, fileName) {
     createNewsState.imageUrl.data(ctx, fileName);
@@ -22,7 +23,8 @@ const { Storage } = storageModel({
 });
 
 export const CreateNewsSubmit = reatomComponent(({ ctx }) => {
-  const isDisabled = !ctx.spy(createNews.isValid) || ctx.spy(createNews.submit.statusesAtom).isPending;
+  const isDisabled = !ctx.spy(createNews.isValid)
+    || ctx.spy(createNews.submit.statusesAtom).isPending;
 
   return <ButtonXSubmit onClick={() => createNews.submit(ctx)} disabled={isDisabled} />;
 }, "CreateNewsSubmit");
@@ -35,22 +37,22 @@ export const CreateNewsForm = reatomComponent(({ ctx }) => {
           label={translate["panel.title"]()}
           required
           value={ctx.spy(createNewsState.title)}
-          onChange={(value) => createNewsState.title(ctx, value)}
+          onChange={(v) => createNewsState.title(ctx, v)}
         />
         <NewsField
           label={translate["panel.description"]()}
           required
           value={ctx.spy(createNewsState.desc)}
-          onChange={(value) => createNewsState.desc(ctx, value)}
+          onChange={(v) => createNewsState.desc(ctx, v)}
         />
       </div>
       <NewsImagePanel
         url={ctx.spy(createNewsState.imageUrl.data)}
         loading={ctx.spy(createNewsState.imageUrl.isLoading)}
-        onUrlChange={(value) => {
+        onUrlChange={(v) => {
           createNewsState.imageUrl.isError(ctx, false);
           createNewsState.imageUrl.isLoading(ctx, false);
-          createNewsState.imageUrl.data(ctx, value);
+          createNewsState.imageUrl.data(ctx, v);
         }}
         onClear={() => {
           createNewsState.imageUrl.data(ctx, "");

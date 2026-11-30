@@ -37,9 +37,13 @@ const BannerItem = ({ title, description, href, id }: BannerPayload) => {
     <div className={bannerItemVariant().base()}>
       <div className={bannerItemVariant().wrapper()}>
         <div className={bannerItemVariant().content()}>
-          <Typography className={bannerItemVariant().title()}>{title}</Typography>
+          <Typography className={bannerItemVariant().title()}>
+            {title}
+          </Typography>
           {description && (
-            <Typography className={bannerItemVariant().description()}>{description}</Typography>
+            <Typography className={bannerItemVariant().description()}>
+              {description}
+            </Typography>
           )}
         </div>
         <a href={href.value} target="_blank" className={bannerItemVariant().linkLabel()}>
@@ -67,10 +71,11 @@ const BannerSkeleton = () => (
 )
 
 const BannerInfo = reatomComponent(({ ctx }) => {
+  if (ctx.spy(banner.fetch.statusesAtom).isPending) {
+    return <BannerSkeleton />
+  }
+
   const data = ctx.spy(banner.fetch.dataAtom);
-
-  if (ctx.spy(banner.fetch.statusesAtom).isPending) return <BannerSkeleton />
-
   if (!data) return;
 
   return <BannerItem {...data} />
@@ -80,7 +85,8 @@ export const Banner = reatomComponent(({ ctx }) => {
   if (!ctx.spy(bannerIsExistsAtom)) return null;
 
   return (
-    <div className="flex px-2 py-2 sm:px-6 items-center justify-center w-full h-[6vh] border-t border-neutral-800">
+    <div className="flex px-2 py-2 sm:px-6 items-center justify-center
+      w-full h-[6vh] border-t border-neutral-800">
       <BannerInfo />
     </div>
   )

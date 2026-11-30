@@ -4,7 +4,6 @@ import { reatomComponent } from '@reatom/npm-react';
 import type { Server } from '@/lib/content/default-server';
 import { $servers, $serverSlugs } from '@/shared/models/servers.model';
 
-/** Puts the server list and the page slugs per server into the atoms for the switcher. */
 export const ServersSync = reatomComponent<{
   servers: Server[];
   slugs: Record<string, string[]>;

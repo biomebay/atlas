@@ -2,7 +2,6 @@ import { currentUserState } from "@/shared/models/current-user/index.model";
 import {
   action, atom, reatomAsync, reatomMap, spawn, withAssign,
   withCache, withDataAtom, withErrorAtom, withReset, withStatusesAtom,
-  type AsyncCtx,
 } from "@reatom/framework";
 import { isEmptyArray } from "@/shared/lib/utils";
 import { client } from "@/shared/lib/client-wrapper";
@@ -17,7 +16,6 @@ const getConnectionStatusAtom = (type: string) => atom((ctx) => ctx.spy(connecti
 
 export type ConnectionsAvailablePayload = ExtractApiData<"getServerSocialsAvailable">["data"]
 type ConnectionAddPayload = ExtractApiData<"postServerSocialsAdd">["data"]
-type AddWrapperResult = { social: string, payload: ConnectionAddPayload } | undefined
 type ConnectionFlow = "link" | "dialog"
 
 const CONNECTION_FLOWS: Record<string, ConnectionFlow> = {
@@ -57,7 +55,7 @@ const addSocial = reatomAsync(async (ctx, social: string) => {
   )
 }, "connections.add")
 
-const addWrapper = reatomAsync<[AsyncCtx, social: string], AddWrapperResult>(async (ctx, social) => {
+const addWrapper = reatomAsync(async (ctx, social: string) => {
   const flow = CONNECTION_FLOWS[social]
   if (!flow) return;
 

@@ -6,7 +6,6 @@ import { m } from '@/paraglide/messages';
 import { $locale } from '@/shared/models/locale.model';
 import { $isDark, $theme } from '@/shared/models/theme.model';
 
-/** Theme is a single morphing icon: the sun collapses into a crescent and back. */
 export const ThemeToggle = reatomComponent<{ className?: string }>(({ className, ctx }) => {
   const locale = ctx.spy($locale);
   const isDark = ctx.spy($isDark);
@@ -25,9 +24,9 @@ export const ThemeToggle = reatomComponent<{ className?: string }>(({ className,
         className,
       ]
         .filter(Boolean)
-        .join(' ')}
+        .join(' ')
+      }
       onClick={(event) => {
-        // the reveal starts from the click, or from the middle of the button for keyboards
         const rect = event.currentTarget.getBoundingClientRect();
         const fromCursor = event.clientX !== 0 || event.clientY !== 0;
 

@@ -8,7 +8,10 @@ export type PublicNewsParams = ExtractApiParams<"getNewsList">["query"]
 export type PublicNewsSingle = PublicNewsPayload["data"][number]
 
 export const getNews = async (params: Partial<PublicNewsParams>, init?: RequestInit) => {
-  return client.get("/news/list", { ...init, params: { query: { ...params, limit: params.limit ?? 32 } } })
+  return client.get("/news/list", {
+    ...init,
+    params: { query: { ...params, limit: params.limit ?? 32 } }
+  })
 }
 
 export const newsState = atom(null, "newsState").pipe(

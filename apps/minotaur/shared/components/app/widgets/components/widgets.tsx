@@ -34,7 +34,7 @@ export const Widgets = reatomComponent(({ ctx }) => {
           <div className="flex items-center gap-2 sm:gap-4">
             {iconName && (
               <div className="flex items-center justify-center bg-white/20 rounded-xl h-10 aspect-square shrink-0">
-                <Icon name={iconName} className="size-[26px]" />
+                <Icon name={iconName} className="size-6.5" />
               </div>
             )}
             <div className="flex flex-col justify-center min-w-0">

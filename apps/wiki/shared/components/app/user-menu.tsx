@@ -9,10 +9,6 @@ import { m } from '@/paraglide/messages';
 import { $locale } from '@/shared/models/locale.model';
 import { $userMenuOpen, $viewer, setUserMenuOpen } from '@/shared/models/viewer.model';
 
-/**
- * Signed-in user badge: the head of the player skin, and the trigger of the content menu
- * (ark-ui, the same one the app uses). Readers see nothing here.
- */
 export const UserMenu = reatomComponent(({ ctx }) => {
   const viewer = ctx.spy($viewer);
   const open = ctx.spy($userMenuOpen);
@@ -35,7 +31,6 @@ export const UserMenu = reatomComponent(({ ctx }) => {
           className="size-8 border-fd-border bg-fd-muted"
         />
       </Menu.Trigger>
-
       <Portal>
         <Menu.Positioner>
           <Menu.Content

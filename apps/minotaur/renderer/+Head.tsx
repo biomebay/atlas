@@ -58,7 +58,6 @@ export default function HeadDefault() {
           }
         `}
       </style>
-      <meta name="apay-tag" content={env.VITE_APAY_TAG} />
       <script
         defer
         src="https://umami.fasberry.fun/k7.js"

@@ -68,7 +68,6 @@ jobs:
           VITE_VOLUME_URL: ${{ vars.VITE_VOLUME_URL }}
           VITE_CAP_URL: ${{ vars.VITE_CAP_URL }}
           VITE_CAP_SITE_KEY: ${{ vars.VITE_CAP_SITE_KEY }}
-          VITE_APAY_TAG: ${{ vars.VITE_APAY_TAG }}
           VITE_SENTRY_DSN: ${{ vars.VITE_SENTRY_DSN }}
         run: |
           case "$STAGE" in
@@ -85,7 +84,6 @@ jobs:
             echo "VITE_VOLUME_URL=${VITE_VOLUME_URL:-https://volume.fasberry.fun}"
             echo "VITE_CAP_URL=${VITE_CAP_URL:-https://cap.fasberry.fun}"
             echo "VITE_CAP_SITE_KEY=${VITE_CAP_SITE_KEY:-4162fef8d7}"
-            echo "VITE_APAY_TAG=${VITE_APAY_TAG:-JPL64OYWY72V7HGNB2I44C5TCCVBKXQM}"
             echo "VITE_SENTRY_DSN=${VITE_SENTRY_DSN-}"
           } >> "$GITHUB_ENV"
 

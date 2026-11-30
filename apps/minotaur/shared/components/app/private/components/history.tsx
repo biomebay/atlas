@@ -10,7 +10,8 @@ import { atom, spawn } from "@reatom/framework";
 import { dayjs } from "@/shared/lib/dayjs";
 import { getFromDictionary } from "@/shared/models/app/utils";
 import {
-  HistoryViewer, history, historyDataAtom, historyInView, historyMetaAtom, historyPendingCountAtom, historyState,
+  HistoryViewer, history, historyDataAtom,
+  historyInView, historyMetaAtom, historyPendingCountAtom, historyState,
   type HistoryItem, type HistorySeverity,
 } from "../models/history.model";
 import { translate } from "@/shared/locales/helpers"
@@ -40,6 +41,7 @@ const HistoryFilters = reatomComponent(({ ctx }) => {
   const initiator = ctx.spy(historyState.filters.initiator);
   const event = ctx.spy(historyState.filters.event);
   const severity = ctx.spy(historyState.filters.severity);
+
   useUpdate((ctx) => {
     if (!ctx.get(historyFiltersReady)) {
       historyFiltersReady(ctx, true)
@@ -177,26 +179,21 @@ export const HistoryList = reatomComponent(({ ctx }) => {
         </Typography>
         <HistoryControls />
       </div>
-
       <HistoryFilters />
-
       {loading.isFirstPending && <PageLoader />}
-
       {error && !loading.isPending && <ErrorBlock title={error.message} />}
-
       {!error && data.length === 0 && !loading.isPending && (
         <Noop title={translate["panel.no-events-yet"]()} />
       )}
-
       {data.length > 0 && (
         <Table>
           <TableCaption>{translate["panel.history"]()}</TableCaption>
           <TableHeader>
             <TableRow className="*:font-semibold *:text-base">
-              <TableHead className="w-[64px]">#</TableHead>
+              <TableHead className="w-16">#</TableHead>
               <TableHead>{translate["panel.initiator"]()}</TableHead>
               <TableHead>{translate["panel.event"]()}</TableHead>
-              <TableHead className="w-[100px]">{translate["panel.level"]()}</TableHead>
+              <TableHead className="w-25">{translate["panel.level"]()}</TableHead>
               <TableHead className="text-right">{translate["panel.date"]()}</TableHead>
             </TableRow>
           </TableHeader>
@@ -205,10 +202,11 @@ export const HistoryList = reatomComponent(({ ctx }) => {
           </TableBody>
         </Table>
       )}
-
       {loadMoreError && (
         <div className="flex items-center justify-between gap-2 rounded-lg border border-red/40 px-3 py-2">
-          <Typography className="text-sm text-red">{loadMoreError.message}</Typography>
+          <Typography className="text-sm text-red">
+            {loadMoreError.message}
+          </Typography>
           <Button
             size="small"
             background="default"
@@ -220,7 +218,6 @@ export const HistoryList = reatomComponent(({ ctx }) => {
             {translate["panel.retry"]()}</Button>
         </div>
       )}
-
       <HistoryViewer />
       <HistoryAutoLoad />
     </div>

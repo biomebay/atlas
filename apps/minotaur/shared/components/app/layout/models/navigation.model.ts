@@ -14,11 +14,36 @@ export type HeaderLink = {
   href: string
 }
 export const createHeaderLinks = (): HeaderLink[] => [
-  { title: translate["shared.header.links.main.value"](), icon: "sprite:category", label: translate["shared.header.links.main.label"](), href: "/" },
-  { title: translate["shared.header.links.ratings.value"](), icon: "sprite:stars", label: translate["shared.header.links.ratings.value"](), href: "/ratings" },
-  { title: translate["shared.header.links.store.value"](), icon: "sprite:basket", label: translate["shared.header.links.store.value"](), href: "/store" },
-  { title: translate["shared.header.links.map.value"](), icon: "sprite:map", label: translate["shared.header.links.map.value"](), href: "/map" },
-  { title: translate["shared.header.links.lands.value"](), icon: "sprite:mountain", label: translate["shared.header.links.lands.value"](), href: "/lands" }
+  {
+    title: translate["shared.header.links.main.value"](),
+    icon: "sprite:category",
+    label: translate["shared.header.links.main.label"](),
+    href: "/"
+  },
+  {
+    title: translate["shared.header.links.ratings.value"](),
+    icon: "sprite:stars",
+    label: translate["shared.header.links.ratings.value"](),
+    href: "/ratings"
+  },
+  {
+    title: translate["shared.header.links.store.value"](),
+    icon: "sprite:basket",
+    label: translate["shared.header.links.store.value"](),
+    href: "/store"
+  },
+  {
+    title: translate["shared.header.links.map.value"](),
+    icon: "sprite:map",
+    label: translate["shared.header.links.map.value"](),
+    href: "/map"
+  },
+  {
+    title: translate["shared.header.links.lands.value"](),
+    icon: "sprite:mountain",
+    label: translate["shared.header.links.lands.value"](),
+    href: "/lands"
+  }
 ]
 
 export type MenuLink = {
@@ -28,11 +53,32 @@ export type MenuLink = {
   href: string
 }
 export const createHeaderMenuLinks = (): MenuLink[] => [
-  { title: translate["shared.header.menu.cart"](), type: "default", href: "/store/cart", },
-  { title: translate["shared.header.menu.orders"](), type: "default", href: "/store/cart/orders", },
-  { title: translate["shared.header.menu.tasks"](), type: "default", href: "/tasks", },
-  { title: translate["shared.header.menu.referrals"](), type: "default", href: "/referrals", },
-  { title: translate["shared.header.menu.private"](), permission: CONFIG_PANEL_READ_PERMISSION, type: "privated", href: "/private", }
+  {
+    title: translate["shared.header.menu.cart"](),
+    type: "default",
+    href: "/store/cart",
+  },
+  {
+    title: translate["shared.header.menu.orders"](),
+    type: "default",
+    href: "/store/cart/orders",
+  },
+  {
+    title: translate["shared.header.menu.tasks"](),
+    type: "default",
+    href: "/tasks",
+  },
+  {
+    title: translate["shared.header.menu.referrals"](),
+    type: "default",
+    href: "/referrals",
+  },
+  {
+    title: translate["shared.header.menu.private"](),
+    permission: CONFIG_PANEL_READ_PERMISSION,
+    type: "privated",
+    href: "/private",
+  }
 ];
 
 export const validatedLinksAtom = atom((ctx) => {
@@ -67,7 +113,9 @@ export const createMenuActions = (): MenuActionItem[] => [
   },
 ]
 
-export const showCurrentUserMenuAtom = atom((ctx) => ctx.spy(userState.isAuthed) && ctx.spy(pageState.urlPathname) !== "/auth")
+export const showCurrentUserMenuAtom = atom((ctx) =>
+  ctx.spy(userState.isAuthed) && ctx.spy(pageState.urlPathname) !== "/auth"
+)
 export const showCartIconAtom = atom((ctx) => {
   if (!ctx.spy(userState.isAuthed)) return false
 
@@ -75,6 +123,8 @@ export const showCartIconAtom = atom((ctx) => {
 
   return pathname !== "/auth" && pathname !== "/banned"
 })
-export const showAuthorizeButtonAtom = atom((ctx) => !ctx.spy(userState.isAuthed) && ctx.spy(pageState.urlPathname) !== "/auth");
+export const showAuthorizeButtonAtom = atom((ctx) =>
+  !ctx.spy(userState.isAuthed) && ctx.spy(pageState.urlPathname) !== "/auth"
+);
 
 export const headerUserMenuIsOpenAtom = atom(false, "headerUserMenuIsOpen")

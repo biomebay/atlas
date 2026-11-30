@@ -12,7 +12,7 @@ import { getLocale } from "@/paraglide/runtime"
 const frameClassName = "relative min-h-[420px] w-full flex-1 overflow-hidden rounded-xl border border-neutral-800 bg-neutral-900"
 
 const MapViewSkeleton = () => (
-  <div className="flex min-h-[460px] w-full flex-1 flex-col gap-3">
+  <div className="flex min-h-115 w-full flex-1 flex-col gap-3">
     <Skeleton className="h-5 w-40" />
     <div className={frameClassName}>
       <Skeleton className="absolute inset-0 rounded-none" />
@@ -68,7 +68,7 @@ export const MapView = reatomComponent<{ server: string }>(({ ctx, server: value
   })()
 
   return (
-    <div className="flex h-[calc(100dvh-11rem)] min-h-[460px] w-full flex-col gap-3">
+    <div className="flex h-[calc(100dvh-11rem)] min-h-115 w-full flex-col gap-3">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-3">
           <MapBackLink />

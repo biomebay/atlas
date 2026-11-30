@@ -6,7 +6,6 @@ import { reatomComponent } from '@reatom/npm-react';
 import { IconCheck, IconChevronDown, IconWorld } from '@tabler/icons-react';
 import { usePathname } from 'next/navigation';
 import { pageUrl, resolveRoute } from '@/lib/content/default-server';
-import { cn } from '@/lib/utils/cn';
 import { m } from '@/paraglide/messages';
 import { $locale } from '@/shared/models/locale.model';
 import { $servers, $serverSlugs } from '@/shared/models/servers.model';
@@ -31,7 +30,8 @@ export const ServerSwitcher = reatomComponent(({ ctx }) => {
 
   if (servers.length < 2) {
     return (
-      <span className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-fd-border bg-fd-secondary/40 px-2 text-sm text-fd-muted-foreground">
+      <span className="inline-flex h-8 items-center gap-1.5 rounded-lg
+        border border-fd-border bg-fd-secondary/40 px-2 text-sm text-fd-muted-foreground">
         <IconWorld size={15} stroke={1.75} aria-hidden />
         {active?.name ?? current.server}
       </span>
@@ -58,7 +58,7 @@ export const ServerSwitcher = reatomComponent(({ ctx }) => {
         <Menu.Positioner>
           <Menu.Content
             className="
-              z-[60] min-w-48 rounded-lg border border-fd-border bg-fd-popover p-1
+              z-60 min-w-48 rounded-lg border border-fd-border bg-fd-popover p-1
               text-fd-popover-foreground shadow-lg outline-none
               data-[state=open]:animate-in data-[state=open]:fade-in
               data-[state=closed]:animate-out data-[state=closed]:fade-out

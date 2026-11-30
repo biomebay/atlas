@@ -38,14 +38,11 @@ function Flag({ locale, className }: { locale: Locale; className?: string }) {
   );
 }
 
-/** Language is a flag; the menu lists the available languages natively. */
 export const LanguageMenu = reatomComponent(({ ctx }) => {
   const locale = ctx.spy($locale);
 
   const choose = (value: Locale) => {
     if (value === locale) return;
-
-    // the server reads the same cookie, so a reload renders the other language
     writeLocaleCookie(value);
     setLocale(ctx, value);
     window.location.reload();
@@ -64,12 +61,11 @@ export const LanguageMenu = reatomComponent(({ ctx }) => {
       >
         <Flag locale={locale} />
       </Menu.Trigger>
-
       <Portal>
         <Menu.Positioner>
           <Menu.Content
             className="
-              z-[60] min-w-40 rounded-lg border border-fd-border bg-fd-popover p-1
+              z-60 min-w-40 rounded-lg border border-fd-border bg-fd-popover p-1
               text-fd-popover-foreground shadow-lg outline-none
               data-[state=open]:animate-in data-[state=open]:fade-in
               data-[state=closed]:animate-out data-[state=closed]:fade-out

@@ -9,11 +9,22 @@ import { WalletCurrency } from "./wallet-currency"
 import { WalletServerSelect } from "./server-select"
 
 const CARDS = [
-  { wallet: "BELKOIN", atom: balanceState.belkoinBalance, image: belkoinImage, hint: "wallet.hint.belkoin" },
-  { wallet: "CHARISM", atom: balanceState.charismBalance, image: charismImage, hint: "wallet.hint.charism", serverScoped: true },
+  {
+    wallet: "BELKOIN",
+    atom: balanceState.belkoinBalance,
+    image: belkoinImage,
+    hint: "wallet.hint.belkoin"
+  },
+  {
+    wallet: "CHARISM",
+    atom: balanceState.charismBalance,
+    image: charismImage,
+    hint: "wallet.hint.charism",
+    serverScoped: true
+  },
 ] as const
 
-export const WalletView = reatomComponent(({ ctx }) => {
+export const WalletView = reatomComponent(() => {
   useUpdate(balance.fetch, [])
 
   return (

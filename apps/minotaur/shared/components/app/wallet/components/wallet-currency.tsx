@@ -21,7 +21,8 @@ export const WalletCurrency = reatomComponent<WalletCurrencyProps>(({
   const isFirstPending = ctx.spy(balance.fetch.statusesAtom).isFirstPending
   const serverUnavailable = serverScoped && !ctx.spy(balanceState.serverAvailable)
   const value = ctx.spy(atom)
-  const badge = serverScoped ? ctx.spy(balanceState.targetServer) : translate["wallet.global"]()
+  const badge = serverScoped
+    ? ctx.spy(balanceState.targetServer) : translate["wallet.global"]()
 
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-2">
@@ -31,7 +32,7 @@ export const WalletCurrency = reatomComponent<WalletCurrencyProps>(({
           {getFromDictionary(ctx, wallet)}
         </Typography>
         <span className="rounded bg-neutral-800 px-1.5 py-0.5 text-[10px]
-          font-semibold uppercase tracking-wide text-neutral-400 capitalize">
+          font-semibold tracking-wide text-neutral-400 capitalize">
           {badge}
         </span>
       </div>
@@ -43,10 +44,15 @@ export const WalletCurrency = reatomComponent<WalletCurrencyProps>(({
           </Typography>
         )}
         {!isFirstPending && !serverUnavailable && (
-          <BalanceValue value={value} className="text-3xl font-semibold text-neutral-50" />
+          <BalanceValue
+            value={value}
+            className="text-3xl font-semibold text-neutral-50"
+          />
         )}
       </div>
-      <Typography className="text-xs text-neutral-500">{hint}</Typography>
+      <Typography className="text-xs text-neutral-500">
+        {hint}
+      </Typography>
     </div>
   )
 }, "WalletCurrency")

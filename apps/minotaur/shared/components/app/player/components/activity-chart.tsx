@@ -170,7 +170,6 @@ export const PlayerActivityChart = reatomComponent(({ ctx }) => {
   }
 
   const status = ctx.spy(playerActivity.daily.fetch.statusesAtom);
-
   if (status.isFirstPending) return <ActivityChartSkeleton />;
 
   const error = ctx.spy(playerActivity.daily.fetch.errorAtom);

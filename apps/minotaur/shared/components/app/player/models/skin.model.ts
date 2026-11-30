@@ -1,4 +1,7 @@
-import { reatomAsync, spawn, withDataAtom, withErrorAtom, withStatusesAtom } from "@reatom/framework";
+import {
+  reatomAsync, spawn,
+  withDataAtom, withErrorAtom, withStatusesAtom
+} from "@reatom/framework";
 import { action, atom } from "@reatom/framework";
 import { sleep, withAssign, withReset } from "@reatom/framework";
 import { logError } from "@/shared/lib/log";
@@ -289,7 +292,10 @@ const skins = atom(null, "skins").pipe(
       skins.fetch.dataAtom.reset(ctx);
 
       return await ctx.schedule(() =>
-        client.get("/server/skin/history/{nickname}", { signal: ctx.controller.signal, params: { path: { nickname } } })
+        client.get("/server/skin/history/{nickname}", {
+          signal: ctx.controller.signal,
+          params: { path: { nickname } }
+        })
       )
     }, {
       name: `${name}.fetch`,

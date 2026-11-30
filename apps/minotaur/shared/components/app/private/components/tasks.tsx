@@ -49,17 +49,17 @@ const TaskFormFields = reatomComponent(({ ctx }) => {
       <Input
         placeholder={translate["private.tasks.form.title"]()}
         value={ctx.spy(taskForm.title)}
-        onChange={(event) => taskForm.title(ctx, event.target.value)}
+        onChange={(e) => taskForm.title(ctx, e.target.value)}
       />
       <Input
         placeholder={translate["private.tasks.form.description"]()}
         value={ctx.spy(taskForm.description)}
-        onChange={(event) => taskForm.description(ctx, event.target.value)}
+        onChange={(e) => taskForm.description(ctx, e.target.value)}
       />
       <Input
         placeholder={translate["private.tasks.form.link"]()}
         value={ctx.spy(taskForm.link)}
-        onChange={(event) => taskForm.link(ctx, event.target.value)}
+        onChange={(e) => taskForm.link(ctx, e.target.value)}
       />
       <span className="text-[11px] text-neutral-500">{translate["private.tasks.form.linkHint"]()}</span>
       <div className="flex flex-wrap items-center gap-2">
@@ -68,7 +68,7 @@ const TaskFormFields = reatomComponent(({ ctx }) => {
           min={1}
           placeholder={translate["private.tasks.form.reward"]()}
           value={ctx.spy(taskForm.reward)}
-          onChange={(event) => taskForm.reward(ctx, event.target.value)}
+          onChange={(e) => taskForm.reward(ctx, e.target.value)}
           className="w-32"
         />
         <TaskCurrencyPicker />
@@ -77,7 +77,7 @@ const TaskFormFields = reatomComponent(({ ctx }) => {
         <Input
           type="datetime-local"
           value={ctx.spy(taskForm.expires)}
-          onChange={(event) => taskForm.expires(ctx, event.target.value)}
+          onChange={(e) => taskForm.expires(ctx, e.target.value)}
         />
         <span className="text-[11px] text-neutral-500">{translate["private.tasks.form.expiresHint"]()}</span>
       </div>
@@ -97,7 +97,7 @@ const TaskFormSubmit = reatomComponent(({ ctx }) => {
   )
 }, "TaskFormSubmit")
 
-const TasksCreateForm = reatomComponent(({ ctx }) => {
+const TasksCreateForm = reatomComponent(() => {
   useUpdate((ctx) => { taskForm.openCreate(ctx) }, [])
 
   return (

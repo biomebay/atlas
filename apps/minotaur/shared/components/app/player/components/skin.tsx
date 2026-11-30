@@ -7,7 +7,10 @@ import React from "react";
 import { Icon, type IconName } from "@/shared/ui/icon"
 import { pageState } from "@/shared/models/page-context.model";
 import { Button } from "@/shared/ui/button";
-import { currentSkinAtom, type SkinAnimationType, skinModel, type SkinVariant, type SkinsHistory } from "../models/skin.model";
+import {
+  currentSkinAtom,
+  type SkinAnimationType, skinModel, type SkinVariant, type SkinsHistory
+} from "../models/skin.model";
 import { getStaticImage } from "@/shared/lib/helpers";
 import { translate } from "@/shared/locales/helpers";
 import { dayjs } from "@/shared/lib/dayjs";
@@ -34,7 +37,7 @@ const {
 } = skinModel()
 
 const SkinRenderSkeleton = () => (
-  <div className="flex items-center justify-center px-6 w-full rounded-lg h-[390px]">
+  <div className="flex items-center justify-center px-6 w-full rounded-lg h-97.5">
     <Skeleton className="w-full h-full" />
   </div>
 )
@@ -48,7 +51,7 @@ const SkinRender = reatomComponent(({ ctx }) => {
 
   const skinData = ctx.spy(skinsState.preview);
   if (!skinData) return (
-    <div className="flex items-center h-[390px] justify-center overflow-hidden w-full">
+    <div className="flex items-center h-97.5 justify-center overflow-hidden w-full">
       <Noop title={translate["player.skin.nothing"]()} />
     </div>
   )
@@ -57,7 +60,7 @@ const SkinRender = reatomComponent(({ ctx }) => {
   const hardware = ctx.spy(appState.inited.hardwaveIsEnabled)
 
   return (
-    <div className="flex items-center h-[390px] justify-center overflow-hidden w-full">
+    <div className="flex items-center h-97.5 justify-center overflow-hidden w-full">
       {staticSkin && skinData.skin_head_url && (
         <img
           src={skinData.skin_head_url}
@@ -99,7 +102,8 @@ const skinControlInputAtom = atom<HTMLInputElement | null>(null, "skinControlInp
 const skinControlDragAtom = atom(false, "skinControlDrag")
 
 const skinHeadVariant = tv({
-  base: `flex items-center select-none justify-center *:rounded-lg p-0.5 aspect-square rounded-lg overflow-hidden cursor-pointer border-2`,
+  base: `flex items-center select-none justify-center *:rounded-lg p-0.5
+    aspect-square rounded-lg overflow-hidden cursor-pointer border-2`,
   variants: {
     status: {
       active: "border-green-600",
@@ -123,8 +127,11 @@ const skinHeadVariant = tv({
 
 const SKINS_HISTORY_AVATAR_SIZES = [128, 36]
 
-const SkinsHistoryItem = reatomComponent<SkinsHistory & { variant: "mobile" | "desktop" }>(({
-  ctx, variant, skin_head_url, skin_url, skin_identifier: identifier, skin_variant, timestamp
+const SkinsHistoryItem = reatomComponent<SkinsHistory & {
+  variant: "mobile" | "desktop"
+}>(({
+  ctx, variant, skin_head_url, skin_url,
+  skin_identifier: identifier, skin_variant, timestamp
 }) => {
   if (!skin_head_url) return null;
 
@@ -380,7 +387,7 @@ const SkinControlInput = reatomComponent(({ ctx }) => {
     const file = e.dataTransfer.files?.[0];
     if (!file) return;
 
-    void spawn(ctx, (spawnCtx) => skinsState.control.file(spawnCtx, file))
+    void spawn(ctx, (sCtx) => skinsState.control.file(sCtx, file))
   };
 
   const onChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -389,12 +396,18 @@ const SkinControlInput = reatomComponent(({ ctx }) => {
     const file = e.target.files[0];
     if (!file) return;
 
-    spawn(ctx, (spawnCtx) => skinsState.control.file(spawnCtx, file))
+    spawn(ctx, (sCtx) => skinsState.control.file(sCtx, file))
   }
 
   return (
     <>
-      <input ref={(element) => { skinControlInputAtom(ctx, element) }} onChange={onChange} type="file" accept="image/png" className="hidden" />
+      <input
+        ref={(el) => { skinControlInputAtom(ctx, el) }}
+        onChange={onChange}
+        type="file"
+        accept="image/png"
+        className="hidden"
+      />
       <button
         type="button"
         onClick={() => ctx.get(skinControlInputAtom)?.click()}
@@ -619,7 +632,10 @@ const SkinAnimationControls = reatomComponent(({ ctx }) => {
 export const PlayerSkin = () => {
   return (
     <div className="flex flex-col h-full gap-4 w-full">
-      <div className="flex flex-col justify-between w-full lg:min-h-[450px] lg:border lg:border-neutral-600 rounded-xl">
+      <div
+        className="flex flex-col justify-between w-full
+          lg:min-h-112.5 lg:border lg:border-neutral-600 rounded-xl"
+      >
         <div className="flex flex-col order-last lg:order-first py-4 items-center gap-2 w-full h-full">
           <div className="hidden lg:flex w-full">
             <SkinRender />

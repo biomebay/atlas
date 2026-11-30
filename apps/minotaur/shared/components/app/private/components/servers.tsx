@@ -12,7 +12,10 @@ import { DialogClose, dialogVariant } from "@/shared/ui/dialog"
 import { alertDialog } from "@/shared/components/config/alert-dialog/alert-dialog.model"
 import { currentUserState } from "@/shared/models/current-user/index.model"
 import { SERVERS_UPDATE_PERMISSION } from "@/shared/consts/permissions"
-import { clientVersions, createOf, patchOf, publishedResourcePacks, serverEditor, servers, type ServerPayload } from "../models/servers.model"
+import {
+  clientVersions, createOf, patchOf,
+  publishedResourcePacks, serverEditor, servers, type ServerPayload
+} from "../models/servers.model"
 import { translate } from "@/shared/locales/helpers"
 import { DeleteButton } from "./ui"
 import { env } from "@/shared/env"

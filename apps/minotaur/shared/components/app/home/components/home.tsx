@@ -86,9 +86,9 @@ export const HomeHero = reatomComponent(({ ctx }) => {
           </div>
           {user
             ? <HeroUserActions
-                nickname={user.nickname}
-                avatar={user.avatar}
-                role={user.meta.role.name}
+              nickname={user.nickname}
+              avatar={user.avatar}
+              role={user.meta.role.name}
             />
             : <HeroGuestActions />
           }
@@ -158,7 +158,13 @@ const PlayerTasks = reatomComponent(({ ctx }) => {
   if (pending && !data) {
     return (
       <Card>
-        <CardTitle action={<Link href="/tasks" className={cardActionClass}>{translate["home.tasks.all"]()}</Link>}>
+        <CardTitle
+          action={
+            <Link href="/tasks" className={cardActionClass}>
+              {translate["home.tasks.all"]()}
+            </Link>
+          }
+        >
           {translate["home.tasks.title"]()}
         </CardTitle>
         <Skeleton className="h-12 w-full" />
@@ -168,7 +174,13 @@ const PlayerTasks = reatomComponent(({ ctx }) => {
 
   return (
     <Card>
-      <CardTitle action={<Link href="/tasks" className={cardActionClass}>{translate["home.tasks.all"]()}</Link>}>
+      <CardTitle
+        action={
+          <Link href="/tasks" className={cardActionClass}>
+            {translate["home.tasks.all"]()}
+          </Link>
+        }
+      >
         {translate["home.tasks.title"]()}
       </CardTitle>
       {data?.data.length ? (
@@ -430,7 +442,8 @@ const GuestFaq = reatomComponent(({ ctx }) => {
             {item.linkHref && (
               <a
                 href={item.linkHref}
-                className="mt-1 inline-flex text-xs font-semibold text-green-400 underline underline-offset-4 hover:text-green-300"
+                className="mt-1 inline-flex text-xs font-semibold
+                text-green-400 underline underline-offset-4 hover:text-green-300"
               >
                 {item.linkLabel ?? item.linkHref}
               </a>

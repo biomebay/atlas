@@ -1,14 +1,12 @@
 import { For, Show, type Accessor } from "solid-js"
 import { useData } from "vike-solid/useData"
 import { Typography } from "@/shared/ui/typography"
-import { Button } from "@/shared/ui/button"
 import { MainWrapperPage } from "@/shared/ui/main-wrapper"
 import { reatomComponent } from "@/shared/lib/reatom"
 import { useAtomAccessor } from "@/shared/lib/utils"
 import { translate } from "@/shared/locales/helpers"
 import { createServerProfiles, type ServerProfile } from "./(models)/servers.model"
 import { siteEdit, type EditServer } from "@/shared/models/site-edit.model"
-import { setSiteEditMode } from "@/shared/models/site-edit-mode.model"
 import { EditableText } from "@/shared/components/edit/editable-text"
 import { toStaticKey } from "@/shared/lib/helpers"
 import { asBlocks, asServersContent, asSectionsContent } from "@/shared/api/site"
@@ -72,14 +70,6 @@ const ServersView = reatomComponent<{ pageData: Data, editing: Accessor<boolean>
           />
         </Show>
         </div>
-        <Show when={props.pageData.canEdit && !props.editing()}>
-          <Button
-            class="h-9 px-3 text-xs"
-            onClick={() => setSiteEditMode(ctx, true)}
-          >
-            {translate["edit.enter"]()}
-          </Button>
-        </Show>
       </div>
       <div class="grid items-start gap-4 lg:grid-cols-3">
         <For each={view().servers}>

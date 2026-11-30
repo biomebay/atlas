@@ -1,11 +1,12 @@
 import { client } from "@/shared/lib/client-wrapper";
 import { logError } from "@/shared/lib/log";
 import { appState } from "@/shared/models/app/index.model";
-import { reatomAsync, withCache, withDataAtom, withErrorAtom, withStatusesAtom, type AtomState } from "@reatom/framework";
+import {
+  reatomAsync,
+  withCache, withDataAtom, withErrorAtom, withStatusesAtom, type AtomState
+} from "@reatom/framework";
 import { action, atom } from "@reatom/framework";
 import { withAssign } from "@reatom/framework";
-
-type BannerPayload = ExtractApiData<"getBannerLatest">["data"]
 
 export const bannerIsExistsAtom = atom((ctx) => ctx.spy(appState.options)?.flags?.isBanner, "bannerIsExists")
 

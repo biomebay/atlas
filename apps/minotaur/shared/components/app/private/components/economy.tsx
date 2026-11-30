@@ -10,7 +10,9 @@ import { ErrorBlock } from "@/shared/ui/error-block";
 import { PageLoader } from "@/shared/ui/page-loader";
 import { Typography } from "@/shared/ui/typography";
 import { dialogVariant, DialogClose } from "@/shared/ui/dialog";
-import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@/shared/ui/table";
+import {
+  Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow
+} from "@/shared/ui/table";
 import { SectionWrapper, WithHeader } from "./ui";
 import { currentUserState } from "@/shared/models/current-user/index.model";
 import { belkoinImage, charismImage } from "@/shared/consts/images";
@@ -55,18 +57,12 @@ const REASON_LABEL: Record<string, string> = {
 
 const number = new Intl.NumberFormat("ru-RU");
 
-function formatAmount(value: number) {
-  return `${value > 0 ? "+" : ""}${number.format(value)}`;
-}
-
+const formatAmount = (value: number) => `${value > 0 ? "+" : ""}${number.format(value)}`
 function formatDate(value: string) {
   const date = dayjs(value);
   return date.isValid() ? date.format("DD.MM.YYYY HH:mm:ss") : "—";
 }
-
-function reasonLabel(reason: string) {
-  return REASON_LABEL[reason] ?? reason;
-}
+const reasonLabel = (reason: string) => REASON_LABEL[reason] ?? reason;
 
 const SearchBar = reatomComponent(({ ctx }) => {
   const target = ctx.spy(economyState.target);
@@ -94,8 +90,13 @@ const SearchBar = reatomComponent(({ ctx }) => {
           maxLength={32}
           className="h-8 flex-1"
         />
-        <Button background="white" className="h-8 px-4 text-xs" disabled={loading || target.trim().length === 0}>
-          {translate["panel.search"]()}</Button>
+        <Button
+          background="white"
+          className="h-8 px-4 text-xs"
+          disabled={loading || target.trim().length === 0}
+        >
+          {translate["panel.search"]()}
+        </Button>
       </form>
       {error && !loading && <ErrorBlock title={error.message} />}
     </div>
@@ -110,9 +111,13 @@ const WalletBalances = reatomComponent(({ ctx }) => {
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Typography className="text-sm font-semibold">{translate["panel.wallet"]()}</Typography>
+        <Typography className="text-sm font-semibold">
+          {translate["panel.wallet"]()}
+        </Typography>
         <Typography className="text-xs text-neutral-400">
-          {translate["panel.player-2"]()}<span className="text-neutral-50 font-semibold">{wallet.nickname}</span>
+          {translate["panel.player-2"]()}<span className="text-neutral-50 font-semibold">
+            {wallet.nickname}
+          </span>
         </Typography>
       </div>
       <div className="grid gap-2 sm:grid-cols-2">
@@ -142,7 +147,9 @@ const WalletBalances = reatomComponent(({ ctx }) => {
                   className="shrink-0 select-none"
                 />
                 <div className="flex min-w-0 flex-col">
-                  <Typography className="text-xs text-neutral-400">{CURRENCY_LABEL[currency]}</Typography>
+                  <Typography className="text-xs text-neutral-400">
+                    {CURRENCY_LABEL[currency]}
+                  </Typography>
                   <Typography className="truncate text-xl font-semibold">
                     {number.format(wallet[currency])}
                   </Typography>
@@ -172,15 +179,16 @@ const projectedColor = ({ insufficient, isCredit }: { insufficient: boolean, isC
 
 const AdjustForm = reatomComponent(({ ctx }) => {
   const wallet = ctx.spy(economyState.wallet);
+  const canWrite = ctx.spy(currentUserState.perms).includes(ECONOMY_WRITE_PERMISSION);
+
+  if (!wallet || !canWrite) return null;
+
   const currency = ctx.spy(economyState.form.currency);
   const operation = ctx.spy(economyState.form.operation);
   const amount = ctx.spy(economyState.form.amount);
   const reason = ctx.spy(economyState.form.reason);
   const busy = ctx.spy(economyBusyAtom);
   const error = ctx.spy(economy.adjust.errorAtom);
-  const canWrite = ctx.spy(currentUserState.perms).includes(ECONOMY_WRITE_PERMISSION);
-
-  if (!wallet || !canWrite) return null;
 
   const isCredit = operation === "credit";
   const amountValue = Number(amount);
@@ -198,7 +206,9 @@ const AdjustForm = reatomComponent(({ ctx }) => {
     <SectionWrapper className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-col gap-0.5">
-          <Typography className="text-sm font-semibold">{translate["panel.accrual-and-write-off"]()}</Typography>
+          <Typography className="text-sm font-semibold">
+            {translate["panel.accrual-and-write-off"]()}
+          </Typography>
           <Typography color="gray" className="text-xs">
             {translate["panel.changes-apply-immediately-and-go-to-the-operatio"]()}</Typography>
         </div>
@@ -206,7 +216,6 @@ const AdjustForm = reatomComponent(({ ctx }) => {
           {number.format(currentBalance)} {CURRENCY_LABEL[currency].toLowerCase()}
         </span>
       </div>
-
       <div className="grid gap-2 sm:grid-cols-2">
         <div className="flex flex-col gap-1">
           <Typography color="gray" className="text-xs">{translate["panel.operation"]()}</Typography>
@@ -217,7 +226,9 @@ const AdjustForm = reatomComponent(({ ctx }) => {
                 type="button"
                 data-state={operation === item.value}
                 onClick={() => economyState.form.operation(ctx, item.value)}
-                className="flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-semibold text-neutral-300 duration-150 hover:bg-neutral-700 data-[state=true]:bg-neutral-50 data-[state=true]:text-neutral-950"
+                className="flex flex-1 items-center justify-center gap-1.5
+                rounded-lg px-3 py-1.5 text-sm font-semibold text-neutral-300
+                duration-150 hover:bg-neutral-700 data-[state=true]:bg-neutral-50 data-[state=true]:text-neutral-950"
               >
                 <Icon name={item.icon} className="size-4" />
                 {item.label}
@@ -225,7 +236,6 @@ const AdjustForm = reatomComponent(({ ctx }) => {
             ))}
           </div>
         </div>
-
         <div className="flex flex-col gap-1">
           <Typography color="gray" className="text-xs">{translate["panel.currency"]()}</Typography>
           <div className="flex items-center gap-1 rounded-xl bg-neutral-800 p-1">
@@ -235,7 +245,10 @@ const AdjustForm = reatomComponent(({ ctx }) => {
                 type="button"
                 data-state={currency === item}
                 onClick={() => economyState.form.currency(ctx, item)}
-                className="flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-semibold text-neutral-300 duration-150 hover:bg-neutral-700 data-[state=true]:bg-neutral-50 data-[state=true]:text-neutral-950"
+                className="flex flex-1 items-center justify-center gap-1.5 rounded-lg
+                px-3 py-1.5 text-sm font-semibold text-neutral-300 duration-150
+                hover:bg-neutral-700 data-[state=true]:bg-neutral-50
+                data-[state=true]:text-neutral-950"
               >
                 <img
                   src={CURRENCY_IMAGE[item]}
@@ -251,7 +264,6 @@ const AdjustForm = reatomComponent(({ ctx }) => {
           </div>
         </div>
       </div>
-
       <div className="grid gap-2 sm:grid-cols-[minmax(0,10rem)_1fr]">
         <div className="flex flex-col gap-1">
           <Typography color="gray" className="text-xs">{translate["panel.amount"]()}</Typography>
@@ -265,7 +277,9 @@ const AdjustForm = reatomComponent(({ ctx }) => {
           />
         </div>
         <div className="flex flex-col gap-1">
-          <Typography color="gray" className="text-xs">{translate["panel.reason"]()}</Typography>
+          <Typography color="gray" className="text-xs">
+            {translate["panel.reason"]()}
+          </Typography>
           <Input
             value={reason}
             onChange={(event) => economyState.form.reason(ctx, event.target.value)}
@@ -275,8 +289,8 @@ const AdjustForm = reatomComponent(({ ctx }) => {
           />
         </div>
       </div>
-
-      <div className="flex flex-col gap-2 rounded-xl border border-neutral-800 bg-neutral-800/40 p-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-2 rounded-xl border
+        border-neutral-800 bg-neutral-800/40 p-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-2">
           <Typography color="gray" className="text-xs">{translate["panel.balance-after-the-operation"]()}</Typography>
           <span className="text-sm font-semibold text-neutral-400">{number.format(currentBalance)}</span>
@@ -288,7 +302,6 @@ const AdjustForm = reatomComponent(({ ctx }) => {
           </span>
           <Typography color="gray" className="text-xs">{CURRENCY_LABEL[currency].toLowerCase()}</Typography>
         </div>
-
         <Button
           background={isCredit ? "positive" : "default"}
           variant={isCredit ? "default" : "danger"}
@@ -302,10 +315,10 @@ const AdjustForm = reatomComponent(({ ctx }) => {
           {amountValue > 0 ? ` ${number.format(amountValue)}` : ""}
         </Button>
       </div>
-
       {insufficient && (
         <Typography className="text-xs text-red">
-          {translate["panel.insufficient-funds-the-balance-has"]()}{number.format(currentBalance)} {CURRENCY_LABEL[currency].toLowerCase()}.
+          {translate["panel.insufficient-funds-the-balance-has"]()}{number.format(currentBalance)}&nbsp;
+          {CURRENCY_LABEL[currency].toLowerCase()}.
         </Typography>
       )}
       {error && <ErrorBlock title={error.message} />}
@@ -317,7 +330,9 @@ const AdjustForm = reatomComponent(({ ctx }) => {
 
 const LedgerRow = reatomComponent<{
   item: LedgerItem, canWrite: boolean, onRefund: (item: LedgerItem) => void
-}>(({ ctx, item, canWrite, onRefund }) => {
+}>(({
+  ctx, item, canWrite, onRefund
+}) => {
   const busy = ctx.spy(economyBusyAtom);
   const refundable = canWrite && item.reason.startsWith("store.purchase:") && item.order_id;
 
@@ -340,7 +355,8 @@ const LedgerRow = reatomComponent<{
             disabled={busy}
             onClick={() => onRefund(item)}
           >
-            {translate["panel.revert"]()}</Button>
+            {translate["panel.revert"]()}
+          </Button>
         )}
       </TableCell>
     </TableRow>
@@ -364,7 +380,9 @@ const RefundInfoRow = ({ label, value, accent, mono }: {
   </div>
 )
 
-const RefundDialog = reatomComponent<{ item: LedgerItem | null, onClose: () => void }>(({ ctx, item, onClose }) => {
+const RefundDialog = reatomComponent<{ item: LedgerItem | null, onClose: () => void }>(({
+  ctx, item, onClose
+}) => {
   const reason = ctx.spy(economyState.refundReason);
   const busy = ctx.spy(economy.refund.statusesAtom).isPending;
   const error = ctx.spy(economy.refund.errorAtom);
@@ -391,20 +409,37 @@ const RefundDialog = reatomComponent<{ item: LedgerItem | null, onClose: () => v
         <Dialog.Positioner className={dialogVariant.positioner()}>
           <Dialog.Content className={dialogVariant.content("items-start! justify-start! max-w-lg!")}>
             <div className="flex flex-col gap-1 pr-8 w-full">
-              <Dialog.Title className={dialogVariant.title("text-left!")}>{translate["panel.order-refund"]()}</Dialog.Title>
+              <Dialog.Title className={dialogVariant.title("text-left!")}>
+                {translate["panel.order-refund"]()}
+              </Dialog.Title>
               <Typography color="gray" className="text-sm">
-                {translate["panel.the-funds-go-back-to-the-player-s-wallet-the-act"]()}</Typography>
+                {translate["panel.the-funds-go-back-to-the-player-s-wallet-the-act"]()}
+              </Typography>
             </div>
-
-            <div className="flex w-full flex-col gap-2 rounded-xl border border-neutral-800 bg-neutral-800/40 p-3">
-              <RefundInfoRow label={translate["panel.player"]()} value={item.nickname} />
-              <RefundInfoRow label={translate["panel.order"]()} value={item.order_id ?? "—"} mono />
-              <RefundInfoRow label={translate["panel.write-off"]()} value={`${formatAmount(item.delta)} ${CURRENCY_LABEL[item.currency]}`} />
-              <RefundInfoRow label={translate["panel.to-refund"]()} value={`${number.format(amount)} ${CURRENCY_LABEL[item.currency]}`} accent />
+            <div className="flex w-full flex-col gap-2 rounded-xl
+              border border-neutral-800 bg-neutral-800/40 p-3">
+              <RefundInfoRow
+                label={translate["panel.player"]()}
+                value={item.nickname}
+              />
+              <RefundInfoRow
+                label={translate["panel.order"]()}
+                value={item.order_id ?? "—"}
+                mono
+              />
+              <RefundInfoRow
+                label={translate["panel.write-off"]()}
+                value={`${formatAmount(item.delta)} ${CURRENCY_LABEL[item.currency]}`} />
+              <RefundInfoRow
+                label={translate["panel.to-refund"]()}
+                value={`${number.format(amount)} ${CURRENCY_LABEL[item.currency]}`}
+                accent
+              />
             </div>
-
             <div className="flex w-full flex-col gap-1">
-              <Typography color="gray" className="text-xs">{translate["panel.refund-reason"]()}</Typography>
+              <Typography color="gray" className="text-xs">
+                {translate["panel.refund-reason"]()}
+              </Typography>
               <Input
                 value={reason}
                 onChange={(event) => economyState.refundReason(ctx, event.target.value)}
@@ -413,9 +448,7 @@ const RefundDialog = reatomComponent<{ item: LedgerItem | null, onClose: () => v
                 className="h-10 w-full"
               />
             </div>
-
             {error && <ErrorBlock title={error.message} />}
-
             <div className="flex w-full items-center justify-end gap-2">
               <Button background="default" className="h-10 px-4 text-sm" onClick={onClose}>
                 {translate["panel.cancel"]()}</Button>
@@ -438,14 +471,14 @@ const RefundDialog = reatomComponent<{ item: LedgerItem | null, onClose: () => v
 }, "EconomyRefundDialog");
 
 const LedgerTable = reatomComponent(({ ctx }) => {
+  if (!ctx.spy(economyState.wallet)) return null;
+
   const ledger = ctx.spy(economyState.ledger);
   const meta = ctx.spy(economyState.meta);
   const canWrite = ctx.spy(currentUserState.perms).includes(ECONOMY_WRITE_PERMISSION);
   const loadMore = ctx.spy(economy.loadMore.statusesAtom).isPending;
   const loadMoreError = ctx.spy(economy.loadMore.errorAtom);
   const refundTarget = ctx.spy(economyState.refundTarget);
-
-  if (!ctx.spy(economyState.wallet)) return null;
 
   const openRefund = (item: LedgerItem) => {
     if (ctx.get(economyState.refundReason).trim().length === 0) {
@@ -458,7 +491,9 @@ const LedgerTable = reatomComponent(({ ctx }) => {
   return (
     <SectionWrapper className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Typography className="text-sm font-semibold">{translate["panel.operation-log"]()}</Typography>
+        <Typography className="text-sm font-semibold">
+          {translate["panel.operation-log"]()}
+        </Typography>
         <div className="flex items-center gap-2">
           <Button
             background="default"
@@ -469,7 +504,6 @@ const LedgerTable = reatomComponent(({ ctx }) => {
             {translate["panel.refresh"]()}</Button>
         </div>
       </div>
-
       {ledger.length === 0
         ? <Noop title={translate["panel.no-operations-yet"]()} />
         : (
@@ -499,9 +533,7 @@ const LedgerTable = reatomComponent(({ ctx }) => {
             </TableBody>
           </Table>
         )}
-
       <RefundDialog item={refundTarget} onClose={() => economyState.refundTarget(ctx, null)} />
-
       {meta?.hasNextPage && (
         <Button
           background="default"
@@ -512,7 +544,6 @@ const LedgerTable = reatomComponent(({ ctx }) => {
           {loadMore ? translate["panel.loading"]() : translate["panel.show-more"]()}
         </Button>
       )}
-
       {loadMoreError && <ErrorBlock title={loadMoreError.message} />}
     </SectionWrapper>
   );
@@ -520,17 +551,19 @@ const LedgerTable = reatomComponent(({ ctx }) => {
 
 const MigrationPanel = reatomComponent(({ ctx }) => {
   const canWrite = ctx.spy(currentUserState.perms).includes(ECONOMY_WRITE_PERMISSION);
+  if (!canWrite) return null;
+
   const batch = ctx.spy(economyState.migration);
   const busy = ctx.spy(economy.migrate.statusesAtom).isPending;
 
-  if (!canWrite) return null;
-
   return (
     <SectionWrapper className="flex flex-col gap-2">
-      <Typography className="text-sm font-semibold">{translate["panel.balance-migrations"]()}</Typography>
+      <Typography className="text-sm font-semibold">
+        {translate["panel.balance-migrations"]()}
+      </Typography>
       <Typography className="text-xs text-neutral-400">
-        {translate["panel.moves-plugin-balances-into-the-wallet-once-a-rep"]()}</Typography>
-
+        {translate["panel.moves-plugin-balances-into-the-wallet-once-a-rep"]()}
+      </Typography>
       <div className="flex items-center gap-2">
         <Button
           background="white"
@@ -540,10 +573,11 @@ const MigrationPanel = reatomComponent(({ ctx }) => {
         >
           {busy ? translate["panel.migrating"]() : translate["panel.start-the-migration"]()}
         </Button>
-
         {batch && (
           <Typography className="text-xs text-neutral-400">
-            {translate["panel.checked"]()}{batch.scanned}{translate["panel.transferred"]()}{batch.migrated}{translate["panel.skipped"]()}{batch.skipped}
+            {translate["panel.checked"]()}{batch.scanned}
+            {translate["panel.transferred"]()}{batch.migrated}
+            {translate["panel.skipped"]()}{batch.skipped}
             {batch.nextCursor ? translate["panel.continuation"]() : translate["panel.completed"]()}
           </Typography>
         )}
@@ -551,7 +585,6 @@ const MigrationPanel = reatomComponent(({ ctx }) => {
     </SectionWrapper>
   );
 }, "EconomyMigration");
-
 
 const RATE_CURRENCIES = ["RUB", "BELKOIN", "CHARISM"] as const;
 
@@ -571,10 +604,12 @@ const RatesSection = reatomComponent(({ ctx }) => {
 
   return (
     <SectionWrapper className="flex flex-col gap-2">
-      <Typography className="text-sm font-semibold">{translate["panel.currency-rates"]()}</Typography>
+      <Typography className="text-sm font-semibold">
+        {translate["panel.currency-rates"]()}
+      </Typography>
       <Typography className="text-xs text-neutral-400">
-        {translate["panel.base-the-belkoin-price-in-rubles-other-currencie"]()}</Typography>
-
+        {translate["panel.base-the-belkoin-price-in-rubles-other-currencie"]()}
+      </Typography>
       {payload && payload.current.length > 0
         ? (
           <Table>
@@ -584,8 +619,14 @@ const RatesSection = reatomComponent(({ ctx }) => {
                 <TableHead>{translate["panel.in"]()}</TableHead>
                 <TableHead>{translate["panel.rate"]()}</TableHead>
                 <TableHead>{translate["panel.spread"]()}</TableHead>
-                <TableHead className="text-right">{translate["panel.valid-from"]()}</TableHead>
-                {canWrite && <TableHead className="text-right">{translate["panel.actions"]()}</TableHead>}
+                <TableHead className="text-right">
+                  {translate["panel.valid-from"]()}
+                </TableHead>
+                {canWrite &&
+                  <TableHead className="text-right">
+                    {translate["panel.actions"]()}
+                  </TableHead>
+                }
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -595,7 +636,9 @@ const RatesSection = reatomComponent(({ ctx }) => {
                   <TableCell>{item.to_currency}</TableCell>
                   <TableCell>{Number(item.rate)}</TableCell>
                   <TableCell>{Math.round(Number(item.spread) * 1000) / 10}%</TableCell>
-                  <TableCell className="text-right whitespace-nowrap">{formatDate(item.effective_from)}</TableCell>
+                  <TableCell className="text-right whitespace-nowrap">
+                    {formatDate(item.effective_from)}
+                  </TableCell>
                   {canWrite && (
                     <TableCell className="text-right whitespace-nowrap">
                       <div className="flex items-center justify-end gap-1">
@@ -620,15 +663,14 @@ const RatesSection = reatomComponent(({ ctx }) => {
               ))}
             </TableBody>
           </Table>
-        )
-        : <Noop title={translate["panel.rates-are-not-set-yet"]()} />}
-
+        ) : <Noop title={translate["panel.rates-are-not-set-yet"]()} />
+      }
       {canWrite && (
         <div className="flex flex-wrap items-center gap-2">
           <select
             value={from}
             disabled={editing !== null}
-            onChange={(event) => economyState.rateForm.from(ctx, event.target.value)}
+            onChange={(e) => economyState.rateForm.from(ctx, e.target.value)}
             className="h-8 rounded-lg bg-neutral-800 px-2 text-xs disabled:opacity-50"
           >
             {RATE_CURRENCIES.map((item) => <option key={item} value={item}>{item}</option>)}
@@ -637,14 +679,14 @@ const RatesSection = reatomComponent(({ ctx }) => {
           <select
             value={to}
             disabled={editing !== null}
-            onChange={(event) => economyState.rateForm.to(ctx, event.target.value)}
+            onChange={(e) => economyState.rateForm.to(ctx, e.target.value)}
             className="h-8 rounded-lg bg-neutral-800 px-2 text-xs disabled:opacity-50"
           >
             {RATE_CURRENCIES.map((item) => <option key={item} value={item}>{item}</option>)}
           </select>
           <Input
             value={rate}
-            onChange={(event) => economyState.rateForm.rate(ctx, event.target.value.replace(/[^0-9.]/g, ""))}
+            onChange={(e) => economyState.rateForm.rate(ctx, e.target.value.replace(/[^0-9.]/g, ""))}
             placeholder={translate["panel.rate"]()}
             inputMode="decimal"
             maxLength={12}
@@ -652,7 +694,7 @@ const RatesSection = reatomComponent(({ ctx }) => {
           />
           <Input
             value={spread}
-            onChange={(event) => economyState.rateForm.spread(ctx, event.target.value.replace(/[^0-9.]/g, ""))}
+            onChange={(e) => economyState.rateForm.spread(ctx, e.target.value.replace(/[^0-9.]/g, ""))}
             placeholder={translate["panel.spread-0-05"]()}
             inputMode="decimal"
             maxLength={6}
@@ -673,7 +715,8 @@ const RatesSection = reatomComponent(({ ctx }) => {
               disabled={busy}
               onClick={() => economy.cancelEditRate(ctx)}
             >
-              {translate["panel.cancel"]()}</Button>
+              {translate["panel.cancel"]()}
+            </Button>
           )}
           {error && <ErrorBlock title={error.message} />}
         </div>
@@ -684,23 +727,25 @@ const RatesSection = reatomComponent(({ ctx }) => {
 
 const FakePaymentSection = reatomComponent(({ ctx }) => {
   const canWrite = ctx.spy(currentUserState.perms).includes(ECONOMY_WRITE_PERMISSION);
+  if (!canWrite) return null;
+
   const amount = ctx.spy(economyState.fakeAmount);
   const order = ctx.spy(economyState.fakeOrder);
   const busy = ctx.spy(economy.createFakeInvoice.statusesAtom).isPending;
   const error = ctx.spy(economy.createFakeInvoice.errorAtom);
 
-  if (!canWrite) return null;
-
   return (
     <SectionWrapper className="flex flex-col gap-2">
-      <Typography className="text-sm font-semibold">{translate["panel.test-payment"]()}</Typography>
+      <Typography className="text-sm font-semibold">
+        {translate["panel.test-payment"]()}
+      </Typography>
       <Typography className="text-xs text-neutral-400">
-        {translate["panel.creates-an-invoice-of-the-fake-provider-and-open"]()}</Typography>
-
+        {translate["panel.creates-an-invoice-of-the-fake-provider-and-open"]()}
+      </Typography>
       <div className="flex flex-wrap items-center gap-2">
         <Input
           value={amount}
-          onChange={(event) => economyState.fakeAmount(ctx, event.target.value.replace(/\D/g, ""))}
+          onChange={(e) => economyState.fakeAmount(ctx, e.target.value.replace(/\D/g, ""))}
           placeholder={translate["panel.amount-rub"]()}
           inputMode="numeric"
           maxLength={10}
@@ -712,11 +757,10 @@ const FakePaymentSection = reatomComponent(({ ctx }) => {
           disabled={busy || amount.length === 0}
           onClick={() => economy.createFakeInvoice(ctx)}
         >
-          {translate["panel.create-an-invoice"]()}</Button>
+          {translate["panel.create-an-invoice"]()}
+        </Button>
       </div>
-
       {error && <ErrorBlock title={error.message} />}
-
       {order && (
         <div className="flex flex-col gap-1 text-xs text-neutral-400">
           <span>
@@ -724,14 +768,14 @@ const FakePaymentSection = reatomComponent(({ ctx }) => {
           </span>
           {order.payUrl && (
             <a className="text-neutral-50 underline" href={order.payUrl} target="_blank" rel="noreferrer">
-              {translate["panel.open-the-payment-page"]()}</a>
+              {translate["panel.open-the-payment-page"]()}
+            </a>
           )}
         </div>
       )}
     </SectionWrapper>
   );
 }, "EconomyFakePayment");
-
 
 const MINOR_EXPONENT: Record<string, number> = { RUB: 2 };
 
@@ -770,14 +814,20 @@ const ReconciliationSection = reatomComponent(({ ctx }) => {
           </Button>
         </div>
       </div>
-
       {error && <ErrorBlock title={error.message} />}
-
       {data && (
         <div className="flex flex-col gap-2">
           <Typography className="text-xs text-neutral-400">
-            {translate["panel.checked"]()}{data.balances.checked}{translate["panel.discrepancies"]()}{data.balances.mismatchCount}{translate["panel.lots-do-not-match"]()}{data.balances.lotMismatch}{translate["panel.awaiting-the-projection"]()}{data.balances.pendingProjection}{translate["panel.without-the-plugin-line"]()}{data.balances.missingPlugin}{translate["panel.queue"]()}{data.jobs.pending} {translate["panel.pending"]()}{data.jobs.failed} {translate["panel.with-an-error"]()}{data.jobs.stuck} {translate["panel.stuck"]()}</Typography>
-
+            {translate["panel.checked"]()}
+            {data.balances.checked}{translate["panel.discrepancies"]()}{data.balances.mismatchCount}
+            {translate["panel.lots-do-not-match"]()}{data.balances.lotMismatch}
+            {translate["panel.awaiting-the-projection"]()}{data.balances.pendingProjection}
+            {translate["panel.without-the-plugin-line"]()}{data.balances.missingPlugin}
+            {translate["panel.queue"]()}{data.jobs.pending}&nbsp;
+            {translate["panel.pending"]()}{data.jobs.failed}&nbsp;
+            {translate["panel.with-an-error"]()}{data.jobs.stuck}&nbsp;
+            {translate["panel.stuck"]()}
+          </Typography>
           {data.balances.mismatches.length > 0 && (
             <Table>
               <TableHeader>
@@ -802,7 +852,6 @@ const ReconciliationSection = reatomComponent(({ ctx }) => {
               </TableBody>
             </Table>
           )}
-
           {data.jobs.failedSamples.length > 0 && (
             <div className="flex flex-col gap-1 text-xs text-red">
               {data.jobs.failedSamples.map((job) => (
@@ -813,27 +862,32 @@ const ReconciliationSection = reatomComponent(({ ctx }) => {
           )}
         </div>
       )}
-
       {report && (
         <div className="flex flex-col gap-2">
           <Typography className="text-xs text-neutral-400">
-            {translate["panel.period"]()}{formatDate(report.period.from)} - {formatDate(report.period.to)}{translate["panel.orders"]()}{report.payments.created}{translate["panel.paid"]()}{report.payments.succeeded}{translate["panel.refunded"]()}{report.payments.refunded}{translate["panel.conversion"]()}{(report.payments.conversion * 100).toFixed(1)}{translate["panel.payers"]()}{report.payments.uniquePayers}{translate["panel.issued-belkoin"]()}{number.format(report.payments.belkoinIssued)}{translate["panel.top-5-holders"]()}{(report.whales.topShare * 100).toFixed(1)}{translate["panel.of"]()}{number.format(report.whales.totalBelkoin)} BELKOIN.
+            {translate["panel.period"]()}{formatDate(report.period.from)} - {formatDate(report.period.to)}
+            {translate["panel.orders"]()}{report.payments.created}
+            {translate["panel.paid"]()}{report.payments.succeeded}
+            {translate["panel.refunded"]()}{report.payments.refunded}
+            {translate["panel.conversion"]()}{(report.payments.conversion * 100).toFixed(1)}
+            {translate["panel.payers"]()}{report.payments.uniquePayers}
+            {translate["panel.issued-belkoin"]()}{number.format(report.payments.belkoinIssued)}
+            {translate["panel.top-5-holders"]()}{(report.whales.topShare * 100).toFixed(1)}
+            {translate["panel.of"]()}{number.format(report.whales.totalBelkoin)} BELKOIN.
           </Typography>
-
           {(Object.entries(report.payments.revenueMinor).length > 0 || Object.entries(report.payments.refundedMinor).length > 0) && (
             <Typography className="text-xs text-neutral-400">
               {translate["panel.revenue"]()}{Object.entries(report.payments.revenueMinor)
                 .map(([currency, amount]) => `${formatMinor(amount, currency)} ${currency}`)
                 .join(", ") || "0"}{translate["panel.refunds"]()}{Object.entries(report.payments.refundedMinor)
-                .map(([currency, amount]) => `${formatMinor(amount, currency)} ${currency}`)
-                .join(", ") || "0"}.
+                  .map(([currency, amount]) => `${formatMinor(amount, currency)} ${currency}`)
+                  .join(", ") || "0"}.
               Net: {Object.entries(report.payments.netRevenueMinor)
                 .map(([currency, amount]) => `${formatMinor(amount, currency)} ${currency}`)
                 .join(", ") || "0"}.
               {!report.payments.providerRefundsImplemented && translate["panel.provider-refunds-are-not-implemented-yet"]()}
             </Typography>
           )}
-
           {report.flows.rows.length > 0 && (
             <Table>
               <TableHeader>
@@ -843,7 +897,9 @@ const ReconciliationSection = reatomComponent(({ ctx }) => {
                   <TableHead>{translate["panel.income"]()}</TableHead>
                   <TableHead>{translate["panel.expense"]()}</TableHead>
                   <TableHead>{translate["panel.total-3"]()}</TableHead>
-                  <TableHead className="text-right">{translate["panel.operations"]()}</TableHead>
+                  <TableHead className="text-right">
+                    {translate["panel.operations"]()}
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -865,7 +921,6 @@ const ReconciliationSection = reatomComponent(({ ctx }) => {
     </SectionWrapper>
   );
 }, "EconomyReconciliation");
-
 
 const ORDER_STATUS_LABEL: Record<string, string> = {
   pending: translate["panel.pending-2"](),
@@ -898,7 +953,8 @@ const ORDER_PROVIDERS = [
   { label: "SBP", value: "sbp" },
 ];
 
-const FILTER_CONTROL_CLASS = "h-8 rounded-lg border border-neutral-800 bg-neutral-900 px-2 text-xs text-neutral-200 outline-none focus:ring-1 focus:ring-green-500";
+const FILTER_CONTROL_CLASS = `h-8 rounded-lg border border-neutral-800
+  bg-neutral-900 px-2 text-xs text-neutral-200 outline-none focus:ring-1 focus:ring-green-500`;
 
 const OrdersSection = reatomComponent(({ ctx }) => {
   const orders = ctx.spy(economyState.orders);
@@ -954,9 +1010,9 @@ const OrdersSection = reatomComponent(({ ctx }) => {
           <div className="flex items-center gap-1">
             <Input
               value={nickname}
-              onChange={(event) => economyState.ordersFilter.nickname(ctx, event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === "Enter") economy.applyOrdersNickname(ctx);
+              onChange={(e) => economyState.ordersFilter.nickname(ctx, e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") economy.applyOrdersNickname(ctx);
               }}
               placeholder={translate["panel.nickname"]()}
               maxLength={32}
@@ -971,7 +1027,6 @@ const OrdersSection = reatomComponent(({ ctx }) => {
               {loading ? translate["panel.loading"]() : translate["panel.search"]()}
             </Button>
           </div>
-
           <select
             value={status ?? ""}
             onChange={(event) => setStatus(event.target.value)}
@@ -982,7 +1037,6 @@ const OrdersSection = reatomComponent(({ ctx }) => {
               <option key={item.label} value={item.value ?? ""}>{item.label}</option>
             ))}
           </select>
-
           <select
             value={provider ?? ""}
             onChange={(event) => setProvider(event.target.value)}
@@ -993,7 +1047,6 @@ const OrdersSection = reatomComponent(({ ctx }) => {
               <option key={item.label} value={item.value}>{item.label}</option>
             ))}
           </select>
-
           <select
             value={sort}
             onChange={(event) => applySort(event.target.value as "date" | "amount")}
@@ -1003,7 +1056,6 @@ const OrdersSection = reatomComponent(({ ctx }) => {
             <option value="date">{translate["panel.by-date"]()}</option>
             <option value="amount">{translate["panel.by-amount"]()}</option>
           </select>
-
           <Button
             background="default"
             className="h-8 px-3 text-xs"
@@ -1012,16 +1064,15 @@ const OrdersSection = reatomComponent(({ ctx }) => {
           >
             {order === "desc" ? translate["panel.descending"]() : translate["panel.ascending"]()}
           </Button>
-
           <Button
             background="default"
             className="h-8 px-3 text-xs"
             disabled={!hasFilters || loading}
             onClick={() => economy.resetOrdersFilters(ctx)}
           >
-            {translate["panel.reset"]()}</Button>
+            {translate["panel.reset"]()}
+          </Button>
         </div>
-
         <div className="flex flex-wrap items-center gap-2 text-xs text-neutral-500">
           <span>{translate["panel.shown"]()}{orders.length}{meta?.hasNextPage ? "+" : ""}</span>
           {appliedNickname && (
@@ -1035,85 +1086,85 @@ const OrdersSection = reatomComponent(({ ctx }) => {
           )}
         </div>
       </div>
-
       {error && <ErrorBlock title={error.message} />}
-
-      {orders.length === 0
-        ? (
-          <div className="flex flex-col items-center gap-2">
-            <Noop title={loading ? translate["panel.loading"]() : translate["panel.no-orders"]()} />
-            {hasFilters && (
-              <Button background="default" className="h-8 px-3 text-xs" onClick={() => economy.resetOrdersFilters(ctx)}>
-                {translate["panel.reset-the-filters"]()}</Button>
-            )}
-          </div>
-        )
-        : (
-          <Table className={loading ? "opacity-60" : undefined}>
-            <TableHeader>
-              <TableRow className="*:font-semibold *:text-base">
-                <TableHead>
-                  <button
-                    type="button"
-                    className="inline-flex items-center gap-1 hover:text-neutral-50"
-                    onClick={() => applySort("date")}
-                  >
-                    {translate["panel.date"]()}{sort === "date" ? (order === "desc" ? "↓" : "↑") : ""}
-                  </button>
-                </TableHead>
-                <TableHead>{translate["panel.order"]()}</TableHead>
-                <TableHead>{translate["panel.player"]()}</TableHead>
-                <TableHead>{translate["panel.provider"]()}</TableHead>
-                <TableHead>{translate["panel.status"]()}</TableHead>
-                <TableHead>{translate["panel.amount"]()}</TableHead>
-                <TableHead>
-                  <button
-                    type="button"
-                    className="inline-flex items-center gap-1 hover:text-neutral-50"
-                    onClick={() => applySort("amount")}
-                  >
-                    BELKOIN {sort === "amount" ? (order === "desc" ? "↓" : "↑") : ""}
-                  </button>
-                </TableHead>
-                <TableHead className="text-right">{translate["panel.action"]()}</TableHead>
+      {orders.length === 0 ? (
+        <div className="flex flex-col items-center gap-2">
+          <Noop title={loading ? translate["panel.loading"]() : translate["panel.no-orders"]()} />
+          {hasFilters && (
+            <Button
+              background="default"
+              className="h-8 px-3 text-xs"
+              onClick={() => economy.resetOrdersFilters(ctx)}
+            >
+              {translate["panel.reset-the-filters"]()}
+            </Button>
+          )}
+        </div>
+      ) : (
+        <Table className={loading ? "opacity-60" : undefined}>
+          <TableHeader>
+            <TableRow className="*:font-semibold *:text-base">
+              <TableHead>
+                <button
+                  type="button"
+                  className="inline-flex items-center gap-1 hover:text-neutral-50"
+                  onClick={() => applySort("date")}
+                >
+                  {translate["panel.date"]()}{sort === "date" ? (order === "desc" ? "↓" : "↑") : ""}
+                </button>
+              </TableHead>
+              <TableHead>{translate["panel.order"]()}</TableHead>
+              <TableHead>{translate["panel.player"]()}</TableHead>
+              <TableHead>{translate["panel.provider"]()}</TableHead>
+              <TableHead>{translate["panel.status"]()}</TableHead>
+              <TableHead>{translate["panel.amount"]()}</TableHead>
+              <TableHead>
+                <button
+                  type="button"
+                  className="inline-flex items-center gap-1 hover:text-neutral-50"
+                  onClick={() => applySort("amount")}
+                >
+                  BELKOIN {sort === "amount" ? (order === "desc" ? "↓" : "↑") : ""}
+                </button>
+              </TableHead>
+              <TableHead className="text-right">{translate["panel.action"]()}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {orders.map((order) => (
+              <TableRow key={order.orderId}>
+                <TableCell className="whitespace-nowrap">{formatDate(order.createdAt)}</TableCell>
+                <TableCell className="text-xs text-neutral-400">{order.orderId}</TableCell>
+                <TableCell>{order.nickname}</TableCell>
+                <TableCell>{order.provider}</TableCell>
+                <TableCell>
+                  <span className={clsx(
+                    "rounded-sm border px-2 py-0.5 text-xs",
+                    ORDER_STATUS_STYLE[order.status] ?? "border-neutral-700 bg-neutral-800 text-neutral-300",
+                  )}>
+                    {ORDER_STATUS_LABEL[order.status] ?? order.status}
+                  </span>
+                </TableCell>
+                <TableCell className="whitespace-nowrap">
+                  {formatMinor(order.amountMinor, order.currency)} {order.currency}
+                </TableCell>
+                <TableCell>{number.format(order.belkoin)}</TableCell>
+                <TableCell className="text-right">
+                  {order.status === "succeeded" && (
+                    <Button
+                      size="small"
+                      background="default"
+                      disabled={busy}
+                      onClick={() => economy.confirmRefundOrder(ctx, order)}
+                    >
+                      {translate["panel.revert"]()}</Button>
+                  )}
+                </TableCell>
               </TableRow>
-            </TableHeader>
-            <TableBody>
-              {orders.map((order) => (
-                <TableRow key={order.orderId}>
-                  <TableCell className="whitespace-nowrap">{formatDate(order.createdAt)}</TableCell>
-                  <TableCell className="text-xs text-neutral-400">{order.orderId}</TableCell>
-                  <TableCell>{order.nickname}</TableCell>
-                  <TableCell>{order.provider}</TableCell>
-                  <TableCell>
-                    <span className={clsx(
-                      "rounded-sm border px-2 py-0.5 text-xs",
-                      ORDER_STATUS_STYLE[order.status] ?? "border-neutral-700 bg-neutral-800 text-neutral-300",
-                    )}>
-                      {ORDER_STATUS_LABEL[order.status] ?? order.status}
-                    </span>
-                  </TableCell>
-                  <TableCell className="whitespace-nowrap">
-                    {formatMinor(order.amountMinor, order.currency)} {order.currency}
-                  </TableCell>
-                  <TableCell>{number.format(order.belkoin)}</TableCell>
-                  <TableCell className="text-right">
-                    {order.status === "succeeded" && (
-                      <Button
-                        size="small"
-                        background="default"
-                        disabled={busy}
-                        onClick={() => economy.confirmRefundOrder(ctx, order)}
-                      >
-                        {translate["panel.revert"]()}</Button>
-                    )}
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        )}
-
+            ))}
+          </TableBody>
+        </Table>
+      )}
       {meta?.hasNextPage && (
         <Button
           background="default"
@@ -1164,17 +1215,13 @@ export const EconomyPanel = reatomComponent(({ ctx }) => {
           </Button>
         ))}
       </div>
-
       {tab === "player" && (
         <>
           <SearchBar />
-
           {loading && !wallet && <PageLoader />}
-
           {!wallet && !loading && (
             <Noop title={translate["panel.find-a-player-to-see-the-wallet-and-the-log"]()} />
           )}
-
           {wallet && (
             <>
               <SectionWrapper className="flex flex-col gap-2">
@@ -1186,16 +1233,13 @@ export const EconomyPanel = reatomComponent(({ ctx }) => {
           )}
         </>
       )}
-
       {tab === "rates" && <RatesSection />}
-
       {tab === "payments" && (
         <>
           <FakePaymentSection />
           <OrdersSection />
         </>
       )}
-
       {tab === "reconciliation" && (
         <>
           <ReconciliationSection />

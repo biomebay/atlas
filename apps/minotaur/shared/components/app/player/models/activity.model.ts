@@ -1,5 +1,8 @@
 import { logError } from "@/shared/lib/log";
-import { reatomAsync, withCache, withDataAtom, withErrorAtom, withRetry, withStatusesAtom } from "@reatom/framework";
+import {
+  reatomAsync,
+  withCache, withDataAtom, withErrorAtom, withRetry, withStatusesAtom
+} from "@reatom/framework";
 import { client } from "@/shared/lib/client-wrapper";
 import { playerState } from "./player.model";
 import { atom, withAssign } from "@reatom/framework";

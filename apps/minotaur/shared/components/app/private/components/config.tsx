@@ -43,7 +43,6 @@ export const Config = reatomComponent(({ ctx }) => {
         value={active}
         onChange={(value) => configTab(ctx, value)}
       />
-
       {active === "general" && (
         <PanelSection title={translate["panel.main"]()}>
           <div className="flex flex-col sm:flex-row gap-2 sm:items-stretch w-full">
@@ -58,13 +57,11 @@ export const Config = reatomComponent(({ ctx }) => {
           </div>
         </PanelSection>
       )}
-
       {active === "roles" && (
         <PanelSection title={translate["panel.roles"]()}>
           <Roles />
         </PanelSection>
       )}
-
       {active === "dictionaries" && (
         <PanelSection
           title={translate["panel.dictionary"]()}
@@ -74,7 +71,6 @@ export const Config = reatomComponent(({ ctx }) => {
           <dictionariesSection.Wrapper />
         </PanelSection>
       )}
-
       {active === "servers" && (
         <PanelSection title={translate["panel.servers"]()}>
           <Servers />

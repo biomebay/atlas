@@ -6,7 +6,6 @@ import { PageLoader } from "@/shared/ui/page-loader"
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/shared/ui/table"
-import { Typography } from "@/shared/ui/typography"
 import { dayjs } from "@/shared/lib/dayjs"
 import { anticheat, anticheatState, setAnticheatFilter, setAnticheatHours } from "../models/anticheat.model"
 import { runGrimAction, type GrimAction } from "@/shared/api/anticheat"
@@ -65,7 +64,6 @@ export const AnticheatPanel = reatomComponent(({ ctx }) => {
           </Button>
         </div>
       </div>
-
       {data && data.summary.length > 0 && (
         <div className="flex flex-wrap gap-2">
           {data.summary.slice(0, 8).map((row) => (
@@ -78,9 +76,7 @@ export const AnticheatPanel = reatomComponent(({ ctx }) => {
           ))}
         </div>
       )}
-
       {error && <ErrorBlock title={error.message} />}
-
       {statuses.isPending && !data ? (
         <PageLoader />
       ) : (

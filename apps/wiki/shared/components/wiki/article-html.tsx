@@ -1,7 +1,6 @@
 import { ImageZoom } from 'fumadocs-ui/components/image-zoom';
 import { Fragment } from 'react';
 
-/** Collects `name="value"` pairs from the inside of an html tag. */
 function attributes(raw: string) {
   const list: Record<string, string> = {};
   for (const match of raw.matchAll(/([\w-]+)\s*=\s*"([^"]*)"/g)) {
@@ -10,11 +9,6 @@ function attributes(raw: string) {
   return list;
 }
 
-/**
- * Article HTML with zoomable images. Content is stored as plain HTML, so the
- * string is split around `<img>` tags: everything else is rendered through
- * `dangerouslySetInnerHTML`, images go through the fumadocs `ImageZoom`.
- */
 export function ArticleHtml({ html }: { html: string }) {
   const parts = html.split(/(<img\b[^>]*>)/i);
 

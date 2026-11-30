@@ -1,6 +1,7 @@
 import { reatomComponent, useUpdate } from "@reatom/npm-react"
 import {
-  Area, AreaChart, Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis,
+  Area, AreaChart, Bar, BarChart,
+  CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from "recharts"
 import { clsx } from "cnfast"
 import { serverName } from "@/shared/lib/server-name"
@@ -11,7 +12,8 @@ import { PageLoader } from "@/shared/ui/page-loader"
 import { Typography } from "@/shared/ui/typography"
 import { dayjs } from "@/shared/lib/dayjs"
 import {
-  PLAYERS_CHARTS, PLAYERS_RANGES, playersMetrics, playersState, setPlayersRange, setPlayersServer,
+  PLAYERS_CHARTS, PLAYERS_RANGES,
+  playersMetrics, playersState, setPlayersRange, setPlayersServer,
   type PlayersChartMode, type PlayersPoint, type PlayersRange,
 } from "../models/players-metrics.model"
 import { translate } from "@/shared/locales/helpers"
@@ -272,9 +274,7 @@ export const PlayersMetrics = reatomComponent(({ ctx }) => {
             {translate["panel.refresh"]()}</Button>
         </div>
       </div>
-
       <ServerSwitch servers={summary.servers} />
-
       <div className="grid grid-cols-2 gap-2 lg:grid-cols-5">
         <StatCard title={translate["panel.online"]()} value={String(onlineTotal)} hint={translate["panel.servers-count"]({ count: servers.length })} />
         <StatCard title={translate["panel.logins"]()} value={String(totals.joins)} hint={translate["panel.for-the-period"]()} />
@@ -282,7 +282,6 @@ export const PlayersMetrics = reatomComponent(({ ctx }) => {
         <StatCard title={translate["panel.unique"]()} value={String(totals.unique)} hint={translate["panel.for-the-period"]()} />
         <StatCard title={translate["panel.online-peak"]()} value={String(totals.peakOnline)} hint={translate["panel.by-hour"]()} />
       </div>
-
       <div className={card}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
@@ -297,7 +296,6 @@ export const PlayersMetrics = reatomComponent(({ ctx }) => {
         </div>
         <PlayersChart series={summary.series} range={range} mode={chartMode} />
       </div>
-
       <div className="grid gap-2 lg:grid-cols-2">
         <div className={card}>
           <Typography className="text-sm font-semibold">{translate["panel.online-by-server"]()}</Typography>

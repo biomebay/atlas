@@ -43,7 +43,9 @@ const fields: Field[] = [
   },
 ];
 
-const CreateApiKeyField = reatomComponent<Field>(({ ctx, label, atom, placeholder, type = "text", min, hint }) => {
+const CreateApiKeyField = reatomComponent<Field>(({
+  ctx, label, atom, placeholder, type = "text", min, hint
+}) => {
   const currentAtom = atom as AtomMut<string | number>;
   const value = ctx.spy(currentAtom);
 
@@ -104,7 +106,10 @@ const AfterCreateApiKeyDialogContent = reatomComponent(({ ctx }) => {
         <div className="flex flex-col w-full">
           <Typography className="text-base">{translate["panel.expiration"]()}</Typography>
           <span className="text-sm font-normal text-neutral-400">
-            {data.duration ? `${dayjs.duration(data.duration, "seconds").humanize(false)} ${translate["panel.seconds-suffix"]({ seconds: data.duration })}` : translate["panel.indefinitely"]()}
+            {data.duration
+              ? `${dayjs.duration(data.duration, "seconds").humanize(false)} ${translate["panel.seconds-suffix"]({ seconds: data.duration })}`
+              : translate["panel.indefinitely"]()
+            }
           </span>
         </div>
       </div>
@@ -142,7 +147,7 @@ const AfterCreateApiKeyDialog = reatomComponent(({ ctx }) => {
       <Portal>
         <Dialog.Backdrop className={dialogVariant.backdrop()} />
         <Dialog.Positioner className={dialogVariant.positioner()}>
-          <Dialog.Content className={dialogVariant.content("sm:max-w-[480px]")}>
+          <Dialog.Content className={dialogVariant.content("sm:max-w-120")}>
             <AfterCreateApiKeyDialogContent />
             <DialogClose />
           </Dialog.Content>
@@ -166,15 +171,24 @@ const CreateApiKeySubmit = reatomComponent(({ ctx }) => {
 
 const expiryState = (key: { created_at: string; duration: number | null }) => {
   if (key.duration == null) {
-    return { label: translate["panel.indefinitely"](), className: "border-neutral-600/30 bg-neutral-600/10 text-neutral-300" };
+    return {
+      label: translate["panel.indefinitely"](),
+      className: "border-neutral-600/30 bg-neutral-600/10 text-neutral-300"
+    };
   }
 
   const expires = dayjs(key.created_at).add(key.duration, "seconds");
   if (expires.isBefore(dayjs())) {
-    return { label: translate["panel.expired"](), className: "border-red/30 bg-red/10 text-red" };
+    return {
+      label: translate["panel.expired"](),
+      className: "border-red/30 bg-red/10 text-red"
+    };
   }
 
-  return { label: translate["panel.active"](), className: "border-green-500/20 bg-green-500/10 text-green-400" };
+  return {
+    label: translate["panel.active"](),
+    className: "border-green-500/20 bg-green-500/10 text-green-400"
+  };
 };
 
 export const ApiKeys = reatomComponent(({ ctx }) => {

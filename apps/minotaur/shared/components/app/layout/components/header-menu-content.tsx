@@ -1,7 +1,8 @@
 import { Separator } from "@/shared/ui/separator";
 import { reatomComponent } from "@reatom/npm-react";
 import {
-  createMenuActions, validatedLinksAtom, type MenuLink, type MenuActionItem as MenuActionItemType
+  createMenuActions, validatedLinksAtom,
+  type MenuLink, type MenuActionItem as MenuActionItemType
 } from "../models/navigation.model";
 import { menuVariant } from "@/shared/ui/menu";
 import { Menu, type MenuItemProps } from "@ark-ui/react/menu";
@@ -37,7 +38,7 @@ const MenuCurrentUser = reatomComponent<{ variant: ItemVariant }>(({ ctx, varian
   if (!currentUser) return null;
 
   const { Item, itemProps } = defineItem(variant, {
-    className: "flex gap-2 items-center min-h-10 select- none cursor - pointer rounded - lg p - 2 bg - neutral - 800 w - full overflow - hidden",
+    className: "flex gap-2 items-center min-h-10 select-none cursor-pointer rounded-lg p-2 bg-neutral-800 w-full overflow-hidden",
     onClick: () => navigate(createLink("player", currentUser.nickname)),
     value: "current-user"
   })

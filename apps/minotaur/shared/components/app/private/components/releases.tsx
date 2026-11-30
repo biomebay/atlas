@@ -128,7 +128,8 @@ const ChannelTabs = reatomComponent(({ ctx }) => {
           data-state={active === channel.value}
           disabled={pending && active === channel.value}
           onClick={() => releasesState.channel(ctx, channel.value)}
-          className="rounded-lg px-3 py-1 text-sm font-semibold duration-150 data-[state=true]:bg-neutral-50 data-[state=true]:text-neutral-950 data-[state=false]:text-neutral-300"
+          className="rounded-lg px-3 py-1 text-sm font-semibold duration-150
+          data-[state=true]:bg-neutral-50 data-[state=true]:text-neutral-950 data-[state=false]:text-neutral-300"
         >
           {channel.label}
         </button>
@@ -157,9 +158,7 @@ export const Releases = reatomComponent(({ ctx }) => {
           <Icon name="sprite:refresh" className={status.isPending ? "size-4 animate-spin" : "size-4"} />
           {translate["panel.refresh"]()}</Button>
       </div>
-
       {(status.isFirstPending || (!data && status.isPending)) && <ReleasesSkeleton />}
-
       {error && !status.isPending && (
         <div className="flex flex-col items-start gap-2">
           <ErrorBlock title={error.message} />
@@ -167,11 +166,9 @@ export const Releases = reatomComponent(({ ctx }) => {
             {translate["panel.retry"]()}</Button>
         </div>
       )}
-
       {!status.isPending && !error && data && data.length === 0 && (
         <Noop title={translate["panel.there-are-no-releases-in-this-channel"]()} />
       )}
-
       {data && data.length > 0 && (
         <div className="flex flex-col gap-2">
           {data.map((release) => <ReleaseCard key={release.version} {...release} />)}

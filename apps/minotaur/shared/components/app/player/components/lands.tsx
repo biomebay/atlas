@@ -37,15 +37,20 @@ const PlayerLand = ({ ulid, title, details, name, members }: LandSimilar) => {
 }
 
 const PlayerLandsList = reatomComponent(({ ctx }) => {
-  if (ctx.spy(playerLands.fetch.statusesAtom).isPending) return <Skeleton className="h-24 w-full" />
+  if (ctx.spy(playerLands.fetch.statusesAtom).isPending) {
+    return <Skeleton className="h-24 w-full" />
+  }
 
   const error = ctx.spy(playerLands.fetch.errorAtom)
   if (error) return <ErrorBlock title={error.message} />
 
   const data = ctx.spy(playerLandsState.data)?.data
-
   if (!data) {
-    return <Typography color="gray" className="text-lg">{translate["player.lands.empty"]()}</Typography>
+    return (
+      <Typography color="gray" className="text-lg">
+        {translate["player.lands.empty"]()}
+      </Typography>
+    )
   }
 
   return data.map(land => <PlayerLand key={land.ulid} {...land} />)

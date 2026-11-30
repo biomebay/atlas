@@ -48,8 +48,7 @@ export const settingsAccountModel = () => {
         })
       }, `${name}.before`),
       submit: reatomAsync(async (ctx) => {
-        return await client
-          .delete("/account/")
+        return await client.delete("/account/")
       }, {
         name: `${name}.submit`,
         onFulfill: (ctx, res) => {
@@ -117,7 +116,7 @@ export const settingsAccountModel = () => {
         withStatusesAtom(),
         withErrorAtom()
       ),
-      handle: action((ctx, e: React.FormEvent) => {
+      handle: action((ctx, e: React.SubmitEvent) => {
         e.preventDefault()
 
         const currentPass = ctx.get(changePassState.currentPass);

@@ -222,7 +222,7 @@ const RolesListItemAddPerm = reatomComponent(({ ctx }) => {
               className="h-8 w-full"
               maxLength={64}
             />
-            <div className="flex flex-col scrollbar scrollbar-thumb-neutral-800 gap-2 max-h-[240px] overflow-y-auto w-full">
+            <div className="flex flex-col scrollbar scrollbar-thumb-neutral-800 gap-2 max-h-60 overflow-y-auto w-full">
               {Object.entries(groups).map(([namespace, perms]) => (
                 <div key={namespace} className="flex flex-col gap-1">
                   <Typography className="text-[11px] uppercase tracking-wide text-neutral-500">
@@ -361,7 +361,7 @@ const RolesEditable = reatomComponent(({ ctx }) => {
         <RolesEditablePermHeader />
         <div
           className={scrollableVariant({
-            className: `flex flex-col gap-1 max-h-[200px] scrollbar-w-2 rounded-lg pr-1 overflow-y-auto`
+            className: `flex flex-col gap-1 max-h-50 scrollbar-w-2 rounded-lg pr-1 overflow-y-auto`
           })}
         >
           <RolesListItemPerms />

@@ -2,7 +2,10 @@ import { reatomComponent } from "@reatom/npm-react"
 import { Button } from "@/shared/ui/button"
 import { Icon } from "@/shared/ui/icon"
 import { tv } from "tailwind-variants"
-import { isIdentityAtom, player, playerState, wrapAsClientSideAtom, type PlayerRatePayload } from "../models/player.model"
+import {
+  isIdentityAtom, player,
+  playerState, wrapAsClientSideAtom, type PlayerRatePayload
+} from "../models/player.model"
 import { navigate } from "vike/client/router"
 import { Skeleton } from "@/shared/ui/skeleton"
 
@@ -59,7 +62,7 @@ const RateButton = reatomComponent<RateButtonProps>(({ ctx, count, nickname, isR
     >
       <Icon name="sprite:heart" className={child()} />
       <div className="flex items-center justify-center relative h-10 w-6 aspect-square">
-        <span className={child({ className: "font-semibold text-[20px] relative -top-[1px]" })}>{count}</span>
+        <span className={child({ className: "font-semibold text-[20px] relative -top-px" })}>{count}</span>
       </div>
     </Button>
   )

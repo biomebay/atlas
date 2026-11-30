@@ -68,9 +68,9 @@ const OptionItem = reatomComponent<Option>(({ ctx, name, title, value }) => {
       tabIndex={0}
       aria-pressed={value}
       onClick={toggle}
-      onKeyDown={(event) => {
-        if (event.key !== "Enter" && event.key !== " ") return;
-        event.preventDefault();
+      onKeyDown={(e) => {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        e.preventDefault();
         toggle();
       }}
       className={optionItemVariant().base()}
@@ -81,8 +81,10 @@ const OptionItem = reatomComponent<Option>(({ ctx, name, title, value }) => {
           <Typography className={optionItemVariant().description()}>{description}</Typography>
         )}
       </div>
-      <div className="flex items-center gap-2 shrink-0" onClick={(event) => event.stopPropagation()}>
-        <span className={optionItemVariant().state()}>{value ? translate["panel.on"]() : translate["panel.off"]()}</span>
+      <div className="flex items-center gap-2 shrink-0" onClick={(e) => e.stopPropagation()}>
+        <span className={optionItemVariant().state()}>
+          {value ? translate["panel.on"]() : translate["panel.off"]()}
+        </span>
         <Switch
           checked={value}
           onCheckedChange={({ checked }) => optionsControl.update(ctx, name, checked)}
@@ -125,7 +127,8 @@ const OptionsList = reatomComponent(({ ctx }) => {
       <div className="flex flex-col items-start gap-2">
         <ErrorBlock title={error.message} />
         <Button background="default" className="h-8 text-sm" onClick={() => options.fetch(ctx)}>
-          {translate["panel.retry"]()}</Button>
+          {translate["panel.retry"]()}
+        </Button>
       </div>
     )
   }

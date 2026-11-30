@@ -5,7 +5,10 @@ import { reatomComponent, useUpdate } from "@reatom/npm-react";
 import { Link } from "@/shared/components/config/link/link";
 import { atom } from "@reatom/framework";
 import { pageState } from "@/shared/models/page-context.model";
-import { playerSLP, playerSLPState, type SeemsLikePlayer } from "../models/player-seems-like.model";
+import {
+  playerSLP, playerSLPState,
+  type SeemsLikePlayer
+} from "../models/player-seems-like.model";
 import { Icon } from "@/shared/ui/icon"
 import { scrollableVariant } from "@/shared/consts/style-variants";
 import { translate } from "@/shared/locales/helpers";
@@ -17,7 +20,9 @@ import { SummaryNumber } from "@/shared/ui/summary-number";
 import { Button } from "@/shared/ui/button";
 import { Typography } from "@/shared/ui/typography";
 
-const playerSeemsLikePlayersCountAtom = atom((ctx) => ctx.spy(playerSLP.fetch.dataAtom)?.meta.count ?? 0)
+const playerSeemsLikePlayersCountAtom = atom((ctx) =>
+  ctx.spy(playerSLP.fetch.dataAtom)?.meta.count ?? 0
+)
 
 const PlayerSeemsLikeShowToggle = reatomComponent(({ ctx }) => {
   return (
@@ -29,7 +34,7 @@ const PlayerSeemsLikeShowToggle = reatomComponent(({ ctx }) => {
           onClick={() => playerSLPState.settings.isShow.toggle(ctx)}
           className="cursor-pointer"
         >
-          <Icon name="sprite:x" className="size-[22px] text-neutral-400" />
+          <Icon name="sprite:x" className="size-5.5 text-neutral-400" />
         </button>
       </Tooltip.Trigger>
       <Portal>
@@ -91,7 +96,8 @@ export const PlayerSeemsLikePlayers = reatomComponent(({ ctx }) => {
 }, "PlayerSeemsLikePlayers")
 
 const seemsLikeGridVariant = tv({
-  base: `${scrollableVariant()} grid grid-flow-col auto-cols-max scrollbar-h-2 pb-2 whitespace-nowrap overflow-x-auto gap-2 w-full`,
+  base: `${scrollableVariant()} grid grid-flow-col auto-cols-max
+    scrollbar-h-2 pb-2 whitespace-nowrap overflow-x-auto gap-2 w-full`,
   slots: {
     card: `flex flex-col rounded-lg bg-neutral-900 overflow-hidden w-fit h-fit`,
     cardAvatar: `w-full h-full rounded-lg overflow-hidden flex items-center justify-center`

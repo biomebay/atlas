@@ -59,7 +59,7 @@ const VoterCard = reatomComponent<RateUser>(({ ctx, initiator, avatar, created_a
 }, "VoterCard")
 
 const RatesSkeleton = () => Array.from({ length: 6 }).map((_, idx) => (
-  <Skeleton key={idx} className="h-[70px] w-full" />
+  <Skeleton key={idx} className="h-17.5 w-full" />
 ))
 
 const RatesGuest = ({ nickname }: { nickname: string }) => (
@@ -96,11 +96,9 @@ const RateList = reatomComponent<{ nickname: string }>(({ ctx, nickname }) => {
   const isAuthed = ctx.spy(userState.isAuthed)
 
   if (!isClientside) return <RatesSkeleton />
-
   if (!isAuthed) return <RatesGuest nickname={nickname} />
 
   if (ctx.spy(player.rate.fetchList.statusesAtom).isPending) return <RatesSkeleton />
-
   if (ctx.spy(player.rate.fetchList.errorAtom)) return <RatesError nickname={nickname} />
 
   const rows = ctx.spy(player.rate.fetchList.dataAtom)?.data

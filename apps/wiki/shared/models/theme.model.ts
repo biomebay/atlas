@@ -56,7 +56,6 @@ function supportsViewTransitionReveal() {
   return /chrome|chromium|crios|edg\/|opr\//i.test(ua);
 }
 
-/** A cubic-bezier curve like in CSS: solve x(t) for time and take y(t). */
 function createEasing([x1, y1, x2, y2]: [number, number, number, number]) {
   const cx = 3 * x1;
   const bx = 3 * (x2 - x1) - cx;
@@ -87,11 +86,9 @@ function createEasing([x1, y1, x2, y2]: [number, number, number, number]) {
 
 const ease = createEasing(EASING);
 
-/** Radius that reaches the farthest corner of the window. */
 function farthestRadius(x: number, y: number) {
   const width = window.innerWidth;
   const height = window.innerHeight;
-
   return Math.hypot(Math.max(x, width - x), Math.max(y, height - y)) + 24;
 }
 
@@ -190,10 +187,6 @@ function animateTheme(next: Theme, current: Theme, point?: Point) {
   else revealWithCover(next, current, x, y);
 }
 
-/**
- * Site theme. `null` - the DOM has not been read yet (SSR and the first render),
- * so components show the default theme until initialisation.
- */
 export const $theme = atom<Theme | null>(null, 'theme').pipe(
   withAssign((_, name) => ({
     init: action((ctx) => {
@@ -209,10 +202,8 @@ export const $theme = atom<Theme | null>(null, 'theme').pipe(
   })),
 );
 
-/** Scope atom: depends on the nullable `$theme`, assume dark while there is no theme. */
 export const $isDark = atom((ctx) => (ctx.spy($theme) ?? 'dark') === 'dark', 'isDark');
 
-// read the stored theme as soon as a component subscribes to the state
 onConnect($theme, (ctx) => {
   if (ctx.get($theme) === null) $theme.init(ctx);
 });

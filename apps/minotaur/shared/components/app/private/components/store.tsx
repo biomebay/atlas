@@ -1,6 +1,9 @@
-import { DeleteButton, EditButton, SectionWrapper, LinkButton, sectionActionVariant } from "@/shared/components/app/private/components/ui"
 import {
-  itemToEditAtom, editStoreItem, editStoreItemState, editStoreItemAttemptedAtom, editStoreItemValidationAtom,
+  DeleteButton, EditButton, SectionWrapper, LinkButton, sectionActionVariant
+} from "@/shared/components/app/private/components/ui"
+import {
+  itemToEditAtom, editStoreItem, editStoreItemState,
+  editStoreItemAttemptedAtom, editStoreItemValidationAtom,
   deleteStoreItem, duplicateStoreItem,
   storeState, storeItems, createStoreItem, createStoreItemState,
   type AdminStoreItemsParams
@@ -14,7 +17,7 @@ import { Typography } from "@/shared/ui/typography"
 import { Icon } from "@/shared/ui/icon"
 import { type PropsWithChildren, type ReactNode } from "react"
 import { navigate } from "vike/client/router"
-import { EditorContent, useEditor, type JSONContent } from "@tiptap/react"
+import { EditorContent, useEditor } from "@tiptap/react"
 import { getFromDictionary } from "@/shared/models/app/utils"
 import { type StoreItem as StoreItemProps } from "../../shop/models/store-item.model"
 import { editorExtensions } from "@/shared/components/config/editor/editor.model"
@@ -172,7 +175,6 @@ export const CreateItem = reatomComponent(({ ctx }) => {
             placeholder={translate["panel.for-example-archon"]()}
           />
         </Field>
-
         <Field label={translate["panel.description"]()} hint={translate["panel.short-text-under-the-name-in-the-store"]()}>
           <textarea
             value={ctx.spy(createStoreItemState.description) ?? ""}
@@ -181,7 +183,6 @@ export const CreateItem = reatomComponent(({ ctx }) => {
             className={textareaClass}
           />
         </Field>
-
         <div className="grid gap-2 sm:grid-cols-2">
           <Field label={translate["panel.type"]()} required>
             <Select.Root
@@ -218,7 +219,6 @@ export const CreateItem = reatomComponent(({ ctx }) => {
               <Select.HiddenSelect />
             </Select.Root>
           </Field>
-
           <Field label={translate["panel.currency"]()} required>
             <Select.Root
               collection={collectionf}
@@ -255,7 +255,6 @@ export const CreateItem = reatomComponent(({ ctx }) => {
             </Select.Root>
           </Field>
         </div>
-
         <div className="grid gap-2 sm:grid-cols-2">
           <Field label={translate["panel.price"]()} required error={fieldError(ctx, "price", validation.errors)}>
             <Input
@@ -267,8 +266,12 @@ export const CreateItem = reatomComponent(({ ctx }) => {
               min={0}
             />
           </Field>
-
-          <Field label={translate["panel.value"]()} required hint={translate["panel.what-is-substituted-into-the-command-as-value"]({ value: "{value}" })} error={fieldError(ctx, "value", validation.errors)}>
+          <Field
+            label={translate["panel.value"]()}
+            required
+            hint={translate["panel.what-is-substituted-into-the-command-as-value"]({ value: "{value}" })}
+            error={fieldError(ctx, "value", validation.errors)}
+          >
             <Input
               value={ctx.spy(createStoreItemState.value) ?? ""}
               onChange={e => createStoreItemState.value(ctx, e.target.value)}
@@ -277,7 +280,6 @@ export const CreateItem = reatomComponent(({ ctx }) => {
             />
           </Field>
         </div>
-
         <Field
           label={translate["panel.grant-command"]()}
           hint={translate["panel.tokens-player-and-value-the-command-runs-from-th"]({ player: "{player}", value: "{value}" })}
@@ -290,7 +292,6 @@ export const CreateItem = reatomComponent(({ ctx }) => {
             placeholder="give {player} diamond 1"
           />
         </Field>
-
         <Field label={translate["panel.refund-command"]()} hint={translate["panel.optional-what-to-run-on-refund"]()}>
           <Input
             value={ctx.spy(createStoreItemState.refundCmd) ?? ""}
@@ -298,7 +299,6 @@ export const CreateItem = reatomComponent(({ ctx }) => {
             placeholder="take {player} diamond 1"
           />
         </Field>
-
         <StoreImageField
           value={imgUrl}
           uploading={imageUploading}
@@ -306,7 +306,6 @@ export const CreateItem = reatomComponent(({ ctx }) => {
           onFile={(file) => onFile(file)}
           onClear={() => createStoreItemState.imgUrl(ctx, null)}
         />
-
         <div className="flex flex-col gap-1">
           <span className="text-xs font-medium text-neutral-400">{translate["panel.content-3"]()}</span>
           <div className="flex flex-col">
@@ -315,7 +314,6 @@ export const CreateItem = reatomComponent(({ ctx }) => {
           </div>
         </div>
       </div>
-
       <aside className="flex flex-col gap-2 rounded-xl border border-neutral-800 bg-neutral-900/60 p-3 lg:sticky lg:top-2">
         <span className="text-xs font-medium uppercase tracking-wide text-neutral-500">
           {translate["panel.preview"]()}</span>
@@ -338,7 +336,6 @@ export const CreateItem = reatomComponent(({ ctx }) => {
             {typeTitle}
           </span>
         </div>
-
         <Button
           className="h-10 w-full items-center gap-2 justify-center px-4 bg-neutral-800 mt-2"
           onClick={() => {
@@ -351,7 +348,6 @@ export const CreateItem = reatomComponent(({ ctx }) => {
             {translate["panel.create"]()}</Typography>
           <Icon name="sprite:check" className="size-4.5" />
         </Button>
-
         {!validation.valid && ctx.spy(createAttemptedAtom) && (
           <span className="text-[11px] text-red">
             {translate["panel.fill-in-the-required-fields"]()}{Object.keys(validation.errors).join(", ")}
@@ -373,7 +369,10 @@ const headerTitleAtom = atom((ctx) =>
 )
 
 const StoreItem = reatomComponent<StoreItemProps>(({ ctx, imageUrl, description, title, id, ...base }) => {
-  const item = { imageUrl, description, title, id, ...base }
+  const item = {
+    imageUrl, description, title, id, ...base
+  }
+
   const permissions = ctx.spy(currentUserState.perms)
   const canCreate = permissions.includes("store.item.create")
   const canUpdate = permissions.includes("store.item.update")
@@ -405,7 +404,8 @@ const StoreItem = reatomComponent<StoreItemProps>(({ ctx, imageUrl, description,
         <span className="text-sm font-semibold tabular-nums">
           {base.price} {getCurrencyTitle(ctx, base.currency)}
         </span>
-        <span className="rounded-md bg-neutral-800 px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-neutral-400">
+        <span className="rounded-md bg-neutral-800 px-1.5
+          py-0.5 text-[10px] uppercase tracking-wide text-neutral-400">
           {TYPE_ITEMS.find((item) => item.value === base.type)?.title ?? base.type}
         </span>
       </div>

@@ -58,12 +58,12 @@ const Method = reatomComponent<PrivatedMethodsPayload[number]>(({
       tabIndex={0}
       aria-pressed={isAvailable}
       onClick={toggle}
-      onKeyDown={(event) => {
-        if (event.key !== "Enter" && event.key !== " ") return;
-        event.preventDefault();
+      onKeyDown={(e) => {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        e.preventDefault();
         toggle();
       }}
-      className={methodVariant().base() + " cursor-pointer select-none duration-150 hover:border-neutral-700"}
+      className={methodVariant().base() + "cursor-pointer select-none duration-150 hover:border-neutral-700"}
     >
       <div className={methodVariant().first_parent()}>
         <img

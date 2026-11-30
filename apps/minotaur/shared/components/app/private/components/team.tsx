@@ -7,7 +7,10 @@ import { Typography } from "@/shared/ui/typography"
 import { clsx } from "cnfast"
 import { dayjs } from "@/shared/lib/dayjs"
 import { TEAM_STATUSES, type TeamStatus } from "@/shared/schemas/team"
-import { loadTeamApplications, setTeamApplicationStatus, teamState, type TeamApplication } from "../models/team.model"
+import {
+  loadTeamApplications, setTeamApplicationStatus,
+  teamState, type TeamApplication
+} from "../models/team.model"
 import { translate } from "@/shared/locales/helpers"
 
 const STATUS_LABEL: Record<TeamStatus, string> = {
@@ -25,7 +28,10 @@ const StatusFilter = reatomComponent(({ ctx }) => {
       <Button
         background="default"
         className={clsx("h-7 rounded-lg px-2 text-xs", selected === null ? "bg-neutral-50! text-neutral-950!" : "bg-neutral-800")}
-        onClick={() => { teamState.status(ctx, null); loadTeamApplications(ctx) }}
+        onClick={() => {
+          teamState.status(ctx, null);
+          loadTeamApplications(ctx)
+        }}
       >
         {translate["panel.all"]()}</Button>
       {TEAM_STATUSES.map((status) => (
@@ -33,7 +39,10 @@ const StatusFilter = reatomComponent(({ ctx }) => {
           key={status}
           background="default"
           className={clsx("h-7 rounded-lg px-2 text-xs", selected === status ? "bg-neutral-50! text-neutral-950!" : "bg-neutral-800")}
-          onClick={() => { teamState.status(ctx, status); loadTeamApplications(ctx) }}
+          onClick={() => {
+            teamState.status(ctx, status);
+            loadTeamApplications(ctx)
+          }}
         >
           {STATUS_LABEL[status]}
         </Button>
@@ -77,7 +86,6 @@ const ApplicationCard = reatomComponent<{ application: TeamApplication }>(({ app
         </div>
         <StatusActions id={application.id} status={application.status} />
       </div>
-
       <div className="flex flex-wrap gap-1">
         {application.roles.map((role) => (
           <span key={role} className="rounded-lg bg-green-500/10 px-1.5 py-0.5 text-[11px] font-semibold text-green-400">
@@ -85,11 +93,9 @@ const ApplicationCard = reatomComponent<{ application: TeamApplication }>(({ app
           </span>
         ))}
       </div>
-
       <Typography className="text-sm text-neutral-300 whitespace-pre-wrap">
         {application.about}
       </Typography>
-
       <div className="flex flex-wrap items-center gap-3 text-xs text-neutral-400">
         <a href={`https://t.me/${application.telegram.replace(/^@/, "")}`} target="_blank" rel="noreferrer" className="hover:text-neutral-100">
           Telegram: {application.telegram}

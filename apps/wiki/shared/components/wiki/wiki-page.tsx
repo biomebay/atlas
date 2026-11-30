@@ -138,7 +138,8 @@ export const WikiPage = reatomComponent<Props>(({ ctx, ...props }) => {
           value={draft.title}
           onChange={(event) => $draft.patch(ctx, { title: event.target.value })}
           aria-label={t(m['editor.title-label'])}
-          className="mb-2 w-full rounded-lg border bg-fd-card px-3 py-2 text-[1.75em] font-semibold leading-tight outline-none focus-visible:ring-2 focus-visible:ring-fd-ring"
+          className="mb-2 w-full rounded-lg border bg-fd-card px-3 py-2 text-[1.75em]
+          font-semibold leading-tight outline-none focus-visible:ring-2 focus-visible:ring-fd-ring"
         />
       ) : (
         <div className="flex flex-wrap items-start justify-between gap-3">
@@ -153,7 +154,8 @@ export const WikiPage = reatomComponent<Props>(({ ctx, ...props }) => {
               type="button"
               data-testid="edit-page"
               onClick={startEdit}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium text-fd-muted-foreground transition-colors hover:bg-fd-accent hover:text-fd-accent-foreground"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5
+              py-1.5 text-xs font-medium text-fd-muted-foreground transition-colors hover:bg-fd-accent hover:text-fd-accent-foreground"
             >
               <IconPencil size={14} stroke={1.75} aria-hidden />
               {t(m['editor.edit'])}
@@ -161,7 +163,6 @@ export const WikiPage = reatomComponent<Props>(({ ctx, ...props }) => {
           ) : null}
         </div>
       )}
-
       {editing ? (
         <input
           data-testid="page-description"
@@ -169,19 +170,19 @@ export const WikiPage = reatomComponent<Props>(({ ctx, ...props }) => {
           onChange={(event) => $draft.patch(ctx, { description: event.target.value })}
           aria-label={t(m['editor.description-label'])}
           placeholder={t(m['editor.description-placeholder'])}
-          className="mb-4 w-full rounded-lg border bg-fd-card px-3 py-2 text-sm text-fd-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-fd-ring"
+          className="mb-4 w-full rounded-lg border bg-fd-card px-3
+          py-2 text-sm text-fd-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-fd-ring"
         />
-      ) : description ? (
+      ) : description && (
         <DocsDescription className="mb-0">{description}</DocsDescription>
-      ) : null}
-
+      )}
       {editing ? (
         <div className="mt-4 flex flex-col gap-3">
-          {locale !== 'ru' ? (
+          {locale !== 'ru' && (
             <p className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-600 dark:text-amber-400">
               {t(m['editor.source-locale'])}
             </p>
-          ) : null}
+          )}
           <div className="sticky top-20 z-10 flex flex-wrap items-center gap-1 rounded-lg border bg-fd-card/95 p-1.5 backdrop-blur">
             <ToolButton
               label={t(m['editor.undo'])}
@@ -197,9 +198,7 @@ export const WikiPage = reatomComponent<Props>(({ ctx, ...props }) => {
             >
               <IconArrowForwardUp />
             </ToolButton>
-
             <Divider />
-
             <ToolButton
               label={t(m['editor.bold'])}
               active={editor?.isActive('bold') ?? false}
@@ -228,9 +227,7 @@ export const WikiPage = reatomComponent<Props>(({ ctx, ...props }) => {
             >
               <IconCode />
             </ToolButton>
-
             <Divider />
-
             <ToolButton
               label={t(m['editor.h2'])}
               active={editor?.isActive('heading', { level: 2 }) ?? false}
@@ -266,9 +263,7 @@ export const WikiPage = reatomComponent<Props>(({ ctx, ...props }) => {
             >
               <IconBlockquote />
             </ToolButton>
-
             <Divider />
-
             <ToolButton
               label={t(m['editor.link'])}
               active={editor?.isActive('link') ?? false}
@@ -295,7 +290,6 @@ export const WikiPage = reatomComponent<Props>(({ ctx, ...props }) => {
             >
               <IconTrash />
             </ToolButton>
-
             <input
               ref={fileInput}
               type="file"
@@ -308,21 +302,20 @@ export const WikiPage = reatomComponent<Props>(({ ctx, ...props }) => {
               }}
             />
           </div>
-
           <div data-testid="editor-content" className="rounded-lg border bg-fd-card px-4 py-3">
             <EditorContent editor={editor} />
           </div>
-
           <div className="flex flex-wrap items-center justify-end gap-2">
-            {saveState.error ? (
+            {saveState.error &&  (
               <span className="mr-auto text-xs text-red-500">{errorText[saveState.error]}</span>
-            ) : null}
+            )}
             <span className="mr-auto text-xs text-fd-muted-foreground">{t(m['editor.hint'])}</span>
             <button
               type="button"
               data-testid="cancel-edit"
               onClick={cancelEdit}
-              className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-sm font-medium transition-colors hover:bg-fd-accent"
+              className="inline-flex items-center gap-1.5 rounded-lg
+              border px-3 py-2 text-sm font-medium transition-colors hover:bg-fd-accent"
             >
               <IconX size={16} stroke={1.75} aria-hidden />
               {t(m['editor.cancel'])}
@@ -332,7 +325,8 @@ export const WikiPage = reatomComponent<Props>(({ ctx, ...props }) => {
               data-testid="save-page"
               onClick={() => $draft.save(ctx, editor?.getHTML() ?? editSource.html)}
               disabled={saveState.status === 'saving'}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-fd-primary px-4 py-2 text-sm font-medium text-fd-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-fd-primary
+              px-4 py-2 text-sm font-medium text-fd-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
             >
               {saveState.status === 'saving' ? (
                 <IconDeviceFloppy size={16} stroke={1.75} aria-hidden />
@@ -384,7 +378,8 @@ function ToolButton({
       onMouseDown={(event) => event.preventDefault()}
       onClick={onClick}
       className={cn(
-        'inline-flex size-8 items-center justify-center rounded-md text-fd-muted-foreground transition-colors hover:bg-fd-accent hover:text-fd-accent-foreground disabled:opacity-40',
+        `inline-flex size-8 items-center justify-center rounded-md
+        text-fd-muted-foreground transition-colors hover:bg-fd-accent hover:text-fd-accent-foreground disabled:opacity-40`,
         active && 'bg-fd-accent text-fd-accent-foreground',
         '[&_svg]:size-4',
       )}
