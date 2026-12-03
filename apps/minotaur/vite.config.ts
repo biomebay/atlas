@@ -1,4 +1,7 @@
-import { type BuildEnvironmentOptions, defineConfig, loadEnv, type PreviewOptions } from "vite";
+import {
+  defineConfig, loadEnv,
+  type PreviewOptions, type BuildEnvironmentOptions
+} from "vite";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import vike from "vike/plugin";
@@ -17,7 +20,7 @@ type StageOpts = Partial<BuildEnvironmentOptions> & Partial<{
   visualizer: boolean
 }>
 
-const STAGES: Partial<Record<Stage, StageOpts>> = {
+const STAGES = {
   "staging": {
     sourcemap: true,
     minify: false,
@@ -32,25 +35,18 @@ const STAGES: Partial<Record<Stage, StageOpts>> = {
     chunksGroping: true,
     visualizer: false
   }
-}
+} satisfies Partial<Record<Stage, StageOpts>>
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd()) as ImportMetaEnv;
 
-  const host = process.env.NODE_ENV === 'development'
-    ? "0.0.0.0"
-    : new URL(env.VITE_API_URL).hostname;
-
+  const host = process.env.NODE_ENV === 'production' ? new URL(env.VITE_API_URL).hostname : "0.0.0.0"
   const port = Number(env.VITE_APP_PORT)
 
   const previewAndServerOpts: PreviewOptions = {
-    host,
-    port,
-    allowedHosts: true
+    host, port, allowedHosts: true
   }
 
-  // The API checks the Origin header of cookie-authenticated mutations (CSRF),
-  // so proxied calls pretend to come from the production web app.
   const appOrigin = "https://app.fasberry.fun"
   const panelOrigin = "https://panel.fasberry.fun"
 
@@ -65,7 +61,6 @@ export default defineConfig(({ mode }) => {
   }
 
   const apiProxy = {
-    // Browser calls in dev hit the Vite server, which forwards them to the real API.
     "/api": {
       target: env.VITE_API_URL,
       changeOrigin: true,
@@ -87,14 +82,19 @@ export default defineConfig(({ mode }) => {
   }
 
   const stage = process.env["STAGE"] as Maybe<Stage>
-  const stageOpts: StageOpts = stage ? (STAGES[stage] ?? {}) : {};
+
+  const getStageOpts = (): StageOpts => {
+    if (!stage) return {};
+    return STAGES[stage] ?? {}
+  }
 
   let isSSR = false;
 
+  const stageOpts = getStageOpts();
   const {
     chunksGroping, chunksHashing, visualizer: visualizerIsEnabled,
     ...stageBuildOpts
-  } = stageOpts;
+  } = stageOpts
 
   return {
     plugins: [
@@ -166,7 +166,10 @@ export default defineConfig(({ mode }) => {
     },
     resolve: {
       alias: [
-        { find: "@", replacement: new URL("./", import.meta.url).pathname },
+        {
+          find: "@",
+          replacement: new URL("./", import.meta.url).pathname
+        },
         {
           find: "consola",
           replacement: "consola",
@@ -180,11 +183,11 @@ export default defineConfig(({ mode }) => {
             return this.resolve(updatedId, importer, { skipSelf: true, ...options });
           }
         },
-        { find: "tailwind-variants", replacement: path.resolve(__dirname, './node_modules/tailwind-variants/dist/lite') }
+        {
+          find: "tailwind-variants",
+          replacement: path.resolve(__dirname, './node_modules/tailwind-variants/dist/lite')
+        }
       ]
-    },
-    preview: {
-      ...previewAndServerOpts
     },
     server: {
       ...previewAndServerOpts,

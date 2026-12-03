@@ -44,8 +44,8 @@ const getJoinError = (error: string) =>
   JOIN_ERROR_MESSAGES[error]?.() ?? translate["team.join.errors.generic"]()
 
 const fieldClass = `
-  w-full min-h-28 rounded-xl border border-neutral-800 bg-neutral-900 p-3
-  text-sm text-neutral-50 outline-none duration-150 focus:border-neutral-600
+  w-full min-h-28 rounded-xl bg-neutral-900 p-3
+  text-sm text-neutral-50 outline-none duration-150
 `
 
 const invalidFieldClass = "border-red ring-1 ring-red/30"
@@ -66,10 +66,8 @@ const RolesPicker = reatomComponent(({ ctx }) => {
             onClick={() => toggleJoinRole(ctx, role)}
             data-state={active ? "selected" : "default"}
             className={clsx(
-              "relative flex flex-col gap-1 rounded-xl border p-3 text-left duration-150",
-              active
-                ? "border-green-600/60 bg-green-500/10"
-                : "border-neutral-800 bg-neutral-900 hover:border-neutral-700",
+              "relative flex flex-col gap-1 rounded-xl p-3 text-left duration-150",
+              active ? "bg-green-500/10" : "bg-neutral-900",
             )}
           >
             <Typography className="text-sm font-semibold pr-5">
@@ -122,7 +120,10 @@ const ContactPicker = reatomComponent(({ ctx }) => {
               clearJoinError(ctx)
             }}
           >
-            {option === "telegram" ? translate["team.join.contact-telegram"]() : translate["team.join.contact-email"]()}
+            {option === "telegram"
+              ? translate["team.join.contact-telegram"]()
+              : translate["team.join.contact-email"]()
+            }
           </Button>
         ))}
       </div>
@@ -138,9 +139,9 @@ const ContactPicker = reatomComponent(({ ctx }) => {
           : translate["team.join.contact-email-placeholder"]()}
         maxLength={type === "email" ? 128 : 64}
         onClick={() => clearJoinError(ctx)}
-        onChange={(event) => {
+        onChange={(e) => {
           clearJoinError(ctx)
-          joinState.contact(ctx, event.target.value)
+          joinState.contact(ctx, e.target.value)
         }}
       />
     </div>
@@ -170,11 +171,13 @@ const JoinError = reatomComponent(({ ctx }) => {
 }, "JoinError")
 
 const JoinSuccess = () => (
-  <div className="flex flex-col gap-4 rounded-2xl border border-green-800/40 bg-green-900/10 p-6">
+  <div className="flex flex-col gap-4 rounded-2xl bg-green-900/10 p-6">
     <div className="flex flex-col gap-2">
       <Icon name="sprite:check" className="size-7 text-green-400" />
       <Typography variant="title">{translate["team.join.success-title"]()}</Typography>
-      <Typography className="text-neutral-300">{translate["team.join.success-text"]()}</Typography>
+      <Typography className="text-neutral-300">
+        {translate["team.join.success-text"]()}
+      </Typography>
     </div>
     <Link
       href="/"
@@ -187,15 +190,15 @@ const JoinSuccess = () => (
 
 export const JoinForm = reatomComponent(({ ctx }) => {
   const submitted = ctx.spy(joinState.submitted)
+  if (submitted) return <JoinSuccess />
+
   const isProcessing = ctx.spy(joinState.isProcessing)
   const error = ctx.spy(joinState.error)
   const about = ctx.spy(joinState.about)
   const portfolio = ctx.spy(joinState.portfolio)
 
-  if (submitted) return <JoinSuccess />
-
   return (
-    <div className="flex flex-col gap-5 rounded-2xl border border-neutral-800 bg-neutral-900/40 p-4 sm:p-6">
+    <div className="flex flex-col gap-5 rounded-2xl bg-neutral-900/40 p-4 sm:p-6">
       <fieldset className="flex flex-col gap-2">
         <legend className="text-sm font-semibold text-neutral-300">
           {translate["team.join.roles"]()}
@@ -239,9 +242,9 @@ export const JoinForm = reatomComponent(({ ctx }) => {
           placeholder={translate["team.join.portfolio-placeholder"]()}
           maxLength={2000}
           onClick={() => clearJoinError(ctx)}
-          onInput={(event) => {
+          onInput={(e) => {
             clearJoinError(ctx)
-            joinState.portfolio(ctx, event.currentTarget.value)
+            joinState.portfolio(ctx, e.currentTarget.value)
           }}
         />
         <CharCounter value={portfolio} max={2000} />
@@ -258,9 +261,6 @@ export const JoinForm = reatomComponent(({ ctx }) => {
         >
           {isProcessing ? translate["team.join.sending"]() : translate["team.join.submit"]()}
         </Button>
-        <Typography className="text-xs text-neutral-500">
-          {translate["team.join.cap-note"]()}
-        </Typography>
       </div>
     </div>
   )

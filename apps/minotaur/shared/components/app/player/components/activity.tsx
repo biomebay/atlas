@@ -16,7 +16,7 @@ import { serverName } from "@/shared/lib/server-name";
 const PlayerLocation = reatomComponent<{ nickname: string }>(({ ctx, nickname }) => {
   useUpdate((ctx) => playerActivity.location.fetch(ctx, nickname), [nickname]);
 
-  if (ctx.spy(playerActivity.location.fetch.statusesAtom).isFirstPending) {
+  if (ctx.spy(playerActivity.location.fetch.statusesAtom).isFirstPending || !ctx.spy(pageState.isClientside)) {
     return <Skeleton className="h-6 w-48" />
   }
 

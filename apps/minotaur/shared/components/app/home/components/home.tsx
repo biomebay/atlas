@@ -23,6 +23,7 @@ import { WalletChips } from "@/shared/components/app/wallet/components/wallet-ch
 import { home } from "../models/home.model"
 import { homeFaq } from "../models/faq.model"
 import { translate } from "@/shared/locales/helpers"
+import { pageState } from "@/shared/models/page-context.model"
 
 const HERO_IMAGE = getStaticImage("images/village_pillage.webp")
 
@@ -249,49 +250,44 @@ const PlayerReferrals = reatomComponent(({ ctx }) => {
   )
 }, "PlayerReferrals")
 
-const PlayerLand = reatomComponent(({ ctx }) => {
-  useUpdate((ctx) => { home.myLand(ctx) }, [])
-
+const PlayerLandItem = reatomComponent(({ ctx }) => {
   const land = ctx.spy(home.myLand.dataAtom)
-  const pending = ctx.spy(home.myLand.statusesAtom).isPending
 
-  if (pending) {
-    return (
-      <Card>
-        <CardTitle action={<Link href="/lands" className={cardActionClass}>{translate["home.land.all"]()}</Link>}>
-          {translate["home.land.title"]()}
-        </CardTitle>
-        <Skeleton className="h-10 w-full" />
-      </Card>
-    )
-  }
+  if (!land) return (
+    <div className="flex flex-col gap-2">
+      <span className="text-sm text-neutral-400">{translate["home.land.empty"]()}</span>
+      <Link href="/lands" className="w-fit">
+        <Button background="default" className="h-8 text-xs font-semibold">
+          {translate["home.land.create"]()}
+        </Button>
+      </Link>
+    </div>
+  )
+
+  return (
+    <div className="flex flex-col gap-0.5">
+      {land.title ? (
+        <FormattedText text={land.title} className="truncate text-lg font-semibold" />
+      ) : (
+        <span className="truncate text-lg font-semibold">{land.name}</span>
+      )}
+      <span className="text-xs text-neutral-500">
+        {translate["home.land.level"]({ level: land.level })}
+      </span>
+    </div>
+  )
+}, "PlayerLandItem");
+const PlayerLand = reatomComponent(({ ctx }) => {
+  useUpdate(home.myLand, [])
+
+  const isPending = ctx.spy(home.myLand.statusesAtom).isPending || !ctx.spy(pageState.isClientside)
 
   return (
     <Card>
       <CardTitle action={<Link href="/lands" className={cardActionClass}>{translate["home.land.all"]()}</Link>}>
         {translate["home.land.title"]()}
       </CardTitle>
-      {land ? (
-        <div className="flex flex-col gap-0.5">
-          {land.title ? (
-            <FormattedText text={land.title} className="truncate text-lg font-semibold" />
-          ) : (
-            <span className="truncate text-lg font-semibold">{land.name}</span>
-          )}
-          <span className="text-xs text-neutral-500">
-            {translate["home.land.level"]({ level: land.level })}
-          </span>
-        </div>
-      ) : (
-        <div className="flex flex-col gap-2">
-          <span className="text-sm text-neutral-400">{translate["home.land.empty"]()}</span>
-          <Link href="/lands" className="w-fit">
-            <Button background="default" className="h-8 text-xs font-semibold">
-              {translate["home.land.create"]()}
-            </Button>
-          </Link>
-        </div>
-      )}
+     {isPending ? <Skeleton className="h-10 w-full" /> : <PlayerLandItem/>}
     </Card>
   )
 }, "PlayerLand")
@@ -336,121 +332,139 @@ const GuestSteps = () => (
   </Card>
 )
 
+const GuestTopPlayersList = reatomComponent(({ ctx }) => {
+  const data = ctx.spy(home.topPlayers.dataAtom)
+
+  if (!data) return (
+    <span className="text-sm text-neutral-500">
+      {translate["home.top.empty"]()}
+    </span>
+  )
+
+  return (
+    <ul className="flex flex-col gap-1.5">
+      {data.map((player, idx) => (
+        <li key={player.nickname} className="flex items-center gap-2 text-sm">
+          <span className="w-4 text-xs text-neutral-500">
+            {idx + 1}
+          </span>
+          <Avatar url={player.avatar} nickname={player.nickname} className="size-5" />
+          <span className="truncate">
+            {player.nickname}
+          </span>
+          <span className="ms-auto shrink-0 text-xs text-neutral-500">
+            {formatDuration(player.total)}
+          </span>
+        </li>
+      ))}
+    </ul>
+  )
+}, "GuestTopPlayersList")
 const GuestTopPlayers = reatomComponent(({ ctx }) => {
-  useUpdate((ctx) => { home.topPlayers(ctx) }, [])
+  useUpdate(home.topPlayers, [])
 
-  const players = ctx.spy(home.topPlayers.dataAtom)
-  const pending = ctx.spy(home.topPlayers.statusesAtom).isPending
-
-  if (pending && !players) {
-    return (
-      <Card>
-        <CardTitle action={<Link href="/ratings" className={cardActionClass}>{translate["home.top.all"]()}</Link>}>
-          {translate["home.top.title"]()}
-        </CardTitle>
-        <Skeleton className="h-24 w-full" />
-      </Card>
-    )
-  }
+  const isPending = ctx.spy(home.topPlayers.statusesAtom).isPending || !ctx.spy(pageState.isClientside);
 
   return (
     <Card>
       <CardTitle action={<Link href="/ratings" className={cardActionClass}>{translate["home.top.all"]()}</Link>}>
         {translate["home.top.title"]()}
       </CardTitle>
-      {players?.length ? (
-        <ul className="flex flex-col gap-1.5">
-          {players.map((player, idx) => (
-            <li key={player.nickname} className="flex items-center gap-2 text-sm">
-              <span className="w-4 text-xs text-neutral-500">
-                {idx + 1}
-              </span>
-              <Avatar url={player.avatar} nickname={player.nickname} className="size-5" />
-              <span className="truncate">
-                {player.nickname}
-              </span>
-              <span className="ms-auto shrink-0 text-xs text-neutral-500">
-                {formatDuration(player.total)}
-              </span>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <span className="text-sm text-neutral-500">
-          {translate["home.top.empty"]()}
-        </span>
-      )}
+      {isPending
+        ? <Skeleton className="h-24 w-full" /> : <GuestTopPlayersList />
+      }
     </Card>
   )
 }, "GuestTopPlayers")
 
-const GuestStore = reatomComponent(({ ctx }) => {
-  useUpdate((ctx) => { home.storeItems(ctx) }, [])
+const GuestStoreList = reatomComponent(({ ctx }) => {
+  const data = ctx.spy(home.storeItems.dataAtom)
 
-  const items = ctx.spy(home.storeItems.dataAtom)
+  if (!data) return (
+    <span className="text-sm text-neutral-500">
+      {translate["home.store.empty"]()}
+    </span>
+  )
+
+  return (
+    <ul className="flex flex-col gap-2">
+      {data.map((item) => (
+        <li key={item.id}>
+          <Link href={`/store/i/${item.id}`} className="flex items-center gap-2 text-sm hover:text-neutral-100">
+            <img src={item.imageUrl} alt="" className="size-8 rounded object-cover" loading="lazy" />
+            <span className="truncate">{item.title}</span>
+            <span className="ms-auto flex shrink-0 items-center gap-1 text-xs text-green-300">
+              <img
+                src={item.currency === "CHARISM" ? charismImage : belkoinImage}
+                alt={item.currency}
+                className="size-3.5"
+              />
+              {formatNumber(item.price)}
+            </span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  )
+}, "GuestStoreList")
+const GuestStore = reatomComponent(({ ctx }) => {
+  useUpdate(home.storeItems, [])
+
+  const isPending = ctx.spy(home.storeItems.statusesAtom).isPending || !ctx.spy(pageState.isClientside)
 
   return (
     <Card>
       <CardTitle action={<Link href="/store" className={cardActionClass}>{translate["home.store.all"]()}</Link>}>
         {translate["home.store.title"]()}
       </CardTitle>
-      {items?.length ? (
-        <ul className="flex flex-col gap-2">
-          {items.map((item) => (
-            <li key={item.id}>
-              <Link href={`/store/i/${item.id}`} className="flex items-center gap-2 text-sm hover:text-neutral-100">
-                <img src={item.imageUrl} alt="" className="size-8 rounded object-cover" loading="lazy" />
-                <span className="truncate">{item.title}</span>
-                <span className="ms-auto flex shrink-0 items-center gap-1 text-xs text-green-300">
-                  <img
-                    src={item.currency === "CHARISM" ? charismImage : belkoinImage}
-                    alt={item.currency}
-                    className="size-3.5"
-                  />
-                  {formatNumber(item.price)}
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <span className="text-sm text-neutral-500">
-          {translate["home.store.empty"]()}
-        </span>
-      )}
+      {isPending
+        ? <Skeleton className="h-24 w-full" /> : <GuestStoreList />
+      }
     </Card>
   )
 }, "GuestStore")
 
+const GuestFaqList = reatomComponent(({ ctx }) => {
+  const data = ctx.spy(homeFaq.dataAtom) ?? []
+
+  if (!data) return (
+    <div></div>
+  )
+
+  return (
+    <div className="flex flex-col divide-y divide-neutral-800">
+      {data.map((item) => (
+        <details key={item.id} className="group py-2">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-sm font-medium">
+            {item.question}
+            <Icon name="sprite:chevron-down" className="size-4 shrink-0 text-neutral-500 group-open:rotate-180" />
+          </summary>
+          <p className="pt-1 text-xs text-neutral-400">{item.answer}</p>
+          {item.linkHref && (
+            <a
+              href={item.linkHref}
+              className="mt-1 inline-flex text-xs font-semibold
+              text-green-400 underline underline-offset-4 hover:text-green-300"
+            >
+              {item.linkLabel ?? item.linkHref}
+            </a>
+          )}
+        </details>
+      ))}
+    </div>
+  )
+}, "GuestFaqList");
 const GuestFaq = reatomComponent(({ ctx }) => {
   useUpdate(homeFaq, [])
 
-  const items = ctx.spy(homeFaq.dataAtom) ?? []
-  if (items.length === 0) return null
+  const isPending = ctx.spy(homeFaq.statusesAtom).isPending || !ctx.spy(pageState.isClientside);
 
   return (
     <Card>
       <CardTitle>{translate["home.faq.title"]()}</CardTitle>
-      <div className="flex flex-col divide-y divide-neutral-800">
-        {items.map((item) => (
-          <details key={item.id} className="group py-2">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-sm font-medium">
-              {item.question}
-              <Icon name="sprite:chevron-down" className="size-4 shrink-0 text-neutral-500 group-open:rotate-180" />
-            </summary>
-            <p className="pt-1 text-xs text-neutral-400">{item.answer}</p>
-            {item.linkHref && (
-              <a
-                href={item.linkHref}
-                className="mt-1 inline-flex text-xs font-semibold
-                text-green-400 underline underline-offset-4 hover:text-green-300"
-              >
-                {item.linkLabel ?? item.linkHref}
-              </a>
-            )}
-          </details>
-        ))}
-      </div>
+      {isPending
+        ? <Skeleton className="h-24 w-full" /> : <GuestFaqList />
+      }
     </Card>
   )
 }, "GuestFaq")
