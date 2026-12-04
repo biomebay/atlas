@@ -7,20 +7,10 @@ import { client } from "@/shared/lib/client-wrapper";
 import { playerState } from "./player.model";
 import { atom, withAssign } from "@reatom/framework";
 
-export type PlayerActivityPayload =
-  | { type: "online"; nickname: string; server: string; issued_date: Date; }
-  | { type: "offline"; nickname: string; issued_date: Date | null };
+export type PlayerActivityPayload = ExtractApiData<"getServerActivityNowByNickname">["data"]
 
-export type PlayerActivityDay = {
-  date: string;
-  minutes: number;
-};
-
-export type PlayerActivityDailyPayload = {
-  days: PlayerActivityDay[];
-  totalMinutes: number;
-  activeDays: number;
-};
+export type PlayerActivityDailyPayload = ExtractApiData<"getServerActivityDailyByNickname">["data"]
+export type PlayerActivityDay = PlayerActivityDailyPayload["days"][number]
 
 export const playerActivity = atom(null, "playerActivity").pipe(
   withAssign((_, name) => ({
@@ -28,8 +18,9 @@ export const playerActivity = atom(null, "playerActivity").pipe(
       withAssign((_, name) => ({
         fetch: reatomAsync(async (ctx, nickname: string) => {
           return await ctx.schedule(() => client
-            .raw.get<PlayerActivityPayload>(`/server/activity/now/${nickname}`, {
-              retry: 1
+            .get("/server/activity/now/{nickname}", {
+              params: { path: { nickname } },
+              retry: 1,
             })
           )
         }, {
@@ -47,8 +38,8 @@ export const playerActivity = atom(null, "playerActivity").pipe(
       withAssign((_, name) => ({
         fetch: reatomAsync(async (ctx, nickname: string) => {
           return await ctx.schedule(() => client
-            .raw.get<PlayerActivityDailyPayload>(`/server/activity/daily/${nickname}`, {
-              params: { query: { days: 365 } },
+            .get("/server/activity/daily/{nickname}", {
+              params: { path: { nickname }, query: { days: "365" } },
               retry: 1,
             })
           )

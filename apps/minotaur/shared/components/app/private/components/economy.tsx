@@ -27,7 +27,7 @@ export const ECONOMY_WRITE_PERMISSION = "economy.write";
 
 const CURRENCIES: EconomyCurrency[] = ["BELKOIN", "CHARISM"];
 
-const CURRENCY_LABEL: Record<EconomyCurrency, string> = {
+const CURRENCY_LABEL: Record<string, string> = {
   BELKOIN: translate["panel.belkoin"](),
   CHARISM: translate["panel.charism"](),
 };

@@ -9,20 +9,8 @@ import { notifyAboutRestrictRole } from "./actions.model";
 
 export type HistorySeverity = "info" | "warning" | "danger";
 
-export type HistoryItem = {
-  id: number;
-  created_at: string;
-  event: string;
-  initiator: string;
-  metadata: unknown;
-  severity: string;
-  source: string;
-};
-
-export type HistoryMeta = {
-  hasNextPage: boolean;
-  endCursor?: string;
-};
+export type HistoryItem = ExtractApiData<"getPrivatedHistoryList">["data"]["data"][number]
+export type HistoryMeta = ExtractApiData<"getPrivatedHistoryList">["data"]["meta"]
 
 export const { Component: HistoryViewer, inViewAtom: historyInView } = createViewerModel({
   name: "history-list",
@@ -66,8 +54,8 @@ function filtersParams(ctx: Ctx): Record<string, string> {
 }
 
 async function requestPage(params: Record<string, string | number | undefined>) {
-  return client.raw.get<{ data: HistoryItem[]; meta: HistoryMeta }>("/privated/history/list", {
-    params: { query: params }
+  return client.get("/privated/history/list", {
+    params: { query: params as Record<string, never> },
   })
 }
 

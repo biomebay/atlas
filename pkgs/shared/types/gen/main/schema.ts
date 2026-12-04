@@ -5588,7 +5588,45 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
-        responses: never;
+        responses: {
+            /** @description Response for status 200 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            data: {
+                                id: number;
+                                created_at: string;
+                                event: string;
+                                initiator: string;
+                                metadata: unknown;
+                                severity: string;
+                                source: string;
+                            }[];
+                            meta: {
+                                hasNextPage: boolean;
+                                endCursor?: string;
+                            };
+                        };
+                    };
+                };
+            };
+            /** @description Response for status 400 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        error: "INVALID_DATE" | "INVALID_CURSOR";
+                    };
+                };
+            };
+        };
     };
     getPrivatedHistoryEvents: {
         parameters: {
@@ -6313,7 +6351,39 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
-        responses: never;
+        responses: {
+            /** @description Response for status 200 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            nickname: string;
+                            BELKOIN: number;
+                            CHARISM: number;
+                            refundable: {
+                                BELKOIN: number;
+                                CHARISM: number;
+                            };
+                        };
+                    };
+                };
+            };
+            /** @description Response for status 404 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        error: "PLAYER_NOT_FOUND";
+                    };
+                };
+            };
+        };
     };
     getPrivatedEconomyLedger: {
         parameters: {
@@ -6327,7 +6397,60 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
-        responses: never;
+        responses: {
+            /** @description Response for status 200 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            data: {
+                                id: number;
+                                created_at: string;
+                                nickname: string;
+                                currency: string;
+                                delta: number;
+                                balance_after: number;
+                                reason: string;
+                                order_id: (string | null) | null;
+                                actor: (string | null) | null;
+                                metadata: unknown;
+                            }[];
+                            meta: {
+                                hasNextPage: boolean;
+                                endCursor?: string;
+                            };
+                        };
+                    };
+                };
+            };
+            /** @description Response for status 400 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        error: "INVALID_CURSOR";
+                    };
+                };
+            };
+            /** @description Response for status 404 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        error: "PLAYER_NOT_FOUND";
+                    };
+                };
+            };
+        };
     };
     postPrivatedEconomyAdjust: {
         parameters: {
@@ -6388,7 +6511,48 @@ export interface operations {
                 };
             };
         };
-        responses: never;
+        responses: {
+            /** @description Response for status 200 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            nickname: string;
+                            currency: string;
+                            balance: number;
+                            duplicate: boolean;
+                        };
+                    };
+                };
+            };
+            /** @description Response for status 400 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        error: "INSUFFICIENT_FUNDS";
+                    };
+                };
+            };
+            /** @description Response for status 404 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        error: "PLAYER_NOT_FOUND";
+                    };
+                };
+            };
+        };
     };
     postPrivatedEconomyRefund: {
         parameters: {
@@ -6413,7 +6577,39 @@ export interface operations {
                 };
             };
         };
-        responses: never;
+        responses: {
+            /** @description Response for status 200 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            orderId: string;
+                            refunded: {
+                                currency: string;
+                                amount: number;
+                                balance: number;
+                                duplicate: boolean;
+                            }[];
+                        };
+                    };
+                };
+            };
+            /** @description Response for status 404 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        error: "ORDER_NOT_FOUND";
+                    };
+                };
+            };
+        };
     };
     postPrivatedEconomyMigrate: {
         parameters: {
@@ -6438,7 +6634,24 @@ export interface operations {
                 };
             };
         };
-        responses: never;
+        responses: {
+            /** @description Response for status 200 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            scanned: number;
+                            migrated: number;
+                            skipped: number;
+                            nextCursor: (string | null) | null;
+                        };
+                    };
+                };
+            };
+        };
     };
     getPrivatedEconomyRates: {
         parameters: {
@@ -6448,7 +6661,40 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
-        responses: never;
+        responses: {
+            /** @description Response for status 200 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            current: {
+                                id: number;
+                                from_currency: string;
+                                to_currency: string;
+                                rate: string;
+                                spread: string;
+                                effective_from: string;
+                                created_at: string;
+                                disabled: boolean;
+                            }[];
+                            history: {
+                                id: number;
+                                from_currency: string;
+                                to_currency: string;
+                                rate: string;
+                                spread: string;
+                                effective_from: string;
+                                created_at: string;
+                                disabled: boolean;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
     };
     postPrivatedEconomyRates: {
         parameters: {
@@ -6506,7 +6752,40 @@ export interface operations {
                 };
             };
         };
-        responses: never;
+        responses: {
+            /** @description Response for status 200 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            from_currency: string;
+                            to_currency: string;
+                            rate: string;
+                            spread: string;
+                            effective_from: string;
+                            created_at: string;
+                            disabled: boolean;
+                        };
+                    };
+                };
+            };
+            /** @description Response for status 400 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        error: "SAME_CURRENCY" | "INVALID_DATE";
+                    };
+                };
+            };
+        };
     };
     getPrivatedEconomyRatesConvert: {
         parameters: {
@@ -6520,7 +6799,37 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
-        responses: never;
+        responses: {
+            /** @description Response for status 200 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            amount: number;
+                            rate: number;
+                            rawRate: number;
+                            spread: number;
+                            path: string[];
+                        };
+                    };
+                };
+            };
+            /** @description Response for status 400 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        error: "INVALID_AMOUNT" | "RATE_NOT_FOUND";
+                    };
+                };
+            };
+        };
     };
     deletePrivatedEconomyRatesById: {
         parameters: {
@@ -6532,7 +6841,40 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
-        responses: never;
+        responses: {
+            /** @description Response for status 200 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            from_currency: string;
+                            to_currency: string;
+                            rate: string;
+                            spread: string;
+                            effective_from: string;
+                            created_at: string;
+                            disabled: boolean;
+                        };
+                    };
+                };
+            };
+            /** @description Response for status 404 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        error: "RATE_NOT_FOUND";
+                    };
+                };
+            };
+        };
     };
     patchPrivatedEconomyRatesById: {
         parameters: {
@@ -6592,7 +6934,52 @@ export interface operations {
                 };
             };
         };
-        responses: never;
+        responses: {
+            /** @description Response for status 200 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            from_currency: string;
+                            to_currency: string;
+                            rate: string;
+                            spread: string;
+                            effective_from: string;
+                            created_at: string;
+                            disabled: boolean;
+                        };
+                    };
+                };
+            };
+            /** @description Response for status 400 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        error: "INVALID_DATE";
+                    };
+                };
+            };
+            /** @description Response for status 404 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        error: "RATE_NOT_FOUND";
+                    };
+                };
+            };
+        };
     };
     getPrivatedEconomyReconciliation: {
         parameters: {
@@ -6688,7 +7075,7 @@ export interface operations {
                 "application/json": {
                     origin: string;
                     fullname: string;
-                            fullname_en: string;
+                    fullname_en?: string;
                     description?: (string | null) | null;
                     thumbnail?: string;
                     available?: boolean;
@@ -6712,7 +7099,7 @@ export interface operations {
                 "application/x-www-form-urlencoded": {
                     origin: string;
                     fullname: string;
-                            fullname_en: string;
+                    fullname_en?: string;
                     description?: (string | null) | null;
                     thumbnail?: string;
                     available?: boolean;
@@ -6736,7 +7123,7 @@ export interface operations {
                 "multipart/form-data": {
                     origin: string;
                     fullname: string;
-                            fullname_en: string;
+                    fullname_en?: string;
                     description?: (string | null) | null;
                     thumbnail?: string;
                     available?: boolean;
@@ -6995,7 +7382,7 @@ export interface operations {
             content: {
                 "application/json": {
                     fullname?: string;
-                            fullname_en?: string;
+                    fullname_en?: string;
                     description?: (string | null) | null;
                     thumbnail?: string;
                     available?: boolean;
@@ -7018,7 +7405,7 @@ export interface operations {
                 };
                 "application/x-www-form-urlencoded": {
                     fullname?: string;
-                            fullname_en?: string;
+                    fullname_en?: string;
                     description?: (string | null) | null;
                     thumbnail?: string;
                     available?: boolean;
@@ -7041,7 +7428,7 @@ export interface operations {
                 };
                 "multipart/form-data": {
                     fullname?: string;
-                            fullname_en?: string;
+                    fullname_en?: string;
                     description?: (string | null) | null;
                     thumbnail?: string;
                     available?: boolean;
@@ -11508,7 +11895,19 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": {
+                    password: string;
+                };
+                "application/x-www-form-urlencoded": {
+                    password: string;
+                };
+                "multipart/form-data": {
+                    password: string;
+                };
+            };
+        };
         responses: {
             /** @description Response for status 200 */
             200: {
@@ -11521,6 +11920,21 @@ export interface operations {
                             secret: string;
                             otpauth: string;
                         };
+                    };
+                };
+            };
+            /** @description Response for status 400 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @default PASSWORD_OR_LOGIN_INCORRECT
+                         * @enum {string}
+                         */
+                        error: "PASSWORD_OR_LOGIN_INCORRECT";
                     };
                 };
             };
@@ -11547,6 +11961,21 @@ export interface operations {
                          * @enum {string}
                          */
                         error: "TWO_FACTOR_ALREADY_ENABLED";
+                    };
+                };
+            };
+            /** @description Response for status 429 */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @default TOO_MANY_REQUESTS
+                         * @enum {string}
+                         */
+                        error: "TOO_MANY_REQUESTS";
                     };
                 };
             };
@@ -11601,6 +12030,21 @@ export interface operations {
                     };
                 };
             };
+            /** @description Response for status 429 */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @default TOO_MANY_REQUESTS
+                         * @enum {string}
+                         */
+                        error: "TOO_MANY_REQUESTS";
+                    };
+                };
+            };
         };
     };
     postAuth2faDisable: {
@@ -11651,6 +12095,21 @@ export interface operations {
                          * @enum {string}
                          */
                         error: "TWO_FACTOR_INVALID";
+                    };
+                };
+            };
+            /** @description Response for status 429 */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @default TOO_MANY_REQUESTS
+                         * @enum {string}
+                         */
+                        error: "TOO_MANY_REQUESTS";
                     };
                 };
             };
@@ -12600,7 +13059,7 @@ export interface operations {
                                 [key: string]: {
                                     id: string;
                                     fullname: string;
-                            fullname_en: string;
+                                    fullname_en: string;
                                     available: boolean;
                                     excluded: boolean;
                                     runtime: {
@@ -12694,7 +13153,7 @@ export interface operations {
                                 [key: string]: {
                                     online: number;
                                     fullname: string;
-                            fullname_en: string;
+                                    fullname_en?: (string | null) | null;
                                     thumbnail: string;
                                     max: number;
                                     players: string[];
@@ -13432,7 +13891,30 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
-        responses: never;
+        responses: {
+            /** @description Response for status 200 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            /** @constant */
+                            type: "online";
+                            nickname: string;
+                            server: string;
+                            issued_date: string;
+                        } | {
+                            /** @constant */
+                            type: "offline";
+                            nickname: string;
+                            issued_date: (string | null) | null;
+                        };
+                    };
+                };
+            };
+        };
     };
     getServerActivitySummaryByNickname: {
         parameters: {

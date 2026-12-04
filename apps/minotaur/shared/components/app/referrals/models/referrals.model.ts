@@ -6,16 +6,8 @@ type ReferralListPayload = ExtractApiData<"getServerReferralsList">["data"]
 
 export type Referral = ReferralListPayload[number]
 
-export type ReferralStats = {
-  used: number;
-  remaining: number;
-  limit: number;
-}
-
-export type ReferralLink = ReferralStats & {
-  token: string;
-  expires_at: string;
-}
+export type ReferralStats = ExtractApiData<"getServerReferralsMe">["data"]
+export type ReferralLink = ExtractApiData<"postServerReferralsLink">["data"]
 
 export const referralLinkUrl = (token: string) => `${env.VITE_APP_URL}/auth?callback_query=${token}`
 
@@ -32,14 +24,14 @@ export const referrals = atom(null, "referrals").pipe(
       withErrorAtom()
     ),
     stats: reatomAsync(async () => {
-      return await client.raw.get<ReferralStats>("/server/referrals/me")
+      return await client.get("/server/referrals/me")
     }, `${name}.stats`).pipe(
       withDataAtom(null),
       withStatusesAtom(),
       withErrorAtom()
     ),
     createLink: reatomAsync(async () => {
-      return await client.raw.post<ReferralLink>("/server/referrals/link")
+      return await client.post("/server/referrals/link")
     }, `${name}.createLink`).pipe(
       withDataAtom(null),
       withStatusesAtom(),

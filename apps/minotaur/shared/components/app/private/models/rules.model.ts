@@ -5,13 +5,12 @@ import { client } from "@/shared/lib/client-wrapper"
 import { logError } from "@/shared/lib/log"
 import { translate } from "@/shared/locales/helpers"
 
-export type RuleRow = {
-  id: number
-  category: string
-  content: JSONContent
-  created_at: string
-  updated_at: string | null
-}
+type RuleApiRow = ExtractApiData<"getPrivatedRulesList">["data"][number]
+
+/** `content` is a JSON document in the contract; the editor narrows it. */
+export type RuleRow = Omit<RuleApiRow, "content"> & { content: JSONContent }
+
+const toRuleRow = (row: RuleApiRow): RuleRow => ({ ...row, content: row.content as JSONContent })
 
 const rowsAtom = atom<RuleRow[] | null>(null, "rulesPanel.rows")
 const selectedAtom = atom<number | null>(null, "rulesPanel.selected")
@@ -20,7 +19,9 @@ const contentAtom = atom<JSONContent>({}, "rulesPanel.content")
 const dirtyAtom = atom(false, "rulesPanel.dirty")
 
 const fetch = reatomAsync(async (ctx) => {
-  return await ctx.schedule(() => client.raw.get<RuleRow[]>("/privated/rules/list"))
+  const rows = await ctx.schedule(() => client.get("/privated/rules/list"))
+
+  return rows.map(toRuleRow)
 }, {
   name: "rulesPanel.fetch",
   onFulfill: (ctx, rows) => {
@@ -60,9 +61,12 @@ const save = reatomAsync(async (ctx) => {
   const id = ctx.get(selectedAtom)
   if (!id) return null
 
-  return await ctx.schedule(() => client.raw.put<RuleRow>(`/privated/rules/${id}`, {
+  const row = await ctx.schedule(() => client.put("/privated/rules/{id}", {
+    params: { path: { id } },
     json: { category: ctx.get(categoryAtom), content: ctx.get(contentAtom) },
   }))
+
+  return toRuleRow(row)
 }, {
   name: "rulesPanel.save",
   onFulfill: (ctx, row) => {

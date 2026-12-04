@@ -6,41 +6,12 @@ import { toast } from "sonner";
 import { actions, notifyAboutRestrictRole } from "./actions.model";
 import { translate } from "@/shared/locales/helpers"
 
-export type AdminLandMember = {
-	uuid: string;
-	nickname: string;
-	chunks: number;
-	avatar: string;
-};
+type AdminLandsPayload = ExtractApiData<"getPrivatedLandsList">["data"]
 
-export type AdminLand = {
-	ulid: string;
-	name: string;
-	title: string | null;
-	type: string;
-	level: number;
-	created_at: string;
-	world: string;
-	server: string;
-	owner: AdminLandMember | null;
-	members: AdminLandMember[];
-};
-
-export type AdminLandListPayload = {
-	data: AdminLand[];
-	meta: {
-		hasNextPage: boolean;
-		hasPrevPage: boolean;
-		startCursor?: string;
-		endCursor?: string;
-	};
-};
-
-export type EligiblePlayer = {
-	uuid: string;
-	nickname: string;
-	avatar: string;
-};
+export type AdminLand = AdminLandsPayload["data"][number]
+export type AdminLandMember = AdminLand["members"][number]
+export type AdminLandListPayload = AdminLandsPayload
+export type EligiblePlayer = ExtractApiData<"getPrivatedLandsEligible-players">["data"][number]
 
 export type CreateMode = "random" | "manual";
 

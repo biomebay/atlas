@@ -10,51 +10,15 @@ import { translate } from "@/shared/locales/helpers"
 export type EconomyCurrency = "BELKOIN" | "CHARISM";
 export type EconomyOperation = "credit" | "debit";
 
-export type EconomyWallet = {
-  nickname: string;
-  BELKOIN: number;
-  CHARISM: number;
-  refundable?: Record<EconomyCurrency, number>;
-};
+export type EconomyWallet = ExtractApiData<"getPrivatedEconomyWallet">["data"]
+export type LedgerItem = ExtractApiData<"getPrivatedEconomyLedger">["data"]["data"][number]
+export type LedgerPage = ExtractApiData<"getPrivatedEconomyLedger">["data"]
 
-export type LedgerItem = {
-  id: number;
-  created_at: string;
-  nickname: string;
-  currency: EconomyCurrency;
-  delta: number;
-  balance_after: number;
-  reason: string;
-  order_id: Nullable<string>;
-  actor: Nullable<string>;
-  metadata: unknown;
-};
+export type MigrationBatch = ExtractApiData<"postPrivatedEconomyMigrate">["data"]
 
-export type LedgerPage = {
-  data: LedgerItem[];
-  meta: { hasNextPage: boolean; endCursor?: string };
-};
-
-export type MigrationBatch = {
-  scanned: number;
-  migrated: number;
-  skipped: number;
-  nextCursor: Nullable<string>;
-};
-
-export type ExchangeRate = {
-  id: number;
-  from_currency: string;
-  to_currency: string;
-  rate: number | string;
-  spread: number | string;
-  effective_from: string;
-};
-
-export type RatesPayload = {
-  current: ExchangeRate[];
-  history: ExchangeRate[];
-};
+export type ExchangeRate = ExtractApiData<"getPrivatedEconomyRates">["data"]["current"][number]
+export type RatesPayload = ExtractApiData<"getPrivatedEconomyRates">["data"]
+type RateCurrency = ExtractApiBody<"postPrivatedEconomyRates">["content"]["application/json"]["from"]
 
 export type PaymentOrder = {
   orderId: string;
@@ -201,11 +165,13 @@ export const economyState = atom(null, "economyState").pipe(
 );
 
 async function fetchWallet(nickname: string) {
-  return client.raw.get<EconomyWallet>("/privated/economy/wallet", { params: { query: { nickname } } })
+  return client.get("/privated/economy/wallet", { params: { query: { nickname } } })
 }
 
 async function fetchPage(nickname: string, endCursor?: string) {
-  return client.raw.get<LedgerPage>("/privated/economy/ledger", { params: { query: { nickname, limit: PAGE_SIZE, endCursor } } })
+  return client.get("/privated/economy/ledger", {
+    params: { query: { nickname, limit: String(PAGE_SIZE), endCursor } },
+  })
 }
 
 function uniqueAppend(current: LedgerItem[], items: LedgerItem[]) {
@@ -348,7 +314,7 @@ export const economy = atom(null, "economy").pipe(
     ),
     loadRates: reatomAsync(async (ctx) => {
       return await ctx.schedule(() =>
-        client.raw.get<RatesPayload>("/privated/economy/rates")
+        client.get("/privated/economy/rates")
       );
     }, {
       name: `${name}.loadRates`,
@@ -368,20 +334,20 @@ export const economy = atom(null, "economy").pipe(
       };
 
       const rate = await ctx.schedule(() => editing
-        ? client.raw
-          .patch<ExchangeRate>("/privated/economy/rates/{id}", { json, params: { path: { id: editing } } })
-        : client.raw
-          .post<ExchangeRate>("/privated/economy/rates", {
+        ? client
+          .patch("/privated/economy/rates/{id}", { json, params: { path: { id: editing } } })
+        : client
+          .post("/privated/economy/rates", {
             json: {
-              from: ctx.get(economyState.rateForm.from).trim().toUpperCase(),
-              to: ctx.get(economyState.rateForm.to).trim().toUpperCase(),
+              from: ctx.get(economyState.rateForm.from).trim().toUpperCase() as RateCurrency,
+              to: ctx.get(economyState.rateForm.to).trim().toUpperCase() as RateCurrency,
               ...json,
             }
           })
       );
 
       const payload = await ctx.schedule(() =>
-        client.raw.get<RatesPayload>("/privated/economy/rates")
+        client.get("/privated/economy/rates")
       );
 
       return { rate, payload };
@@ -616,7 +582,7 @@ export const economy = atom(null, "economy").pipe(
 
       for (let step = 0; step < 200; step += 1) {
         const batch = await ctx.schedule(() =>
-          client.raw.post<MigrationBatch>("/privated/economy/migrate", {
+          client.post("/privated/economy/migrate", {
             json: cursor ? { cursor } : {}
           })
 

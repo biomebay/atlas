@@ -7,20 +7,19 @@ export type OrdersStatus = "all" | "pending" | "succeeded" | "refunded";
 export type OrdersSort = "date" | "amount";
 export type OrdersDirection = "asc" | "desc";
 
-export type GameOrder = {
-  unique_id: string;
-  initiator: string;
-  created_at: string;
-  finished_at: Nullable<string>;
-  status: "pending" | "succeeded" | "refunded";
+type OrdersPageApi = ExtractApiData<"getStoreOrderInternalList">["data"]
+
+/** `price` is a JSON map in the contract, a typed record in the UI. */
+export type GameOrder = Omit<OrdersPageApi["data"][number], "price"> & {
   price: Record<string, number>;
-  items_count: number;
 };
 
-type GameOrdersPage = {
-  data: GameOrder[];
-  meta: { hasNextPage: boolean; endCursor?: string };
-};
+type GameOrdersPage = Omit<OrdersPageApi, "data"> & { data: GameOrder[] };
+
+const toGameOrder = (row: OrdersPageApi["data"][number]): GameOrder => ({
+  ...row,
+  price: row.price as Record<string, number>,
+});
 
 const PAGE_SIZE = 20;
 
@@ -71,8 +70,8 @@ export const cartOrders = atom(null, "cartOrders").pipe(
     }, {
       name: `${name}.fetch`,
       onFulfill: (ctx, page) => {
-        cartOrdersState.data(ctx, page.data as GameOrder[]);
-        cartOrdersState.meta(ctx, page.meta as GameOrdersPage["meta"]);
+        cartOrdersState.data(ctx, page.data.map(toGameOrder));
+        cartOrdersState.meta(ctx, page.meta);
       },
       onReject: (_, e) => logError(e),
     }).pipe(withStatusesAtom()),
@@ -88,8 +87,8 @@ export const cartOrders = atom(null, "cartOrders").pipe(
       onFulfill: (ctx, page) => {
         if (!page) return;
 
-        cartOrdersState.data(ctx, (current) => [...current, ...page.data as GameOrder[]]);
-        cartOrdersState.meta(ctx, page.meta as GameOrdersPage["meta"]);
+        cartOrdersState.data(ctx, (current) => [...current, ...page.data.map(toGameOrder)]);
+        cartOrdersState.meta(ctx, page.meta);
       },
       onReject: (_, e) => logError(e),
     }).pipe(withStatusesAtom()),

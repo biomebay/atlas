@@ -108,7 +108,7 @@ export const AnticheatPanel = reatomComponent(({ ctx }) => {
                 <TableCell className="text-right tabular-nums text-sm text-amber-300">{flag.violations}</TableCell>
                 <TableCell className="text-right tabular-nums text-sm text-neutral-400">{flag.suppressed}</TableCell>
                 <TableCell className="text-sm text-neutral-400">{serverName(flag.server)}</TableCell>
-                <TableCell className="text-right text-xs text-neutral-500">{formatTime(flag.created_at)}</TableCell>
+                <TableCell className="text-right text-xs text-neutral-500">{formatTime(flag.created_at as string)}</TableCell>
                 <TableCell>
                   <div className="flex justify-end gap-1">
                     {(["kick", "ban", "exempt"] as GrimAction[]).map((action) => (

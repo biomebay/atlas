@@ -6,27 +6,11 @@ import { withLocalStorage } from "@reatom/persist-web-storage";
 import { client } from "@/shared/lib/client-wrapper";
 import { currentUserState } from "@/shared/models/current-user/index.model";
 
-export type HomeTopPlayer = {
-  nickname: string;
-  avatar: string;
-  total: number;
-}
+type RatingPayload = ExtractApiData<"getServerRatingByBy">["data"]
 
-export type HomeStoreItem = {
-  id: number;
-  title: string;
-  imageUrl: string;
-  price: number;
-  currency: string;
-}
-
-export type HomeLand = {
-  ulid: string;
-  name: string;
-  title: string | null;
-  level: number;
-  members: { uuid: string }[];
-}
+export type HomeTopPlayer = Extract<RatingPayload["data"][number], { kind: "playtime" }>
+export type HomeStoreItem = ExtractApiData<"getStoreItems">["data"]["data"][number]
+export type HomeLand = ExtractApiData<"getServerLandsList">["data"]["data"][number]
 
 export const homeState = atom(null, "homeState").pipe(
   withAssign((_, name) => ({
@@ -47,7 +31,7 @@ export const home = atom(null, "home").pipe(
         params: { path: { by: "playtime" }, query: { limit: 5, server: "bisquite" } }
       })
 
-      return (data.data ?? []) as HomeTopPlayer[]
+      return (data.data ?? []).filter((player): player is HomeTopPlayer => player.kind === "playtime")
     }, `${name}.topPlayers`).pipe(
       withDataAtom(null),
       withStatusesAtom(),
@@ -58,7 +42,7 @@ export const home = atom(null, "home").pipe(
         params: { query: { wallet: "ALL", category: "donate" } }
       })
 
-      return (data.data ?? []).slice(0, 3) as HomeStoreItem[]
+      return (data.data ?? []).slice(0, 3)
     }, `${name}.storeItems`).pipe(
       withDataAtom(null),
       withStatusesAtom(),
@@ -70,7 +54,7 @@ export const home = atom(null, "home").pipe(
 
       const data = await client.get("/server/lands/list")
 
-      return (data.data as HomeLand[]).find((land) =>
+      return data.data.find((land) =>
         land.members.some((member) => member.uuid === uuid)
       ) ?? null
     }, `${name}.myLand`).pipe(
