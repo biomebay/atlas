@@ -11,21 +11,24 @@ import { Skeleton } from "@/shared/ui/skeleton"
 
 const rateButtonVariant = tv({
   slots: {
-    base: "flex border-2 group rounded-full h-10 duration-150 px-2 py-1 *:duration-150 items-center gap-1",
-    child: "[&:is(svg)]:size-6",
+    base: `group inline-flex h-10 items-center gap-1.5 rounded-full border px-3
+      text-sm font-semibold tabular-nums duration-150 transition-colors`,
+    child: "size-4 duration-150",
   },
   variants: {
     state: {
       unrated: {
-        base: "border-neutral-700",
+        base: "border-transparent bg-neutral-800 text-neutral-100 hover:bg-neutral-700",
+        child: "text-neutral-300 group-hover:text-red",
       },
       rated: {
-        base: "border-red/60 bg-red/70 backdrop-blur-md",
-        child: "group-data-[state=rated]:fill-neutral-50 group-data-[state=rated]:text-neutral-50",
+        base: `border-red/60 bg-red text-white shadow-[0_0_18px_-6px_var(--color-red)]
+          hover:bg-red/90`,
+        child: "fill-white text-white",
       },
       self: {
-        base: "bg-neutral-50 active:scale-100",
-        child: "group-data-[state=filled]:text-neutral-900 group-data-[state=filled]:fill-neutral-900",
+        base: "border-transparent bg-neutral-800 text-neutral-100 hover:bg-neutral-700",
+        child: "text-neutral-300 group-hover:text-red",
       },
     },
   }
@@ -48,11 +51,13 @@ const RateButton = reatomComponent<RateButtonProps>(({ ctx, count, nickname, isR
   const state = rateButtonState({ self, isRated })
   const dataState = self ? "filled" : state
   const { base, child } = rateButtonVariant({ state })
+  const isPending = ctx.spy(player.rate.submit.statusesAtom).isPending
 
   return (
     <Button
       data-state={dataState}
-      disabled={ctx.spy(player.rate.submit.statusesAtom).isPending}
+      disabled={isPending}
+      aria-pressed={self ? undefined : isRated}
       onClick={() =>
         self
           ? navigate(`/player/${nickname}/rates`)
@@ -60,10 +65,11 @@ const RateButton = reatomComponent<RateButtonProps>(({ ctx, count, nickname, isR
       }
       className={base()}
     >
-      <Icon name="sprite:heart" className={child()} />
-      <div className="flex items-center justify-center relative h-10 w-6 aspect-square">
-        <span className={child({ className: "font-semibold text-[20px] relative -top-px" })}>{count}</span>
-      </div>
+      {isPending
+        ? <Icon name="sprite:loader-2" className={`${child()} animate-spin`} />
+        : <Icon name="sprite:heart" className={child()} />}
+      <span className="min-w-6 text-center">{count}</span>
+      {self && <Icon name="sprite:chevron-right" className="size-3.5 text-neutral-500" />}
     </Button>
   )
 }, "RateButton")
