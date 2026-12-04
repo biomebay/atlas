@@ -19,7 +19,7 @@ const rateButtonVariant = tv({
     state: {
       unrated: {
         base: "border-transparent bg-neutral-800 text-neutral-100 hover:bg-neutral-700",
-        child: "text-neutral-300 group-hover:text-red",
+        child: "fill-none text-neutral-300 group-hover:text-red",
       },
       rated: {
         base: `border-red/60 bg-red text-white shadow-[0_0_18px_-6px_var(--color-red)]
@@ -28,7 +28,7 @@ const rateButtonVariant = tv({
       },
       self: {
         base: "border-transparent bg-neutral-800 text-neutral-100 hover:bg-neutral-700",
-        child: "text-neutral-300 group-hover:text-red",
+        child: "fill-none text-neutral-300 group-hover:text-red",
       },
     },
   }
@@ -68,7 +68,7 @@ const RateButton = reatomComponent<RateButtonProps>(({ ctx, count, nickname, isR
       {isPending
         ? <Icon name="sprite:loader-2" className={`${child()} animate-spin`} />
         : <Icon name="sprite:heart" className={child()} />}
-      <span className="min-w-6 text-center">{count}</span>
+      <span className="text-center">{count}</span>
       {self && <Icon name="sprite:chevron-right" className="size-3.5 text-neutral-500" />}
     </Button>
   )
