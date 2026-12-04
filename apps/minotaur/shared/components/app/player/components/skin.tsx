@@ -405,7 +405,7 @@ const SkinControlInput = reatomComponent(({ ctx }) => {
         ref={(el) => { skinControlInputAtom(ctx, el) }}
         onChange={onChange}
         type="file"
-        accept="image/png"
+        accept="image/png,image/jpeg,image/webp"
         className="hidden"
       />
       <button
@@ -472,7 +472,11 @@ const SkinSelectVariant = () => {
   )
 }
 
-const SkinControlChangeSkin = reatomComponent(({ ctx }) => {
+type SkinControlLayout = "icon" | "bar"
+
+const skinControlBarClass = "h-11 flex-1 gap-2 text-sm font-semibold"
+
+const SkinControlChangeSkin = reatomComponent<{ layout?: SkinControlLayout }>(({ ctx, layout = "icon" }) => {
   const isVisible = ctx.spy(getIsUploadAvailableAtom)
   if (!isVisible) return null;
 
@@ -495,13 +499,24 @@ const SkinControlChangeSkin = reatomComponent(({ ctx }) => {
       onOpenChange={v => skinsState.control.isOpen(ctx, v.open)}
     >
       <Dialog.Trigger asChild>
-        <Button
-          className={skinControlVariants({ variant: "default", className: "p-0 hover:bg-neutral-800" })}
-          aria-label={translate["player.skin.upload.title"]()}
-          title={translate["player.skin.upload.title"]()}
-        >
-          <Icon name="sprite:upload" className="size-4" />
-        </Button>
+        {layout === "bar" ? (
+          <Button
+            background="default"
+            className={skinControlBarClass}
+            aria-label={translate["player.skin.upload.title"]()}
+          >
+            <Icon name="sprite:upload" className="size-4" />
+            {translate["player.skin.upload.title"]()}
+          </Button>
+        ) : (
+          <Button
+            className={skinControlVariants({ variant: "default", className: "p-0 hover:bg-neutral-800" })}
+            aria-label={translate["player.skin.upload.title"]()}
+            title={translate["player.skin.upload.title"]()}
+          >
+            <Icon name="sprite:upload" className="size-4" />
+          </Button>
+        )}
       </Dialog.Trigger>
       <Portal>
         <Dialog.Backdrop className={dialogVariant.backdrop()} />
@@ -554,9 +569,26 @@ const SkinControlChangeSkin = reatomComponent(({ ctx }) => {
   )
 }, 'SkinControlChangeSkin')
 
-const SkinSetButton = reatomComponent(({ ctx }) => {
+const SkinSetButton = reatomComponent<{ layout?: SkinControlLayout }>(({ ctx, layout = "icon" }) => {
   const isVisible = ctx.spy(getIsSelectSkinAtom)
   if (!isVisible) return null;
+
+  if (layout === "bar") {
+    return (
+      <Button
+        background="default"
+        className={skinControlBarClass}
+        onClick={() => skins.control.set(ctx)}
+        disabled={ctx.spy(skins.control.set.statusesAtom).isPending}
+        aria-label={translate["player.skin.select"]()}
+        withSpinner={true}
+        isLoading={ctx.spy(skins.control.set.statusesAtom).isPending}
+      >
+        <Icon name="sprite:plus" className="size-4" />
+        {translate["player.skin.select"]()}
+      </Button>
+    )
+  }
 
   return (
     <Button
@@ -644,8 +676,12 @@ export const PlayerSkin = () => {
             <SkinsHistoryList variant="desktop" />
           </div>
         </div>
-        <div className="flex lg:hidden lg:order-last justify-center items-center w-full">
+        <div className="flex lg:hidden lg:order-last flex-col items-center gap-3 w-full">
           <SkinMainHead />
+          <div className="flex items-center gap-2 w-full">
+            <SkinControlChangeSkin layout="bar" />
+            <SkinSetButton layout="bar" />
+          </div>
         </div>
       </div>
       <div className="hidden lg:flex flex-col items-center w-full justify-center gap-4">

@@ -40,20 +40,56 @@ const getSkinErrorMessage = (error: unknown) => {
   return SKIN_ERROR_MESSAGES[code]?.() ?? translate["player.skin.errors.generic"]()
 }
 
-/** The server validates again; this only avoids a pointless upload. */
-const validateSkinFile = async (file: File): Promise<boolean> => {
-  if (file.size > MAX_SKIN_BYTES) return false
-  if (file.type && file.type !== "image/png") return false
+const ACCEPTED_SKIN_TYPES = new Set(["image/png", "image/jpeg", "image/webp"])
 
+/**
+ * The server validates again; this only avoids a pointless upload. Phone
+ * galleries hand out JPEG/WebP (and sometimes HEIC, which browsers cannot
+ * decode), so the picked image is re-encoded to a PNG file before upload.
+ */
+const normalizeSkinFile = async (file: File): Promise<Nullable<File>> => {
+  if (file.size > MAX_SKIN_BYTES) return null
+  if (file.type && !ACCEPTED_SKIN_TYPES.has(file.type)) return null
+  if (typeof document === "undefined") return null
+
+  let bitmap: ImageBitmap
   try {
-    const bitmap = await createImageBitmap(file)
-    const valid = SKIN_SIZES.has(`${bitmap.width}x${bitmap.height}`)
+    bitmap = await createImageBitmap(file)
+  } catch {
+    return null
+  }
+
+  if (!SKIN_SIZES.has(`${bitmap.width}x${bitmap.height}`)) {
+    bitmap.close()
+    return null
+  }
+
+  const name = `${file.name.replace(/\.[^.]+$/, "") || "skin"}.png`
+
+  if (file.type === "image/png") {
     bitmap.close()
 
-    return valid
-  } catch {
-    return false
+    // Already the format the API expects: keep the exact object.
+    return file.name === name ? file : new File([file], name, { type: "image/png" })
   }
+
+  const canvas = document.createElement("canvas")
+  canvas.width = bitmap.width
+  canvas.height = bitmap.height
+
+  const context = canvas.getContext("2d")
+  if (!context) {
+    bitmap.close()
+    return null
+  }
+
+  context.drawImage(bitmap, 0, 0)
+  bitmap.close()
+
+  const blob = await new Promise<Nullable<Blob>>((resolve) => canvas.toBlob(resolve, "image/png"))
+  if (!blob) return null
+
+  return new File([blob], name, { type: "image/png" })
 }
 
 export type SkinVariant = typeof SKIN_VARIANTS[number]
@@ -106,11 +142,14 @@ const skinsState = atom(null, "skinsState").pipe(
 
               target(ctx, null);
 
+              skinsState.control.uploadFile.reset(ctx)
               skinsState.control.fileData.reset(ctx)
               skinsState.control.fileError.reset(ctx)
             })
           }))
         ),
+        /** The normalized PNG that is actually uploaded; `file` keeps the pick. */
+        uploadFile: atom<Nullable<File>>(null, `${name}.uploadFile`).pipe(withReset()),
         fileData: atom<Nullable<SkinFileData>>(null, `${name}.fileData`).pipe(withReset()),
         fileError: atom<Nullable<string>>(null, `${name}.fileError`).pipe(withReset()),
         variant: atom<SkinVariant>(SKIN_DEFAULT_VARIANT, `${name}.variant`).pipe(withReset()),
@@ -167,19 +206,21 @@ const skins = atom(null, "skins").pipe(
           skinsState.control.fileError.reset(ctx)
           skinsState.control.fileData.reset(ctx)
 
-          if (!await validateSkinFile(target)) {
+          const normalized = await normalizeSkinFile(target)
+          if (!normalized) {
             skinsState.control.fileError(ctx, "invalid-file")
             return null
           }
 
-          const url = URL.createObjectURL(target)
+          const url = URL.createObjectURL(normalized)
 
           const info = {
-            name: target.name,
-            size: target.size,
+            name: normalized.name,
+            size: normalized.size,
             url
           }
 
+          skinsState.control.uploadFile(ctx, normalized)
           skinsState.control.fileData(ctx, info)
         }, {
           name: `${name}.setupSkinData`,
@@ -225,7 +266,7 @@ const skins = atom(null, "skins").pipe(
           withStatusesAtom()
         ),
         change: reatomAsync(async (ctx) => {
-          const file = ctx.get(skinsState.control.file)
+          const file = ctx.get(skinsState.control.uploadFile) ?? ctx.get(skinsState.control.file)
           if (!file || ctx.get(skinsState.control.fileError)) return null
 
           const payloadFormData = new FormData()

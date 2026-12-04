@@ -473,8 +473,8 @@
       "upload": {
         "title": "Upload a skin",
         "drop": "Drop or choose a file",
-        "step-file": "Upload a skin file (.png)",
-        "step-file-desc": "PNG 64x64 or 64x32, up to 1 MB",
+        "step-file": "Upload a skin file (PNG, JPEG or WebP)",
+        "step-file-desc": "A 64x64 or 64x32 image, up to 1 MB; converted to PNG",
         "step-variant": "Choose the skin type",
         "submit": "Upload",
         "close": "Close",
@@ -488,7 +488,7 @@
         "forbidden": "This skin belongs to another player",
         "not-found": "Skin not found",
         "server-offline": "Could not apply the skin on the server, try again later",
-        "invalid-file": "The file must be a 64x64 or 64x32 PNG",
+        "invalid-file": "The file must be a 64x64 or 64x32 image (PNG, JPEG or WebP)",
         "rate-limited": "Too many uploads. Limit: 5 per day",
         "generic": "Could not update the skin"
       },
