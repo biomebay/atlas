@@ -32,8 +32,8 @@ export const AuthBrand = reatomComponent(({ ctx }) => {
   return (
     <aside
       className="
-        relative hidden lg:flex flex-col justify-between overflow-hidden rounded-2xl
-        border border-neutral-800 h-150 p-8 bg-neutral-900
+        relative flex lg:flex-col justify-between overflow-hidden rounded-2xl
+        h-24 lg:h-150 p-4 sm:p-6 lg:p-8 bg-neutral-900
       "
     >
       <img
@@ -43,14 +43,10 @@ export const AuthBrand = reatomComponent(({ ctx }) => {
         className="absolute inset-0 w-full h-full object-cover"
       />
       <div className="absolute inset-0 bg-linear-to-t from-black via-black/70 to-black/20" />
-      <div className="relative z-10">
+      <div className="hidden lg:block relative z-10">
         <Logotype />
       </div>
-      <div className="relative z-10 flex flex-col gap-4 max-w-md">
-        <span className="w-fit rounded-lg bg-green-500/15 px-2 py-0.5
-          text-[11px] font-semibold uppercase tracking-wide text-green-400">
-          {translate["index.intro.subtitle"]()}
-        </span>
+      <div className="relative z-10 hidden lg:flex flex-col gap-4 max-w-md">
         <h2 className="font-[PIXY] text-4xl leading-[1.1]">
           {translate["auth.page.brand-title"]()}
         </h2>
@@ -63,7 +59,7 @@ export const AuthBrand = reatomComponent(({ ctx }) => {
           <span className="text-neutral-400">{translate["auth.page.online"]()}</span>
         </div>
       </div>
-      <div className="relative z-10 flex flex-wrap items-center gap-2">
+      <div className="relative z-10 hidden lg:flex flex-wrap items-center gap-2">
         <Link
           href="/report"
           className="rounded-xl bg-neutral-800/80 px-3 py-2

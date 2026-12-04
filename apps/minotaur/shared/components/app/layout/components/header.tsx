@@ -162,7 +162,7 @@ export const Header = reatomComponent<{ asCompact?: boolean }>(({
 }) => {
   return (
     <div className="flex flex-col w-full border-b rounded-b-xl border-neutral-800 relative z-20">
-      <div className="flex items-center justify-start w-full h-20 max-h-20 top-0">
+      <div className="flex items-center justify-start w-full h-22 max-h-22 top-0">
         <div className="flex items-center justify-between px-4 gap-2 sm:px-6 h-full w-full">
           <div className="w-1/5 bg-transparent h-14 relative">
             <Logotype />

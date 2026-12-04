@@ -2,7 +2,7 @@ import { PlayerLands } from "@/shared/components/app/player/components/lands"
 import { PlayerSkin } from "@/shared/components/app/player/components/skin"
 import { PlayerInfo } from "@/shared/components/app/player/components/info";
 import { PurchasesHistory } from "@/shared/components/app/player/components/details";
-import { reatomComponent, useAtom } from "@reatom/npm-react";
+import { useAtom } from "@reatom/npm-react";
 import { PlayerActivity } from "@/shared/components/app/player/components/activity";
 import { PlayerActivityChart } from "@/shared/components/app/player/components/activity-chart";
 import { isIdentityAtom, playerState } from "@/shared/components/app/player/models/player.model";
@@ -11,16 +11,13 @@ import { PlayerSocials } from "@/shared/components/app/player/components/socials
 import { createPageModel } from "@/shared/lib/events";
 import { pageState } from "@/shared/models/page-context.model";
 
-const PlayerPrivated = reatomComponent(({ ctx }) => {
-  const isIdentity = ctx.spy(isIdentityAtom)
-  if (!isIdentity) return null;
-
+const PlayerPrivated = () => {
   return (
     <>
       <PurchasesHistory />
     </>
   )
-}, "PlayerPrivated")
+}
 
 const PlayerPublic = () => {
   return (
@@ -63,7 +60,7 @@ export default function Page() {
       </div>
       <div className="flex flex-col w-full gap-12 lg:w-[calc(70%-16px)] lg:min-w-[calc(70%-16px)] h-full">
         <PlayerPublic />
-        <PlayerPrivated />
+        {isIdentity && <PlayerPrivated />}
       </div>
     </div>
   )

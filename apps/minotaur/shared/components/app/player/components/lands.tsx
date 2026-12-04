@@ -8,31 +8,34 @@ import { createLink } from "@/shared/components/config/link/link.model"
 import { ErrorBlock } from "@/shared/ui/error-block"
 import type { LandSimilar } from "../../lands/models/lands.model"
 import { translate } from "@/shared/locales/helpers"
+import { CardWithBorder } from "@/shared/ui/card-with-border"
 
 const PlayerLand = ({ ulid, title, details, name, members }: LandSimilar) => {
   return (
-    <Link
-      href={createLink("land", ulid)}
-      className="flex p-2 lg:p-4 duration-300 ease-in-out bg-neutral-900 cursor-pointer rounded-xl"
-    >
-      <div className="flex items-center gap-3 w-full lg:w-3/4">
-        {details?.banner ? (
-          <img src={details?.banner} draggable={false} className="rounded-lg object-cover h-14 w-12" alt="" />
-        ) : (
-          <div className="h-full w-10 bg-neutral-50 rounded-lg" />
-        )}
-        <div className="flex flex-col gap-1">
-          <Typography className="text-lg leading-5 font-semibold">
-            {name}
-          </Typography>
+    <CardWithBorder contentClassName="p-2 lg:p-4">
+      <Link
+        href={createLink("land", ulid)}
+        className="flex w-full duration-300 ease-in-out cursor-pointer"
+      >
+        <div className="flex items-center gap-3 w-full lg:w-3/4">
+          {details?.banner ? (
+            <img src={details?.banner} draggable={false} className="rounded-lg object-cover h-14 w-12" alt="" />
+          ) : (
+            <div className="h-full w-10 bg-neutral-50 rounded-lg" />
+          )}
           <div className="flex flex-col gap-1">
-            <span className="text-base leading-4 text-neutral-400">
-              {members.length} {translate["shared.lands.single.attributes.members"]()}
-            </span>
+            <Typography className="text-lg leading-5 font-semibold">
+              {name}
+            </Typography>
+            <div className="flex flex-col gap-1">
+              <span className="text-base leading-4 text-neutral-400">
+                {members.length} {translate["shared.lands.single.attributes.members"]()}
+              </span>
+            </div>
           </div>
         </div>
-      </div>
-    </Link>
+      </Link>
+    </CardWithBorder>
   )
 }
 

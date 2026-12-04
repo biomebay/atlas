@@ -10,6 +10,7 @@ import { Avatar } from "@/shared/ui/avatar"
 import { Link } from "@/shared/components/config/link/link"
 import { pageState } from "@/shared/models/page-context.model"
 import { translate } from "@/shared/locales/helpers"
+import { CardWithBorder } from "@/shared/ui/card-with-border"
 
 const serversListClassname = "grid grid-cols-1 gap-3 sm:grid-cols-2"
 
@@ -25,7 +26,7 @@ const ServerCard = ({
   const hasMap = Boolean(href)
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-xl bg-neutral-900">
+    <CardWithBorder contentClassName="group flex flex-col overflow-hidden">
       <div className="relative h-32 w-full overflow-hidden sm:h-36">
         {preview ? (
           <img
@@ -41,19 +42,19 @@ const ServerCard = ({
         )}
         <div className="absolute inset-0 bg-linear-to-t from-black/70 via-black/10 to-transparent" />
         <span className="absolute left-3 top-3 flex items-center gap-1.5 rounded-md bg-black/60
-          px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-neutral-200">
+        px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-neutral-200">
           <span className={`size-2 rounded-full ${isOnline ? "bg-green-400" : "bg-neutral-500"}`} />
           {isOnline ? translate["map.online"]() : translate["map.offline"]()}
         </span>
         {!hasMap && (
           <span className="absolute right-3 top-3 rounded-md bg-black/60 px-2 py-0.5
-            text-[11px] font-semibold uppercase tracking-wide text-neutral-400">
+          text-[11px] font-semibold uppercase tracking-wide text-neutral-400">
             {translate["map.soon"]()}
           </span>
         )}
         {isOnline && hasMap && (
           <span className="absolute right-3 top-3 rounded-md bg-black/60 px-2 py-0.5
-            text-[11px] font-semibold tabular-nums text-neutral-200">
+          text-[11px] font-semibold tabular-nums text-neutral-200">
             {meta?.online ?? 0}/{meta?.max ?? 0}
           </span>
         )}
@@ -86,7 +87,7 @@ const ServerCard = ({
           <Link
             href={`/map/${value}`}
             className="mt-auto flex h-9 w-fit items-center gap-2 rounded-xl bg-neutral-50
-            px-4 py-1 text-neutral-950 duration-150 hover:bg-white"
+          px-4 py-1 text-neutral-950 duration-150 hover:bg-white"
           >
             <Typography className="text-sm font-semibold leading-6">
               {translate["map.goTo"]()}
@@ -97,7 +98,7 @@ const ServerCard = ({
           <span
             aria-disabled="true"
             className="mt-auto flex h-9 w-fit cursor-not-allowed items-center gap-2
-            rounded-xl bg-neutral-800 px-4 py-1 text-neutral-500"
+          rounded-xl bg-neutral-800 px-4 py-1 text-neutral-500"
           >
             <Typography className="text-sm font-semibold leading-6">
               {translate["map.goTo"]()}
@@ -106,19 +107,19 @@ const ServerCard = ({
           </span>
         )}
       </div>
-    </article>
+    </CardWithBorder>
   )
 }
 
 const ServerCardSkeleton = () => (
-  <div className="flex flex-col overflow-hidden rounded-xl bg-neutral-900">
+  <CardWithBorder contentClassName="flex flex-col overflow-hidden">
     <Skeleton className="h-32 w-full rounded-none sm:h-36" />
     <div className="flex flex-col gap-3 p-4">
       <Skeleton className="h-6 w-32" />
       <Skeleton className="h-4 w-full" />
       <Skeleton className="h-9 w-36" />
     </div>
-  </div>
+  </CardWithBorder>
 )
 
 const ServersListSkeleton = () => (

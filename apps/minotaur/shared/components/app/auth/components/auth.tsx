@@ -11,6 +11,7 @@ import { type AtomMut } from "@reatom/framework";
 import { type PropsWithChildren, type ReactNode } from "react";
 import { LoginForm } from "./login";
 import { RegisterForm } from "./register";
+import { CardWithBorder } from "@/shared/ui/card-with-border";
 
 type AuthFieldProps = PropsWithChildren<{
   id: string,
@@ -116,41 +117,42 @@ const createAuthVariants = () => ([
 ])
 
 export const Auth = reatomComponent(({ ctx }) => {
-  return (
-    <Tabs.Root
-      inert={ctx.spy(authIsDisabledAtom)}
-      value={ctx.spy(authState.type)}
-      onValueChange={(details) => {
-        const next = details.value as AuthType
-        if (next === ctx.get(authState.type)) return
+  const onTabChange = (details: Tabs.ValueChangeDetails) => {
+    const next = details.value as AuthType
+    if (next === ctx.get(authState.type)) return
 
-        authState.type(ctx, next)
-        register.resetRegisterState(ctx)
-      }}
-      className="
-        flex flex-col gap-4 w-full p-4 sm:p-6 max-w-lg rounded-2xl border border-neutral-800
-        bg-neutral-900/70 shadow-2xl shadow-black/30 withInert
-      "
-    >
-      <Tabs.List
-        aria-label={translate["auth.page.heading"]()}
-        className="grid grid-cols-2 w-full gap-2"
+    authState.type(ctx, next)
+    register.resetRegisterState(ctx)
+  }
+
+  return (
+    <CardWithBorder className="flex flex-col lg:max-w-lg">
+      <Tabs.Root
+        inert={ctx.spy(authIsDisabledAtom)}
+        value={ctx.spy(authState.type)}
+        onValueChange={onTabChange}
+        className="flex flex-col gap-4 w-full p-4 sm:p-6 withInert"
       >
-        {createAuthVariants().map((item) => (
-          <Tabs.Trigger key={item.value} value={item.value} className={tabsTriggerVariants("h-10!")}>
-            {item.label}
-          </Tabs.Trigger >
-        ))}
-      </Tabs.List>
-      {(ctx.spy(authState.type) === "login" || !ctx.spy(registerState.success)) && <AuthError />}
-      <div className="flex flex-col gap-6 min-w-0 w-full h-full">
-        <Tabs.Content value="register">
-          <RegisterForm />
-        </Tabs.Content>
-        <Tabs.Content value="login">
-          <LoginForm />
-        </Tabs.Content>
-      </div>
-    </Tabs.Root>
+        <Tabs.List
+          aria-label={translate["auth.page.heading"]()}
+          className="grid grid-cols-2 w-full gap-2"
+        >
+          {createAuthVariants().map(({ value, label }) => (
+            <Tabs.Trigger key={value} value={value} className={tabsTriggerVariants("h-10!")}>
+              {label}
+            </Tabs.Trigger >
+          ))}
+        </Tabs.List>
+        {(ctx.spy(authState.type) === "login" || !ctx.spy(registerState.success)) && <AuthError />}
+        <div className="flex flex-col gap-6 min-w-0 w-full h-full">
+          <Tabs.Content value="register">
+            <RegisterForm />
+          </Tabs.Content>
+          <Tabs.Content value="login">
+            <LoginForm />
+          </Tabs.Content>
+        </div>
+      </Tabs.Root>
+    </CardWithBorder>
   )
 }, "Auth")

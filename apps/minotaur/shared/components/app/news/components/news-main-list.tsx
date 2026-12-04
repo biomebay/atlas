@@ -7,11 +7,12 @@ import { newsState, type PublicNewsSingle } from "../models/news.model"
 import { isEmptyArray } from "@/shared/lib/utils"
 import { createLink } from "@/shared/components/config/link/link.model"
 import { translate } from "@/shared/locales/helpers"
+import { CardWithBorder } from "@/shared/ui/card-with-border"
 
 const newsItemVariant = tv({
   base: `
     flex flex-col flex-shrink-0 md:flex-[0_0_calc((100%/2)-0.5rem)] w-full lg:flex-1
-    h-57 sm:h-72 bg-neutral-900 rounded-xl overflow-hidden
+    h-57 sm:h-72 overflow-hidden
   `,
   slots: {
     img: `object-cover h-[148px] sm:h-[200px]`,
@@ -21,7 +22,7 @@ const newsItemVariant = tv({
 
 const NewsItem = ({ id, title, imageUrl }: PublicNewsSingle) => {
   return (
-    <div className={newsItemVariant().base()}>
+    <CardWithBorder contentClassName={newsItemVariant().base()}>
       <img
         draggable={false}
         src={imageUrl!}
@@ -41,7 +42,7 @@ const NewsItem = ({ id, title, imageUrl }: PublicNewsSingle) => {
           </Typography>
         </Link>
       </div>
-    </div>
+    </CardWithBorder>
   )
 }
 

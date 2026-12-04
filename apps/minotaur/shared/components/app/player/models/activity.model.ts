@@ -84,4 +84,10 @@ export const playerActivity = atom(null, "playerActivity").pipe(
   }))
 )
 
-playerState.nickname.onChange((ctx, state) => state && playerActivity.online.fetch(ctx, state))
+playerState.nickname.onChange((ctx, state) => {
+  // The payload belongs to one nickname; drop it before the next request so
+  // the page never renders another player's activity or location.
+  playerActivity.online.fetch.dataAtom.reset(ctx)
+  playerActivity.location.fetch.dataAtom.reset(ctx)
+  if (state) playerActivity.online.fetch(ctx, state)
+})

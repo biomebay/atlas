@@ -8,6 +8,7 @@ import { Link } from "@/shared/components/config/link/link"
 import { pageState } from "@/shared/models/page-context.model"
 import { translate } from "@/shared/locales/helpers"
 import { getLocale } from "@/paraglide/runtime"
+import { usePageContext } from "vike-react/usePageContext"
 
 const frameClassName = "relative min-h-[420px] w-full flex-1 overflow-hidden rounded-xl border border-neutral-800 bg-neutral-900"
 
@@ -44,6 +45,7 @@ const MapBackLink = () => (
 )
 
 export const MapView = reatomComponent<{ server: string }>(({ ctx, server: value }) => {
+  const { urlParsed } = usePageContext()
   const statuses = ctx.spy(availableServers.fetch.statusesAtom)
   const error = ctx.spy(availableServers.fetch.errorAtom)
   const data = ctx.spy(availableServers.fetch.dataAtom)
@@ -56,11 +58,13 @@ export const MapView = reatomComponent<{ server: string }>(({ ctx, server: value
   if (!server) return <MapViewMessage title={translate["map.notFound"]()} />
   if (!server.href) return <MapViewMessage title={translate["map.soon"]()} />
 
-  // Keep the embedded UI in the site language instead of the map default.
+  // Keep the embedded UI in the site language instead of the map default, and
+  // forward the location anchor (e.g. from the player's activity card).
   const src = (() => {
     try {
       const url = new URL(server.href, window.location.origin)
       url.searchParams.set("lang", getLocale())
+      if (urlParsed.hash) url.hash = urlParsed.hash
       return url.toString()
     } catch {
       return server.href

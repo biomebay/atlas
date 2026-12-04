@@ -14,6 +14,7 @@ import { MasonryGrid } from "@/shared/ui/masonry-grid"
 import { createLink } from "@/shared/components/config/link/link.model"
 import { ErrorBlock } from "@/shared/ui/error-block"
 import { translate } from "@/shared/locales/helpers"
+import { CardWithBorder } from "@/shared/ui/card-with-border"
 
 const LandsEmpty = () => (
   <Typography color="gray" className="text-lg">
@@ -23,7 +24,7 @@ const LandsEmpty = () => (
 
 const landCardVariants = tv({
   base: `flex items-start justify-between gap-6 duration-150
-  relative w-full rounded-xl p-3 sm:p-4 lg:p-6 bg-neutral-900`,
+  relative w-full h-full`,
   slots: {
     child: "flex flex-col gap-3 overflow-hidden",
     stat: "inline-flex items-center gap-2 text-sm sm:text-base"
@@ -34,37 +35,39 @@ const LandCard = ({ members, name, title, ulid, details: { banner } }: LandSimil
   const owner = members[0];
 
   return (
-    <Link href={createLink("land", ulid)} className={landCardVariants().base()}>
-      <div className={landCardVariants().child()}>
-        {owner && (
-          <div className="flex items-center gap-2 w-full">
-            <Avatar
-              nickname={owner.nickname}
-              url={owner.avatar}
-              className="h-6 w-6"
-            />
-            <Typography className="text-base sm:text-lg truncate">
-              {owner.nickname}
-            </Typography>
-          </div>
-        )}
-        <Typography className="text-base sm:text-xl truncate font-semibold">
-          {name}
-        </Typography>
-        {title && <FormattedText text={title} className="text-sm sm:text-base" />}
-        <div className="flex flex-col select-none gap-1">
-          <Typography className={landCardVariants().stat()}>
-            <Icon name="sprite:circle" className="size-2" />
-            {members.length} {translate["shared.lands.single.attributes.members"]()}
+    <CardWithBorder className="w-full" contentClassName="p-3 sm:p-4 lg:p-6">
+      <Link href={createLink("land", ulid)} className={landCardVariants().base()}>
+        <div className={landCardVariants().child()}>
+          {owner && (
+            <div className="flex items-center gap-2 w-full">
+              <Avatar
+                nickname={owner.nickname}
+                url={owner.avatar}
+                className="h-6 w-6"
+              />
+              <Typography className="text-base sm:text-lg truncate">
+                {owner.nickname}
+              </Typography>
+            </div>
+          )}
+          <Typography className="text-base sm:text-xl truncate font-semibold">
+            {name}
           </Typography>
-          {/*<Typography className={landCardVariants().stat()}>
+          {title && <FormattedText text={title} className="text-sm sm:text-base" />}
+          <div className="flex flex-col select-none gap-1">
+            <Typography className={landCardVariants().stat()}>
+              <Icon name="sprite:circle" className="size-2" />
+              {members.length} {translate["shared.lands.single.attributes.members"]()}
+            </Typography>
+            {/*<Typography className={landCardVariants().stat()}>
             <Icon name="sprite:circle" className="size-2" />
             {level} {translate["shared.lands.single.attributes.level"]()}
           </Typography>*/}
+          </div>
         </div>
-      </div>
-      <LandBanner banner={banner} variant="small" />
-    </Link >
+        <LandBanner banner={banner} variant="small" />
+      </Link >
+    </CardWithBorder>
   )
 }
 
@@ -95,7 +98,9 @@ const LandsSkeleton = reatomComponent(({ ctx }) => {
       {...masonryOpts}
       items={randomHeights}
       renderItem={((height, idx) => (
-        <Skeleton key={idx} className={`${height} w-full`} />
+        <CardWithBorder key={idx} className={`${height} w-full`}>
+          <Skeleton className={`h-full bg-neutral-900! w-full`} />
+        </CardWithBorder>
       ))}
     />
   )
@@ -103,9 +108,15 @@ const LandsSkeleton = reatomComponent(({ ctx }) => {
 
 const LandsListShortedSkeleton = () => (
   <div className="flex flex-col sm:flex-row rounded-lg scrollbar-h-2 overflow-x-auto gap-4 pb-2">
-    <Skeleton className="h-44 w-full" />
-    <Skeleton className="h-44 w-full" />
-    <Skeleton className="h-44 w-full" />
+    <CardWithBorder className="h-44 w-full">
+      <Skeleton className={`h-full bg-neutral-900! w-full`} />
+    </CardWithBorder>
+    <CardWithBorder className="h-44 w-full">
+      <Skeleton className={`h-full bg-neutral-900! w-full`} />
+    </CardWithBorder>
+    <CardWithBorder className="h-44 w-full">
+      <Skeleton className={`h-full bg-neutral-900! w-full`} />
+    </CardWithBorder>
   </div>
 )
 

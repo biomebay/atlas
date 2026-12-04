@@ -24,13 +24,14 @@ import { home } from "../models/home.model"
 import { homeFaq } from "../models/faq.model"
 import { translate } from "@/shared/locales/helpers"
 import { pageState } from "@/shared/models/page-context.model"
+import { CardWithBorder } from "@/shared/ui/card-with-border"
 
 const HERO_IMAGE = getStaticImage("images/village_pillage.webp")
 
 const Card = ({ children, className = "" }: { children: ReactNode; className?: string }) => (
-  <div className={`flex flex-col gap-2 rounded-xl bg-neutral-900 p-4 ${className}`}>
+  <CardWithBorder contentClassName={`flex flex-col gap-2 h-full p-4 ${className}`}>
     {children}
-  </div>
+  </CardWithBorder>
 )
 
 const CardTitle = ({ children, action }: { children: ReactNode; action?: ReactNode }) => (
@@ -151,12 +152,11 @@ const PlayerBalance = () => {
 }
 
 const PlayerTasks = reatomComponent(({ ctx }) => {
-  useUpdate((ctx) => { tasks.fetch(ctx) }, [])
+  useUpdate(tasks.fetch, [])
 
   const data = ctx.spy(tasks.fetch.dataAtom)
-  const pending = ctx.spy(tasks.fetch.statusesAtom).isPending
 
-  if (pending && !data) {
+  if (ctx.spy(tasks.fetch.statusesAtom).isPending || !ctx.spy(pageState.isClientside)) {
     return (
       <Card>
         <CardTitle

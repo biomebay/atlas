@@ -9,6 +9,7 @@ import { ErrorBlock } from "@/shared/ui/error-block";
 import { translate } from "@/shared/locales/helpers";
 import { dayjs } from "@/shared/lib/dayjs";
 import utc from "dayjs/plugin/utc";
+import { CardWithBorder } from "@/shared/ui/card-with-border";
 
 dayjs.extend(utc);
 
@@ -64,7 +65,7 @@ const buildWeeks = (payload: PlayerActivityDailyPayload) => {
 };
 
 const ActivityChartSkeleton = () => (
-  <div className="flex flex-col gap-3 w-full bg-neutral-900 rounded-xl p-4">
+  <CardWithBorder className="w-full" contentClassName="flex flex-col gap-3 p-4">
     <Skeleton className="h-6 w-40" />
     <div className="overflow-hidden">
       <div className="grid grid-flow-col grid-rows-7 gap-1 w-max">
@@ -74,7 +75,7 @@ const ActivityChartSkeleton = () => (
       </div>
     </div>
     <Skeleton className="h-4 w-56" />
-  </div>
+  </CardWithBorder>
 );
 
 const ActivityChart = ({ payload }: { payload: PlayerActivityDailyPayload }) => {
@@ -87,7 +88,7 @@ const ActivityChart = ({ payload }: { payload: PlayerActivityDailyPayload }) => 
   }>>(null);
 
   return (
-    <div className="flex flex-col gap-3 w-full bg-neutral-900 rounded-xl p-4">
+    <CardWithBorder className="w-full" contentClassName="flex flex-col gap-3 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Typography className="font-semibold text-lg">
           {translate["player.activity.chart.title"]()}
@@ -146,13 +147,13 @@ const ActivityChart = ({ payload }: { payload: PlayerActivityDailyPayload }) => 
       {hovered && (
         <div
           className="pointer-events-none fixed z-50 -translate-x-1/2 -translate-y-full rounded-lg
-            border border-neutral-700 bg-neutral-950 px-2.5 py-1.5 text-sm text-neutral-100 shadow-lg"
+          bg-neutral-800 px-2.5 py-1.5 text-sm text-neutral-100 shadow-lg"
           style={{ left: hovered.x, top: hovered.y - 8 }}
         >
           {hovered.label}
         </div>
       )}
-    </div>
+    </CardWithBorder>
   );
 };
 
