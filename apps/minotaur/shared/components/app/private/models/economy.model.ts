@@ -20,100 +20,17 @@ export type ExchangeRate = ExtractApiData<"getPrivatedEconomyRates">["data"]["cu
 export type RatesPayload = ExtractApiData<"getPrivatedEconomyRates">["data"]
 type RateCurrency = ExtractApiBody<"postPrivatedEconomyRates">["content"]["application/json"]["from"]
 
-export type PaymentOrder = {
-  orderId: string;
-  provider: string;
-  status: string;
-  amountMinor: number;
-  currency: string;
-  belkoin: number;
-  payUrl: Nullable<string>;
-  expiresAt: string;
-};
+export type PaymentOrder = ExtractApiData<"postPaymentsInvoice">["data"]
 
-export type BalanceMismatch = {
-  nickname: string;
-  currency: string;
-  wallet: number;
-  plugin: number;
-  delta: number;
-};
+export type BalanceMismatch = ExtractApiData<"getPrivatedEconomyReconciliation">["data"]["balances"]["mismatches"][number]
 
-export type ReconciliationData = {
-  balances: {
-    at: string;
-    checked: number;
-    mismatchCount: number;
-    lotMismatch: number;
-    missingPlugin: number;
-    pendingProjection: number;
-    mismatches: BalanceMismatch[];
-  };
-  jobs: {
-    pending: number;
-    failed: number;
-    stuck: number;
-    oldestPendingAt: Nullable<string>;
-    failedSamples: { orderId: string; kind: string; error: Nullable<string>; attempts: number }[];
-  };
-};
+export type ReconciliationData = ExtractApiData<"getPrivatedEconomyReconciliation">["data"]
 
-export type AdminOrder = {
-  id: number;
-  orderId: string;
-  nickname: string;
-  provider: string;
-  status: string;
-  amountMinor: number;
-  currency: string;
-  belkoin: number;
-  refundableBelkoin: number;
-  createdAt: string;
-  expiresAt: string;
-  paidAt: Nullable<string>;
-  refundedAt: Nullable<string>;
-};
+export type AdminOrder = ExtractApiData<"getPrivatedEconomyOrders">["data"]["data"][number]
+export type OrdersPage = ExtractApiData<"getPrivatedEconomyOrders">["data"]
 
-export type OrdersPage = {
-  data: AdminOrder[];
-  meta: { hasNextPage: boolean; endCursor?: string };
-};
-
-export type FlowRow = {
-  currency: string;
-  reason: string;
-  inflow: number;
-  outflow: number;
-  net: number;
-  operations: number;
-};
-
-export type EconomyReport = {
-  period: { from: string; to: string };
-  flows: {
-    rows: FlowRow[];
-    totals: Record<string, { inflow: number; outflow: number; net: number }>;
-  };
-  payments: {
-    orders: Record<string, number>;
-    created: number;
-    succeeded: number;
-    refunded: number;
-    conversion: number;
-    revenueMinor: Record<string, number>;
-    refundedMinor: Record<string, number>;
-    netRevenueMinor: Record<string, number>;
-    providerRefundsImplemented: false;
-    uniquePayers: number;
-    belkoinIssued: number;
-  };
-  whales: {
-    totalBelkoin: number;
-    topAmount: number;
-    topShare: number;
-    holders: number;
-  };
-};
+export type EconomyReport = ExtractApiData<"getPrivatedEconomyReport">["data"]
+export type FlowRow = EconomyReport["flows"]["rows"][number]
 
 const PAGE_SIZE = 50;
 
@@ -410,7 +327,7 @@ export const economy = atom(null, "economy").pipe(
       });
     }),
     loadReconciliation: reatomAsync(async (ctx) => {
-      return await ctx.schedule(() => client.raw.get<ReconciliationData>("/privated/economy/reconciliation"));
+      return await ctx.schedule(() => client.get("/privated/economy/reconciliation"));
     }, {
       name: `${name}.loadReconciliation`,
       onFulfill: (ctx, payload) => {
@@ -422,7 +339,7 @@ export const economy = atom(null, "economy").pipe(
       withErrorAtom()
     ),
     loadReport: reatomAsync(async (ctx) => {
-      return await ctx.schedule(() => client.raw.get<EconomyReport>("/privated/economy/report"));
+      return await ctx.schedule(() => client.get("/privated/economy/report"));
     }, {
       name: `${name}.loadReport`,
       onFulfill: (ctx, payload) => {
@@ -517,7 +434,7 @@ export const economy = atom(null, "economy").pipe(
     }, `${name}.resetOrdersFilters`),
     refundOrder: reatomAsync(async (ctx, order: AdminOrder) => {
       await ctx.schedule(() =>
-        client.raw.post<unknown>("/payments/orders/{orderId}/refund", {
+        client.post("/payments/orders/{orderId}/refund", {
           params: { path: { orderId: order.orderId } },
           json: { reason: translate["panel.refund-from-the-panel"]() }
         })
@@ -561,7 +478,7 @@ export const economy = atom(null, "economy").pipe(
       if (!Number.isInteger(amount) || amount <= 0) return null;
 
       return await ctx.schedule(() =>
-        client.raw.post<PaymentOrder>("/payments/invoice", {
+        client.post("/payments/invoice", {
           json: { provider: "fake", amountMinor: amount * 100, currency: "RUB" }
         })
       );

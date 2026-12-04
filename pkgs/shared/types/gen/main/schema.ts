@@ -6989,7 +6989,58 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
-        responses: never;
+        responses: {
+            /** @description Response for status 200 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            balances: {
+                                at: string;
+                                checked: number;
+                                mismatchCount: number;
+                                lotMismatch: number;
+                                missingPlugin: number;
+                                pendingProjection: number;
+                                mismatches: {
+                                    nickname: string;
+                                    currency: string;
+                                    wallet: number;
+                                    plugin: number;
+                                    delta: number;
+                                }[];
+                                lotMismatches: {
+                                    nickname: string;
+                                    currency: string;
+                                    wallet: number;
+                                    lots: number;
+                                    delta: number;
+                                }[];
+                                missing: {
+                                    nickname: string;
+                                    currency: string;
+                                }[];
+                            };
+                            jobs: {
+                                pending: number;
+                                failed: number;
+                                stuck: number;
+                                oldestPendingAt: (string | null) | null;
+                                failedSamples: {
+                                    orderId: string;
+                                    kind: string;
+                                    error: (string | null) | null;
+                                    attempts: number;
+                                }[];
+                            };
+                        };
+                    };
+                };
+            };
+        };
     };
     getPrivatedEconomyOrders: {
         parameters: {
@@ -7007,7 +7058,51 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
-        responses: never;
+        responses: {
+            /** @description Response for status 200 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            data: {
+                                id: number;
+                                orderId: string;
+                                nickname: string;
+                                provider: string;
+                                status: string;
+                                amountMinor: number;
+                                currency: string;
+                                belkoin: number;
+                                refundableBelkoin: number;
+                                createdAt: string;
+                                expiresAt: string;
+                                paidAt: (string | null) | null;
+                                refundedAt: (string | null) | null;
+                            }[];
+                            meta: {
+                                hasNextPage: boolean;
+                                endCursor?: string;
+                            };
+                        };
+                    };
+                };
+            };
+            /** @description Response for status 400 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        error: "INVALID_CURSOR";
+                    };
+                };
+            };
+        };
     };
     getPrivatedEconomyReport: {
         parameters: {
@@ -7020,7 +7115,80 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
-        responses: never;
+        responses: {
+            /** @description Response for status 200 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            period: {
+                                from: string;
+                                to: string;
+                            };
+                            flows: {
+                                rows: {
+                                    currency: string;
+                                    reason: string;
+                                    inflow: number;
+                                    outflow: number;
+                                    net: number;
+                                    operations: number;
+                                }[];
+                                totals: {
+                                    [key: string]: {
+                                        inflow: number;
+                                        outflow: number;
+                                        net: number;
+                                    };
+                                };
+                            };
+                            payments: {
+                                orders: {
+                                    [key: string]: number;
+                                };
+                                created: number;
+                                succeeded: number;
+                                refunded: number;
+                                conversion: number;
+                                revenueMinor: {
+                                    [key: string]: number;
+                                };
+                                refundedMinor: {
+                                    [key: string]: number;
+                                };
+                                netRevenueMinor: {
+                                    [key: string]: number;
+                                };
+                                providerRefundsImplemented: boolean;
+                                uniquePayers: number;
+                                belkoinIssued: number;
+                            };
+                            whales: {
+                                totalBelkoin: number;
+                                topAmount: number;
+                                topShare: number;
+                                holders: number;
+                            };
+                        };
+                    };
+                };
+            };
+            /** @description Response for status 400 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        error: "INVALID_PERIOD";
+                    };
+                };
+            };
+        };
     };
     getPrivatedServers: {
         parameters: {
@@ -14807,7 +14975,23 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
-        responses: never;
+        responses: {
+            /** @description Response for status 200 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            name: string;
+                            currencies: string[];
+                            configured: boolean;
+                        }[];
+                    };
+                };
+            };
+        };
     };
     postPaymentsInvoice: {
         parameters: {
@@ -14859,7 +15043,40 @@ export interface operations {
                 };
             };
         };
-        responses: never;
+        responses: {
+            /** @description Response for status 200 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            orderId: string;
+                            provider: string;
+                            status: string;
+                            amountMinor: number;
+                            currency: string;
+                            belkoin: number;
+                            payUrl: (string | null) | null;
+                            expiresAt: string;
+                            refundedBelkoin?: number;
+                        };
+                    };
+                };
+            };
+            /** @description Response for status 400 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+        };
     };
     getPaymentsOrders: {
         parameters: {
@@ -14869,7 +15086,29 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
-        responses: never;
+        responses: {
+            /** @description Response for status 200 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            orderId: string;
+                            provider: string;
+                            status: string;
+                            amountMinor: number;
+                            currency: string;
+                            belkoin: number;
+                            payUrl: (string | null) | null;
+                            expiresAt: string;
+                            refundedBelkoin?: number;
+                        }[];
+                    };
+                };
+            };
+        };
     };
     postPaymentsOrdersByOrderIdRefund: {
         parameters: {
@@ -14893,7 +15132,53 @@ export interface operations {
                 };
             };
         };
-        responses: never;
+        responses: {
+            /** @description Response for status 200 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            orderId: string;
+                            provider: string;
+                            status: string;
+                            amountMinor: number;
+                            currency: string;
+                            belkoin: number;
+                            payUrl: (string | null) | null;
+                            expiresAt: string;
+                            refundedBelkoin?: number;
+                        };
+                    };
+                };
+            };
+            /** @description Response for status 400 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        error: "INSUFFICIENT_FUNDS" | "NOTHING_TO_REFUND";
+                    };
+                };
+            };
+            /** @description Response for status 404 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        error: "ORDER_NOT_FOUND";
+                    };
+                };
+            };
+        };
     };
     getPaymentsFakeByOrderId: {
         parameters: {
