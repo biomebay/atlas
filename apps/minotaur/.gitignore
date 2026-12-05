@@ -93,3 +93,6 @@ web_modules/
 
 # Old snapshots
 .old/
+
+# Concept screenshots (local previews, not source)
+screenshots/
