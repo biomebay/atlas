@@ -50,11 +50,9 @@ const SettingsDialog = reatomComponent(({ ctx }) => {
 const SettingsDrawer = () => {
   return (
     <Vaul openAtom={settingsState.isOpen}>
-      <VaulContent className="h-2/3">
+      <VaulContent className="h-2/3 min-h-0" draggable>
         <VaulHeader title={translate["settings.title"]()} />
-        <div className="overflow-y-auto">
-          <SettingsContentMobile />
-        </div>
+        <SettingsContentMobile />
       </VaulContent>
     </Vaul>
   )

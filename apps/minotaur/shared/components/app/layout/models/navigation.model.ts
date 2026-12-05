@@ -103,7 +103,10 @@ export type MenuActionItem = {
 export const createMenuActions = (): MenuActionItem[] => [
   {
     label: translate["shared.header.menu.settings"](),
-    cb: action((ctx) => void settingsState.isOpen(ctx, true)),
+    cb: action((ctx) => {
+      headerUserMenuIsOpenAtom(ctx, false)
+      settingsState.isOpen(ctx, true)
+    }),
   },
   {
     label: translate["shared.header.menu.logout"](),

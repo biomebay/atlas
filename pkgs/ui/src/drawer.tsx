@@ -17,6 +17,12 @@ const SHAPE: Record<DrawerSide, string> = {
 	right: "h-full w-3/4 rounded-l-lg border-l",
 };
 
+const SLIDE: Record<DrawerSide, string> = {
+	bottom: "data-[state=open]:slide-in-from-bottom data-[state=closed]:slide-out-to-bottom",
+	left: "data-[state=open]:slide-in-from-left data-[state=closed]:slide-out-to-left",
+	right: "data-[state=open]:slide-in-from-right data-[state=closed]:slide-out-to-right",
+};
+
 type DrawerRootProps = PropsWithChildren<{
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
@@ -84,6 +90,10 @@ type DrawerContentProps = PropsWithChildren<
 		side?: DrawerSide;
 		/** The grabber is a bottom-sheet affordance; side drawers hide it. */
 		grabber?: boolean;
+		/** Swipe-to-close handlers attached to the grabber. */
+		onGrabberPointerDown?: ComponentProps<"div">["onPointerDown"];
+		onGrabberPointerUp?: ComponentProps<"div">["onPointerUp"];
+		onGrabberPointerCancel?: ComponentProps<"div">["onPointerCancel"];
 		/**
 		 * Swipe the whole panel by dragging its content. Off by default: a press
 		 * anywhere inside the panel (inputs, buttons, scroll areas) would
@@ -100,24 +110,40 @@ export function DrawerContent({
 	children,
 	grabber = true,
 	draggable = false,
+	onGrabberPointerDown,
+	onGrabberPointerUp,
+	onGrabberPointerCancel,
 	...props
 }: DrawerContentProps) {
 	return (
 		<Portal>
-			<ArkDrawer.Backdrop className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm" />
+			<ArkDrawer.Backdrop
+				className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm duration-200
+          data-[state=open]:animate-in data-[state=open]:fade-in
+          data-[state=closed]:animate-out data-[state=closed]:fade-out
+          motion-reduce:animate-none"
+			/>
 			<ArkDrawer.Positioner className={cn("fixed inset-0 z-50 flex", POSITIONER[side])}>
 				<ArkDrawer.Content
 					draggable={draggable}
 					className={cn(
 						`pointer-events-auto relative flex h-fit flex-col gap-4 p-2
-            text-start outline-none`,
+            text-start outline-none duration-200
+            data-[state=open]:animate-in data-[state=closed]:animate-out
+            motion-reduce:animate-none`,
 						SHAPE[side],
+						SLIDE[side],
 						className,
 					)}
 					{...props}
 				>
 					{grabber ? (
-						<ArkDrawer.Grabber className="mx-auto -my-2 flex h-10 w-full shrink-0 cursor-grab items-center justify-center active:cursor-grabbing">
+						<ArkDrawer.Grabber
+							className="mx-auto -my-2 flex h-10 w-full shrink-0 cursor-grab items-center justify-center active:cursor-grabbing"
+							onPointerDown={onGrabberPointerDown}
+							onPointerUp={onGrabberPointerUp}
+							onPointerCancel={onGrabberPointerCancel}
+						>
 							<ArkDrawer.GrabberIndicator className="h-1 w-9 rounded-sm bg-neutral-600" />
 						</ArkDrawer.Grabber>
 					) : null}

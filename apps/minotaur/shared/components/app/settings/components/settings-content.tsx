@@ -25,14 +25,27 @@ const SETTINGS_NODES: Partial<Record<string, Record<string, () => JSX.Element>>>
   }
 }
 
+const MOBILE_ANIMATION = {
+  forward: "animate-in fade-in slide-in-from-right duration-200",
+  back: "animate-in fade-in slide-in-from-left duration-200",
+} as const
+
 export const SettingsContentMobile = reatomComponent(({ ctx }) => {
-  const child = ctx.spy(settingsState.target)?.child;
-  if (!child) return <SettingsNavigationMobile />
+  const target = ctx.spy(settingsState.target)
+  const direction = ctx.spy(settingsState.direction)
+  const child = target.child
+  const Component = child ? SETTINGS_NODES[target.parent]?.[child] : null
+  const animation = direction ? MOBILE_ANIMATION[direction] : ""
 
-  const parent = ctx.spy(settingsState.target).parent;
-  const Component = SETTINGS_NODES[parent]?.[child];
-
-  return Component ? <Component/> : null;
+  return (
+    <div
+      key={`${target.parent}/${child ?? "root"}`}
+      data-no-drag
+      className={`flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto ${animation} motion-reduce:animate-none`}
+    >
+      {Component ? <Component /> : <SettingsNavigationMobile />}
+    </div>
+  )
 }, "SettingsContentMobile")
 
 export const SettingsContentDesktop = reatomComponent(({ ctx }) => {

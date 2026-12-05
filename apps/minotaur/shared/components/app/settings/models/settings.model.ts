@@ -82,6 +82,7 @@ export const settingsState = atom(null, "settingsState").pipe(
   withAssign((_, name) => ({
     data: atom(getSettings(), `${name}.data`),
     isOpen: atom(false, `${name}.isOpen`),
+    direction: atom<"forward" | "back" | null>(null, `${name}.direction`).pipe(withReset()),
     cleanup: atom<{ cb: () => void } | null>(null).pipe(withReset()),
     target: atom<SettingsStateTarget>(targetInitial, `${name}.target`).pipe(
       withUndo({ length: 100 }),
@@ -107,6 +108,7 @@ export const settingsNavigationListAtom = atom((ctx) => Object.entries(ctx.spy(s
 export const settings = atom(null, "settings").pipe(
   withAssign((_, name) => ({
     navigate: action((ctx, parent: string, child: string) => {
+      settingsState.direction(ctx, "forward");
       settingsState.target(ctx, { parent, child });
 
       if (!ctx.get(settingsState.cleanup)) {
@@ -117,7 +119,9 @@ export const settings = atom(null, "settings").pipe(
       }
     }),
     open: action((ctx) => {
-      settingsState.isOpen(ctx, true)
+      settingsState.direction.reset(ctx);
+      settingsState.isOpen(ctx, true);
+      settingsState.target.clearHistory(ctx)
     }, `${name}.open`),
     close: reatomAsync(async (ctx) => {
       settingsState.isOpen(ctx, false)
@@ -131,10 +135,12 @@ export const settings = atom(null, "settings").pipe(
 
         cleanup?.();
         settingsState.target.reset(ctx);
+        settingsState.direction.reset(ctx);
         settingsState.cleanup.reset(ctx);
       }
     }, `${name}.close`),
     back: action((ctx) => {
+      settingsState.direction(ctx, "back")
       settingsState.target.undo(ctx)
 
       const history = ctx.get(settingsState.target.isUndoAtom);
