@@ -160,7 +160,7 @@ const LinkItem = ({ title, label, href }: HeaderLink) => {
       aria-label={label}
       href={href}
       className="
-        inline-flex justify-center items-center h-full px-8
+        inline-flex justify-center items-center h-full px-4 xl:px-8
         border-b-2 hover:bg-neutral-800
         data-[state=inactive]:border-transparent data-[state=active]:border-green-500
         font-semibold text-sm truncate
@@ -183,7 +183,7 @@ export const Header = reatomComponent<{ asCompact?: boolean }>(({
           </div>
           {!ctx.spy(appState.current.isMobile) && (
             <div className="flex w-3/5 justify-center items-center h-full text-neutral-400">
-              {createHeaderLinks().map((link, idx) => <LinkItem key={idx} {...link} />)}
+              {createHeaderLinks(ctx.spy(userState.isAuthed)).map((link, idx) => <LinkItem key={idx} {...link} />)}
             </div>
           )}
           <div className="w-full md:w-1/5">

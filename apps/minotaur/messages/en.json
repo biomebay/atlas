@@ -71,6 +71,10 @@
         "lands": {
           "value": "Regions",
           "label": "Go to regions"
+        },
+        "ranks": {
+          "value": "Ranks",
+          "label": "Go to ranks"
         }
       },
       "menu": {
@@ -78,6 +82,7 @@
         "orders": "Purchases",
         "tasks": "Tasks",
         "referrals": "Referrals",
+        "ranks": "Ranks",
         "private": "Control panel",
         "settings": "Settings",
         "logout": "Log out",
@@ -387,6 +392,65 @@
       "description": "Biomebay rating: {type} — {server}. The top players, scores and stats update automatically."
     },
     "intro": "See who has played the longest, earned the most and built the best lands - and where you stand."
+  },
+  "ranks": {
+    "page": {
+      "title": "Ranks",
+      "description": "Biomebay playtime ranks: Authentic, Loyal and Arkhont"
+    },
+    "title": "Project ranks",
+    "subtitle": "Spend time on the server - ranks unlock automatically and stay with you.",
+    "note": "Previously granted ranks are kept even if the rules change.",
+    "played": "{hours} h played",
+    "current": "Current rank",
+    "no-rank": "No rank yet",
+    "zero-hint": "The first rank unlocks once you reach 25 hours.",
+    "earned": "Earned",
+    "legacy": "Granted earlier",
+    "current-badge": "Current",
+    "locked": "Locked",
+    "granted-at": "Granted {date}",
+    "progress-to": "To the {rank} rank",
+    "remaining": "{hours} h left",
+    "max-rank": "Maximum rank",
+    "all-earned": "All ranks earned.",
+    "cta": "Keep playing",
+    "hours": "h",
+    "tiers-title": "Ranks",
+    "tiers-subtitle": "Three tiers for time played.",
+    "how-title": "How it works",
+    "how": {
+      "play-title": "Play on the server",
+      "play-text": "Playtime is counted automatically.",
+      "earn-title": "Earn ranks",
+      "earn-text": "25, 75 and 200 hours unlock new tiers.",
+      "keep-title": "Ranks stay",
+      "keep-text": "A granted rank is never taken away."
+    },
+    "footer": "Ranks are not for sale - they reward time played.",
+    "states": {
+      "error": "Could not load ranks",
+      "retry": "Retry",
+      "unauthorized": "Session expired",
+      "unauthorized-hint": "Sign in again to see your progress.",
+      "login": "Sign in"
+    },
+    "perks": {
+      "authentic": {
+        "1": "Authentic badge on your profile",
+        "2": "Coloured nickname in chat"
+      },
+      "loyal": {
+        "1": "Everything from Authentic",
+        "2": "Loyal badge on your profile",
+        "3": "A special colour in the member list"
+      },
+      "arkhont": {
+        "1": "Everything from Loyal",
+        "2": "Arkhont badge on your profile",
+        "3": "The highest status in the community"
+      }
+    }
   },
   "land": {
     "not-found": "It seems this region no longer exists",

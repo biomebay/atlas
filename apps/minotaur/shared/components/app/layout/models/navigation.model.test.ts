@@ -9,7 +9,7 @@ vi.mock("../../auth/models/logout.model", () => ({
   logout: { withConfirm: vi.fn(), exec: { statusesAtom: { isPending: false } } },
 }))
 
-import { createMenuActions, headerUserMenuIsOpenAtom } from "./navigation.model"
+import { createHeaderLinks, createMenuActions, headerUserMenuIsOpenAtom } from "./navigation.model"
 import { settingsState } from "../../settings/models/settings.model"
 
 describe("settings menu action", () => {
@@ -22,5 +22,12 @@ describe("settings menu action", () => {
 
     expect(ctx.get(headerUserMenuIsOpenAtom)).toBe(false)
     expect(ctx.get(settingsState.isOpen)).toBe(true)
+  })
+})
+
+describe("ranks navigation", () => {
+  it("shows the ranks link only for authorized players", () => {
+    expect(createHeaderLinks(false).some((link) => link.href === "/ranks")).toBe(false)
+    expect(createHeaderLinks(true).some((link) => link.href === "/ranks")).toBe(true)
   })
 })

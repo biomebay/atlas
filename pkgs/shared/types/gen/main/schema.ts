@@ -3419,6 +3419,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/server/ranks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get earned rank progress */
+        get: operations["getServerRanks"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/server/players/search": {
         parameters: {
             query?: never;
@@ -6555,8 +6572,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @constant */
-                        error: "INSUFFICIENT_FUNDS";
+                        /** @enum {string} */
+                        error: "INSUFFICIENT_FUNDS" | "PLAYER_NOT_IN_GAME";
                     };
                 };
             };
@@ -6569,6 +6586,30 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         error: "PLAYER_NOT_FOUND";
+                    };
+                };
+            };
+            /** @description Response for status 409 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        error: "ADJUSTMENT_IN_PROGRESS";
+                    };
+                };
+            };
+            /** @description Response for status 503 */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        error: "PLAYER_STATUS_UNAVAILABLE";
                     };
                 };
             };
@@ -6614,6 +6655,18 @@ export interface operations {
                                 duplicate: boolean;
                             }[];
                         };
+                    };
+                };
+            };
+            /** @description Response for status 400 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        error: "CHARISM_REFUND_MANUAL";
                     };
                 };
             };
@@ -7031,6 +7084,11 @@ export interface operations {
                                     wallet: number;
                                     plugin: number;
                                     delta: number;
+                                    /**
+                                     * @default wallet_ahead
+                                     * @enum {string}
+                                     */
+                                    direction: "wallet_ahead" | "plugin_ahead";
                                 }[];
                                 lotMismatches: {
                                     nickname: string;
@@ -7042,6 +7100,11 @@ export interface operations {
                                 missing: {
                                     nickname: string;
                                     currency: string;
+                                }[];
+                                pluginOnly: {
+                                    nickname: string;
+                                    currency: string;
+                                    plugin: number;
                                 }[];
                             };
                             jobs: {
@@ -13991,6 +14054,44 @@ export interface operations {
                 content: {
                     "application/json": {
                         error: string;
+                    };
+                };
+            };
+        };
+    };
+    getServerRanks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Response for status 200 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            playtimeSeconds: number;
+                            ranks: {
+                                key: string;
+                                title: string;
+                                playtimeSeconds: number;
+                                earned: boolean;
+                                grantedAt: (string | null) | null;
+                            }[];
+                            next: ({
+                                key: string;
+                                title: string;
+                                playtimeSeconds: number;
+                                earned: boolean;
+                                grantedAt: (string | null) | null;
+                            } | null) | null;
+                        };
                     };
                 };
             };

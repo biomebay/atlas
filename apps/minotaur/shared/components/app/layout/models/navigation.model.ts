@@ -11,9 +11,10 @@ export type HeaderLink = {
   title: string,
   icon: IconName,
   label: string,
-  href: string
+  href: string,
+  authedOnly?: boolean
 }
-export const createHeaderLinks = (): HeaderLink[] => [
+export const createHeaderLinks = (isAuthed = false): HeaderLink[] => ([
   {
     title: translate["shared.header.links.main.value"](),
     icon: "sprite:category",
@@ -43,8 +44,15 @@ export const createHeaderLinks = (): HeaderLink[] => [
     icon: "sprite:mountain",
     label: translate["shared.header.links.lands.value"](),
     href: "/lands"
+  },
+  {
+    title: translate["shared.header.links.ranks.value"](),
+    icon: "sprite:crown",
+    label: translate["shared.header.links.ranks.label"](),
+    href: "/ranks",
+    authedOnly: true
   }
-]
+] as HeaderLink[]).filter((link) => !link.authedOnly || isAuthed)
 
 export type MenuLink = {
   title: string,
@@ -72,6 +80,11 @@ export const createHeaderMenuLinks = (): MenuLink[] => [
     title: translate["shared.header.menu.referrals"](),
     type: "default",
     href: "/referrals",
+  },
+  {
+    title: translate["shared.header.menu.ranks"](),
+    type: "default",
+    href: "/ranks",
   },
   {
     title: translate["shared.header.menu.private"](),

@@ -2,8 +2,10 @@ import { Link } from "@/shared/components/config/link/link"
 import { createHeaderLinks } from "../models/navigation.model"
 import { Icon } from "@/shared/ui/icon";
 import { usePageContext } from "vike-react/usePageContext";
+import { reatomComponent } from "@reatom/npm-react";
+import { userState } from "@/shared/models/app/index.model";
 
-export const MobileBottomBar = () => {
+export const MobileBottomBar = reatomComponent(({ ctx }) => {
   const pageCtx = usePageContext()
   const pathname = pageCtx.urlPathname ?? "/"
   const isActive = (href: string) =>
@@ -18,7 +20,7 @@ export const MobileBottomBar = () => {
       "
     >
       <div className="flex items-center justify-between w-full gap-1">
-        {createHeaderLinks().map(link => (
+        {createHeaderLinks(ctx.spy(userState.isAuthed)).map(link => (
           <Link
             key={link.title}
             active={isActive(link.href)}
@@ -36,4 +38,4 @@ export const MobileBottomBar = () => {
       </div>
     </div>
   )
-}
+}, "MobileBottomBar")
