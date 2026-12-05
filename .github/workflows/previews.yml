@@ -1,0 +1,66 @@
+name: Previews
+
+on:
+  workflow_dispatch:
+    inputs:
+      apps:
+        description: Which previews to capture
+        type: choice
+        options: [all, landing, app, wiki]
+        default: all
+
+permissions:
+  contents: write
+
+concurrency:
+  group: previews
+  cancel-in-progress: true
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.4.2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Install Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Capture previews
+        env:
+          PREVIEW_STORAGE_STATE: ${{ secrets.PREVIEW_STORAGE_STATE }}
+        run: pnpm previews --apps "${{ inputs.apps }}"
+
+      - name: Upload failed captures
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: preview-failures
+          path: artifacts/previews
+          if-no-files-found: ignore
+
+      - name: Commit the refreshed images
+        run: |
+          if [ -z "$(git status --porcelain -- .github/assets)" ]; then
+            echo "previews are unchanged"
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .github/assets
+          git commit -m "docs: refresh the app previews"
+          git push

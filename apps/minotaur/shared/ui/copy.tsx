@@ -22,6 +22,7 @@ const CopyButton = ({ content }: { content: string }) => {
     <button
       type="button"
       onClick={handleCopy}
+      data-sound="copy"
       className="absolute right-1 *:size-3 top-1 p-1 hover:bg-neutral-600 rounded-sm bg-neutral-700 transition-colors"
       aria-label={translate["shared.copy.aria"]()}
     >
@@ -60,7 +61,13 @@ export const Copy = (props: CopyProps) => {
     }
 
     return (
-      <Button background="default" className={clsx("text-sm font-semibold", className)} onClick={wrapOnClick} {...buttonProps}>
+      <Button
+        background="default"
+        data-sound="copy"
+        className={clsx("text-sm font-semibold", className)}
+        onClick={wrapOnClick}
+        {...buttonProps}
+      >
         {translate["shared.copy.button"]()}
       </Button>
     )

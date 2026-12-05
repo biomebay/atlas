@@ -44,7 +44,7 @@ const MenuCurrentUser = reatomComponent<{ variant: ItemVariant }>(({ ctx, varian
   })
 
   return (
-    <Item {...itemProps}>
+    <Item {...itemProps} data-sound={true}>
       <Avatar
         nickname={currentUser.nickname}
         url={currentUser.avatar}

@@ -6,7 +6,8 @@ import { SettingsNavigationMobile } from "./settings-navigation"
 import { SettingsLanguage } from "./settings-language"
 import { SettingsDevices } from "./settings-devices"
 import { SettingsMainSecurity } from "./settings-security"
-import { SettingsMainConnections } from "./settings-connections"
+// Temporarily disabled: social connections are not exposed yet.
+// import { SettingsMainConnections } from "./settings-connections"
 import { SettingsStore } from "./settings-store"
 import { SettingsAppearance } from "./settings-appearance"
 
@@ -15,7 +16,7 @@ const SETTINGS_NODES: Partial<Record<string, Record<string, () => JSX.Element>>>
     account: SettingsAccount,
     devices: SettingsDevices,
     security: SettingsMainSecurity,
-    connections: SettingsMainConnections,
+    // connections: SettingsMainConnections,
     store: SettingsStore
   },
   app: {

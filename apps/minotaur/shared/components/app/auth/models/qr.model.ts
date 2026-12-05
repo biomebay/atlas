@@ -9,6 +9,7 @@ import { env } from "@/shared/env";
 import { logError } from "@/shared/lib/log";
 import { pageState } from "@/shared/models/page-context.model";
 import { getNextPath, goAfterAuth } from "@/shared/lib/auth-redirect";
+import { sound } from "@/shared/models/sounds.model";
 import { getVisitorId } from "./visitor.model";
 
 export type QREventsEvent =
@@ -72,6 +73,7 @@ export const qrLogin = atom(null, "qrLogin").pipe(
     }, {
       name: `${name}.createSession`,
       onFulfill: (ctx) => {
+        sound.play(ctx, "success")
         goAfterAuth(getNextPath(ctx.get(pageState.urlParsed)?.search))
       },
       onReject: (ctx, e) => {

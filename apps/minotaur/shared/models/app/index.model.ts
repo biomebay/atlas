@@ -4,15 +4,14 @@ import {
 } from "@reatom/framework";
 import type { PageContext } from "vike/types";
 import { withSsr } from "../ssr";
-import { parseBoolean } from "../../lib/utils";
+import { throttle } from "../../lib/utils";
 import { detectHardwareAcceleration } from "@/shared/lib/helpers";
 import { ENVIRONMENT } from "../../consts";
 import { getIsAuthed, maybeSpyOptionAtom } from "./utils";
 import { snapshots } from "../ssr";
 import { pageState } from "../page-context.model";
 import { logger } from "@/shared/lib/logger";
-import { sound } from "../sounds.model";
-import { appearanceState } from "../../components/app/settings/models/settings-appearance.model";
+import { isSoundName, sound, type SoundName } from "../sounds.model";
 
 export const APP_OPTIONS_KEY = "appState.options" as const;
 export const APP_DICTIONARIES_KEY = "appState.dict" as const;
@@ -206,21 +205,27 @@ const defineTags = action((ctx) => {
 
 const defineListeners = action((ctx) => {
   function addSoundInterceptor() {
-    document.body.addEventListener('click', (event) => {
+    const playClickSound = throttle(
+      (ctx: Ctx, name: SoundName) => sound.play(ctx, name),
+      60,
+    );
+
+    document.addEventListener("click", (event) => {
       if (!(event.target instanceof Element)) return;
 
-      const target = event.target.closest('button')
-        ?? event.target.closest('a')
-        ?? event.target.closest("div");
+      const target = event.target.closest<HTMLElement>("[data-sound]");
+      if (!target || target.closest('[aria-disabled="true"]')) return;
 
-      if (!target) return;
+      const value = target.dataset.sound;
+      if (!value) return;
 
-      const isSound = target.dataset.sound;
-
-      if (isSound && parseBoolean(isSound) && ctx.get(appearanceState.soundsEnabled)) {
-        sound.play(ctx, "click");
+      if (value === "true") {
+        playClickSound(ctx, "click");
+        return;
       }
-    });
+
+      if (isSoundName(value)) playClickSound(ctx, value);
+    }, { capture: true, passive: true });
   };
 
   addSoundInterceptor()

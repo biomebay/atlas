@@ -198,6 +198,7 @@ const UserInfo = reatomComponent(({ ctx }) => {
                 </span>
                 <Button
                   background="default"
+                  data-sound="copy"
                   className="h-8 px-3 text-xs"
                   disabled={filteredCount === 0}
                   onClick={() => copyPermissions(ctx)}

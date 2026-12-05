@@ -58,7 +58,7 @@ const AuthScreen = reatomComponent(({ ctx }) => {
 }, "AuthScreen")
 
 export default function Page() {
-  const [_] = useAtom(page.dataAtom);
+  useAtom(page.dataAtom);
 
   return <AuthScreen />;
 }

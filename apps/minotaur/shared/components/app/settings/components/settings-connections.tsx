@@ -150,6 +150,7 @@ const ConnectionsAddDialog = reatomComponent(({ ctx }) => {
                     </code>
                     <Button
                       background="default"
+                      data-sound="copy"
                       aria-label={translate["settings.connections.dialog.copy"]()}
                       title={translate["settings.connections.dialog.copy"]()}
                       className="size-9 shrink-0 p-0"

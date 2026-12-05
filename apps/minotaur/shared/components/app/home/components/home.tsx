@@ -240,6 +240,7 @@ const PlayerReferrals = reatomComponent(({ ctx }) => {
       <span className="text-xs text-neutral-500">{translate["home.referrals.left"]()}</span>
       <Button
         background="default"
+        data-sound="copy"
         className="h-8 w-fit text-xs font-semibold"
         disabled={pending || stats?.remaining === 0}
         onClick={copyLink}

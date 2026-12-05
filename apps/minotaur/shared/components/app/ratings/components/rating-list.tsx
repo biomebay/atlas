@@ -2,13 +2,14 @@ import { reatomComponent } from "@reatom/npm-react";
 import { type ReactNode } from "react";
 import { Avatar } from "@/shared/ui/avatar";
 import { Button } from "@/shared/ui/button";
+import { CardWithBorder } from "@/shared/ui/card-with-border";
 import { ErrorBlock } from "@/shared/ui/error-block";
 import { Icon } from "@/shared/ui/icon";
 import { Link } from "@/shared/components/config/link/link";
 import { createLink } from "@/shared/components/config/link/link.model";
 import { Skeleton } from "@/shared/ui/skeleton";
 import {
-  Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow
+  Table, TableBody, TableCell, TableHead, TableHeader, TableRow
 } from "@/shared/ui/table";
 import { Typography } from "@/shared/ui/typography";
 import { currentUserState } from "@/shared/models/current-user/index.model";
@@ -17,7 +18,7 @@ import { getRatingTypeLabel, getServerLabel, type RatingType } from "../labels";
 import { formatDuration, formatNumber } from "../format";
 import { translate } from "@/shared/locales/helpers";
 import {
-  Toolbar, ToolbarActions, ToolbarGroup, ToolbarIconButton, ToolbarSelect
+  Toolbar, ToolbarActions, ToolbarGroup, ToolbarSelect
 } from "@/shared/ui/toolbar";
 
 const MEDAL_COLORS = ["text-yellow-400", "text-neutral-300", "text-amber-600"];
@@ -70,6 +71,130 @@ const LandName = ({ name, ulid }: { name?: string | null, ulid?: string }) => {
 
   return <Link href={createLink("land", ulid)}>{name || "—"}</Link>;
 };
+
+const isLandRow = (row: any) => row.kind === "lands" || row.kind === "lands-members"
+
+const nameOf = (row: any) => row.nickname ?? row.name ?? "—"
+
+const targetOf = (row: any) => row.nickname
+  ? createLink("player", row.nickname)
+  : row.ulid ? createLink("land", row.ulid) : null
+
+const rowValue = (row: any) => {
+  switch (row.kind) {
+    case "playtime": return row.total
+    case "belkoin":
+    case "charism": return row.balance
+    case "reputation": return row.reputation
+    case "parkour": return row.score
+    case "wiki": return row.revisions
+    case "referrals": return row.referrals
+    case "purchases": return row.purchases
+    case "lands": return row.chunks_amount
+    case "lands-members": return row.members_count
+    default: return 0
+  }
+}
+
+const valueText = (row: any) => row.kind === "playtime"
+  ? formatDuration(row.total)
+  : formatNumber(rowValue(row))
+
+const IdentityArt = ({ row, size }: { row: any, size: "sm" | "lg" }) => {
+  const className = size === "lg" ? "size-14 rounded-lg" : "size-9 rounded-lg"
+
+  if (isLandRow(row)) {
+    return (
+      <span className={`flex shrink-0 items-center justify-center bg-neutral-800 ${className}`}>
+        <Icon name="sprite:map" className={size === "lg" ? "size-6" : "size-4"} />
+      </span>
+    )
+  }
+
+  return <Avatar nickname={nameOf(row)} url={row.avatar ?? ""} className={className} />
+}
+
+const PodiumCard = ({ row, type }: { row: any, type: RatingType }) => {
+  const target = targetOf(row)
+
+  return (
+    <CardWithBorder className="h-full" contentClassName="flex h-full flex-col gap-4 p-4">
+      <div className="flex items-center justify-between gap-3">
+        <RankCell idx={0} />
+        <Typography color="gray" className="text-[11px] font-semibold uppercase tracking-wide">
+          {getRatingTypeLabel(type)}
+        </Typography>
+      </div>
+      <div className="flex items-center gap-3">
+        <IdentityArt row={row} size="lg" />
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <Typography className="truncate text-lg font-semibold text-neutral-50">{nameOf(row)}</Typography>
+          <Typography color="gray" className="text-sm">{valueText(row)}</Typography>
+        </div>
+      </div>
+      <div className="mt-auto flex justify-end border-t border-neutral-800 pt-3">
+        {target && (
+          <Link
+            href={target}
+            className="flex items-center gap-1 text-sm font-semibold text-neutral-300 duration-150 hover:text-neutral-50"
+          >
+            {translate["ratings.open"]()}
+            <Icon name="sprite:chevron-right" className="size-4" />
+          </Link>
+        )}
+      </div>
+    </CardWithBorder>
+  )
+}
+
+const PodiumRow = ({ row, rank }: { row: any, rank: number }) => {
+  const target = targetOf(row)
+  const content = (
+    <>
+      <RankCell idx={rank - 1} />
+      <IdentityArt row={row} size="sm" />
+      <Typography className="truncate text-sm font-semibold text-neutral-100">{nameOf(row)}</Typography>
+    </>
+  )
+
+  return (
+    <div className="flex h-full items-center justify-between gap-3 rounded-xl bg-neutral-900 px-4 py-3">
+      {target ? (
+        <Link href={target} className="flex min-w-0 flex-1 items-center gap-3">{content}</Link>
+      ) : (
+        <span className="flex min-w-0 flex-1 items-center gap-3">{content}</span>
+      )}
+      <span className="shrink-0 text-sm font-semibold tabular-nums text-neutral-200">{valueText(row)}</span>
+    </div>
+  )
+}
+
+const RatingPodium = reatomComponent(({ ctx }) => {
+  const type = ctx.spy(ratingsState.filters.by)
+  const data = (ctx.spy(ratingsState.data) ?? []) as any[]
+
+  if (data.length === 0) return null
+
+  return (
+    <div className="grid gap-3 lg:grid-cols-[1.15fr_1fr]">
+      <PodiumCard row={data[0]} type={type} />
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-rows-2 lg:grid-cols-1">
+        {data[1] && <PodiumRow row={data[1]} rank={2} />}
+        {data[2] && <PodiumRow row={data[2]} rank={3} />}
+      </div>
+    </div>
+  )
+}, "RatingPodium")
+
+const RatingPodiumSkeleton = () => (
+  <div className="grid gap-3 lg:grid-cols-[1.15fr_1fr]">
+    <Skeleton className="h-44 rounded-xl" />
+    <div className="grid gap-3 sm:grid-cols-2 lg:grid-rows-2 lg:grid-cols-1">
+      <Skeleton className="h-[84px] rounded-xl" />
+      <Skeleton className="h-[84px] rounded-xl" />
+    </div>
+  </div>
+)
 
 type Column = {
   key: string,
@@ -278,35 +403,40 @@ const RatingTable = reatomComponent(({ ctx }) => {
   const config = currentTable(type);
   const data = (ctx.spy(ratingsState.data) ?? []) as any[];
   const current = ctx.spy(currentUserState)?.nickname;
+  const rows = data.slice(3);
+
+  if (rows.length === 0) return null
 
   return (
-    <Table>
-      <TableCaption>{translate["ratings.caption"]()}</TableCaption>
-      <TableHeader>
-        <RatingTableHeader config={config} />
-      </TableHeader>
-      <TableBody>
-        {data.map((row, idx) => {
-          const isSelf = !!current && config.nickname?.(row) === current;
+    <CardWithBorder contentClassName="overflow-hidden">
+      <Table>
+        <TableHeader>
+          <RatingTableHeader config={config} />
+        </TableHeader>
+        <TableBody>
+          {rows.map((row, index) => {
+            const idx = index + 3;
+            const isSelf = !!current && config.nickname?.(row) === current;
 
-          return (
-            <TableRow
-              key={config.rowKey(row, idx)}
-              className={isSelf ? "bg-green-900/10 hover:bg-green-900/20" : undefined}
-            >
-              {config.columns.map((column) => (
-                <TableCell
-                  key={column.key}
-                  className={`py-3.5 ${column.align === "right" ? "text-right" : ""}`}
-                >
-                  {column.render(row, idx)}
-                </TableCell>
-              ))}
-            </TableRow>
-          )
-        })}
-      </TableBody>
-    </Table>
+            return (
+              <TableRow
+                key={config.rowKey(row, idx)}
+                className={isSelf ? "bg-green-900/10 hover:bg-green-900/20" : undefined}
+              >
+                {config.columns.map((column) => (
+                  <TableCell
+                    key={column.key}
+                    className={`py-3.5 ${column.align === "right" ? "text-right" : ""}`}
+                  >
+                    {column.render(row, idx)}
+                  </TableCell>
+                ))}
+              </TableRow>
+            )
+          })}
+        </TableBody>
+      </Table>
+    </CardWithBorder>
   )
 }, "RatingTable")
 
@@ -314,22 +444,24 @@ const RatingTableSkeleton = reatomComponent(({ ctx }) => {
   const config = currentTable(ctx.spy(ratingsState.filters.by));
 
   return (
-    <Table>
-      <TableHeader>
-        <RatingTableHeader config={config} />
-      </TableHeader>
-      <TableBody>
-        {Array.from({ length: 8 }).map((_, idx) => (
-          <TableRow key={idx}>
-            {config.columns.map((column) => (
-              <TableCell key={column.key} className="py-3.5">
-                <Skeleton className={`h-5 ${column.key === "rank" ? "w-8" : "w-full"}`} />
-              </TableCell>
-            ))}
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table>
+    <CardWithBorder contentClassName="overflow-hidden">
+      <Table>
+        <TableHeader>
+          <RatingTableHeader config={config} />
+        </TableHeader>
+        <TableBody>
+          {Array.from({ length: 8 }).map((_, idx) => (
+            <TableRow key={idx}>
+              {config.columns.map((column) => (
+                <TableCell key={column.key} className="py-3.5">
+                  <Skeleton className={`h-5 ${column.key === "rank" ? "w-8" : "w-full"}`} />
+                </TableCell>
+              ))}
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </CardWithBorder>
   )
 }, "RatingTableSkeleton")
 
@@ -340,16 +472,10 @@ const RatingsToolbarSkeleton = () => (
       <Skeleton className="h-9 w-36 rounded-xl" />
     </ToolbarGroup>
     <ToolbarActions>
-      <Skeleton className="h-9 w-9 rounded-xl" />
       <Skeleton className="h-9 w-28 rounded-xl" />
     </ToolbarActions>
   </Toolbar>
 )
-
-const sortItems = [
-  { label: translate["ratings.sort.best"](), value: "best" },
-  { label: translate["ratings.sort.worst"](), value: "worst" }
-];
 
 const RatingsToolbar = reatomComponent(({ ctx }) => {
   const groups = ctx.spy(ratingsGroups) ?? [];
@@ -405,17 +531,12 @@ const RatingsToolbar = reatomComponent(({ ctx }) => {
         />
       </ToolbarGroup>
       <ToolbarActions>
-        <ToolbarIconButton
-          aria-label={asc ? translate["ratings.sort.best"]() : translate["ratings.sort.worst"]()}
-          title={translate["ratings.sort.label"]()}
-          onClick={() => ratings.applyFilters(ctx, { asc: !asc })}
-        >
-          <Icon name={asc ? "sprite:arrow-down" : "sprite:arrow-up"} className="size-4" />
-        </ToolbarIconButton>
-
         <ToolbarSelect
           label={translate["ratings.sort.label"]()}
-          items={sortItems}
+          items={[
+            { label: translate["ratings.sort.best"](), value: "best" },
+            { label: translate["ratings.sort.worst"](), value: "worst" }
+          ]}
           value={[asc ? "worst" : "best"]}
           onValueChange={(value) => ratings.applyFilters(ctx, { asc: value === "worst" })}
           className="flex-1 sm:flex-none"
@@ -503,11 +624,19 @@ type RatingsBodyProps = {
 
 const RatingsBody = ({ hasData, hasError, isPending, isLoaded }: RatingsBodyProps) => {
   if (hasError && !hasData) return <RatingsError />
-  if (!hasData && (!isLoaded || isPending)) return <RatingTableSkeleton />
+  if (!hasData && (!isLoaded || isPending)) {
+    return (
+      <div className="flex flex-col gap-4">
+        <RatingPodiumSkeleton />
+        <RatingTableSkeleton />
+      </div>
+    )
+  }
   if (!hasData) return <RatingsEmpty />
 
   return (
     <>
+      <RatingPodium />
       <RatingTable />
       <RatingsViewer />
       <LoadMore />

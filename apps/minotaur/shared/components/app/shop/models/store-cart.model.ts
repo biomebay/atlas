@@ -16,6 +16,7 @@ import { userState } from "@/shared/models/app/index.model";
 import { cartContainsItemAtom, cartState } from "./store-cart.state";
 import { toast } from "sonner";
 import { translate } from "@/shared/locales/helpers";
+import { sound } from "@/shared/models/sounds.model";
 
 export * from "./store-cart.state";
 
@@ -86,6 +87,7 @@ export const cart = atom(null, "cart").pipe(
 			onFulfill: (ctx, res) => {
 				if (!res) return;
 
+				sound.play(ctx, "select")
 				cart.touch(ctx);
 				cart.update(ctx);
 			},
@@ -107,7 +109,10 @@ export const cart = atom(null, "cart").pipe(
 			}
 		}, {
 			name: `${name}.removeItem`,
-			onFulfill: (ctx) => cart.update(ctx),
+			onFulfill: (ctx) => {
+				sound.play(ctx, "deselect")
+				cart.update(ctx)
+			},
 			onReject: (_, e) => logError(e, { type: "combined" })
 		}).pipe(
 			withStatusesAtom()
@@ -199,7 +204,10 @@ export const cart = atom(null, "cart").pipe(
 				});
 		}, {
 			name: `${name}.restoreItem`,
-			onFulfill: (ctx) => cart.update(ctx),
+			onFulfill: (ctx) => {
+				sound.play(ctx, "undo")
+				cart.update(ctx)
+			},
 			onReject: (ctx, e) => logError(e, { type: "combined" }),
 		}).pipe(
 			withStatusesAtom(),
@@ -233,7 +241,10 @@ export const cart = atom(null, "cart").pipe(
 			return items.length;
 		}, {
 			name: `${name}.clear`,
-			onFulfill: (ctx) => cart.update(ctx),
+			onFulfill: (ctx) => {
+				sound.play(ctx, "delete")
+				cart.update(ctx)
+			},
 			onReject: (ctx, e) => logError(e, { type: "combined" }),
 		}).pipe(
 			withStatusesAtom(),

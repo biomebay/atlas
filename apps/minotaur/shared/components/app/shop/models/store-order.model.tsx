@@ -9,6 +9,7 @@ import type { CreateOrderRoutePayload, OrderSingleGamePayload } from "@/shared/s
 import { translate } from "@/shared/locales/helpers";
 import { cartState, EMPTY_CART_PRICE } from "./store-cart.model";
 import { balance } from "../../wallet/models/balance.model";
+import { sound } from "@/shared/models/sounds.model";
 
 const getOrderErrorMessage = (message: string) => {
   switch (message.toLowerCase()) {
@@ -45,16 +46,19 @@ export const order = atom(null, "order").pipe(
           toast.info(translate["store.orders.skipped"]({ count: res.skipped.length }))
         }
 
+        sound.play(ctx, res.skipped?.length ? "info" : "success")
+
         cartState.data(ctx, []);
         cartState.price(ctx, EMPTY_CART_PRICE);
         balance.refetchAll(ctx);
 
         ctx.schedule(() => navigate(getOrderUrl(res.purchase.uniqueId)))
       },
-      onReject: (_, e) => {
+      onReject: (ctx, e) => {
         logError(e);
 
         if (e instanceof Error) {
+          sound.play(ctx, "error")
           toast.error(getOrderErrorMessage(e.message))
         }
       }

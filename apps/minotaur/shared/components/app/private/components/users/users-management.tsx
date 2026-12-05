@@ -123,6 +123,7 @@ const InviteUser = reatomComponent(({ ctx }) => {
                   <Button
                     type="button"
                     background="white"
+                    data-sound="copy"
                     className="h-8 text-sm font-semibold"
                     onClick={() => {
                       void navigator.clipboard.writeText(link)

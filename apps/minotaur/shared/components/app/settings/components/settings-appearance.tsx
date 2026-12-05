@@ -13,26 +13,31 @@ import {
 } from "../models/settings-appearance.model";
 import { Icon, type IconName } from "@/shared/ui/icon";
 import { clsx } from "cnfast";
+import { sound } from "@/shared/models/sounds.model";
 
-const SettingsToggle = ({
-  id, title, description, checked, onChange,
-}: {
+const SettingsToggle = reatomComponent<{
   id: string
   title: string
   description: string
   checked: boolean
   onChange: (checked: boolean) => void
-}) => {
+  silent?: boolean
+}>(({ ctx, id, title, description, checked, onChange, silent }) => {
+  const handleChange = (next: boolean) => {
+    if (!silent) sound.play(ctx, next ? "toggle-on" : "toggle-off")
+    onChange(next)
+  }
+
   return (
     <div className="flex w-full items-center justify-between gap-4">
       <div className="flex flex-col gap-1">
         <label htmlFor={id} className="text-lg leading-5 font-semibold">{title}</label>
         <Typography color="gray" className="text-sm">{description}</Typography>
       </div>
-      <Switch id={id} checked={checked} onCheckedChange={({ checked }) => onChange(checked)} />
+      <Switch id={id} checked={checked} onCheckedChange={({ checked: next }) => handleChange(next)} />
     </div>
   )
-}
+}, "SettingsToggle")
 
 const ReduceMotionSetting = reatomComponent(({ ctx }) => {
   return (
@@ -53,7 +58,11 @@ const SoundsSetting = reatomComponent(({ ctx }) => {
       title={translate["settings.appearance.sections.sounds.title"]()}
       description={translate["settings.appearance.sections.sounds.description"]()}
       checked={ctx.spy(appearanceState.soundsEnabled)}
-      onChange={(checked) => appearanceState.soundsEnabled(ctx, checked)}
+      silent
+      onChange={(checked) => {
+        appearanceState.soundsEnabled(ctx, checked)
+        sound.play(ctx, checked ? "toggle-on" : "toggle-off", { force: true })
+      }}
     />
   )
 }, "SoundsSetting")

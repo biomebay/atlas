@@ -15,7 +15,7 @@ const SETTINGS_NAVIGATION_ICONS: Partial<Record<string, Record<string, SettingsN
     account: { icon: "sprite:user-circle" },
     devices: { icon: "sprite:device-desktop" },
     security: { icon: "sprite:shield-half" },
-    connections: { icon: "sprite:link" },
+    // connections: { icon: "sprite:link" },
     store: { icon: "sprite:building-store" }
   },
   app: {

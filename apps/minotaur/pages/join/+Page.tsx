@@ -23,7 +23,7 @@ const page = createPageModel({
 const mapImage = getStaticImage("arts/6.jpg")
 
 export default function Page() {
-  const [_] = useAtom(page.dataAtom)
+  useAtom(page.dataAtom)
 
   return (
     <div className="flex flex-col gap-8 w-full max-w-6xl mx-auto pt-4 pb-24 sm:pb-4">

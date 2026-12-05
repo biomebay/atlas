@@ -7,7 +7,8 @@ import { PlayerActivity } from "@/shared/components/app/player/components/activi
 import { PlayerActivityChart } from "@/shared/components/app/player/components/activity-chart";
 import { isIdentityAtom, playerState } from "@/shared/components/app/player/models/player.model";
 import { PlayerSeemsLikePlayers } from "@/shared/components/app/player/components/seems-like-players";
-import { PlayerSocials } from "@/shared/components/app/player/components/socials";
+// Temporarily disabled: player socials are not shown yet.
+// import { PlayerSocials } from "@/shared/components/app/player/components/socials";
 import { createPageModel } from "@/shared/lib/events";
 import { pageState } from "@/shared/models/page-context.model";
 
@@ -46,7 +47,7 @@ const page = createPageModel({
 })
 
 export default function Page() {
-  const [_] = useAtom(page.dataAtom);
+  useAtom(page.dataAtom);
   const [isIdentity] = useAtom(isIdentityAtom);
 
   return (
@@ -56,7 +57,8 @@ export default function Page() {
           lg:min-w-[calc(30%-16px)] lg:sticky pt-2 lg:top-0"
       >
         <PlayerSkin />
-        {isIdentity && <PlayerSocials />}
+        {/* Temporarily disabled: player socials are not shown yet. */}
+        {/* {isIdentity && <PlayerSocials />} */}
       </div>
       <div className="flex flex-col w-full gap-12 lg:w-[calc(70%-16px)] lg:min-w-[calc(70%-16px)] h-full">
         <PlayerPublic />

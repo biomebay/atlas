@@ -72,6 +72,7 @@ export const ReferralsLink = reatomComponent(({ ctx }) => {
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
         <Button
           background="positive"
+          data-sound="copy"
           className="h-10 w-full justify-start gap-2 text-sm font-semibold sm:w-fit"
           onClick={createAndCopy}
           disabled={pending || remaining === 0}
@@ -103,6 +104,7 @@ export const ReferralsLink = reatomComponent(({ ctx }) => {
             />
             <Button
               background="default"
+              data-sound="copy"
               className="h-9 shrink-0 text-xs font-semibold"
               onClick={() => copyLink(ctx, link.token)}
             >

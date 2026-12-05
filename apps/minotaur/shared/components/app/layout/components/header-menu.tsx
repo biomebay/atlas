@@ -51,6 +51,7 @@ const UserMenuTrigger = reatomComponent(({ ctx }) => {
   return (
     <div
       data-active={initial}
+      data-sound={true}
       className="
         flex items-center justify-center group hover:bg-neutral-800
         bg-neutral-900 text-neutral-400 rounded-lg cursor-pointer h-8 w-8
@@ -61,7 +62,6 @@ const UserMenuTrigger = reatomComponent(({ ctx }) => {
         <Icon
           name={iconName}
           key={idx}
-          data-sound={true}
           className={`size-5 absolute duration-300 opacity-0 ${value
             ? "group-data-[active=true]:opacity-100" : "group-data-[active=false]:opacity-100"
             }`}

@@ -118,7 +118,7 @@ const BackupStep = reatomComponent(({ ctx }) => {
         ))}
       </div>
       <div className="flex gap-2">
-        <Button type="button" background="default" onClick={copy}>
+        <Button type="button" background="default" data-sound="copy" onClick={copy}>
           <Icon name={copied ? "sprite:check" : "sprite:copy"} className="size-4" />
           {copied
             ? translate["settings.security.two-factor.copied"]()

@@ -7,6 +7,7 @@ import { auth, applyZodError, authState, defineError } from "./auth.model";
 import { logError } from "@/shared/lib/log";
 import { getExistNickname } from "@/shared/models/shared.model";
 import { maybeSpyOptionAtom } from "@/shared/models/app/utils";
+import { sound } from "@/shared/models/sounds.model";
 import { translate } from "@/shared/locales/helpers";
 import * as z from "zod";
 
@@ -94,12 +95,14 @@ export const register = atom(null, "register").pipe(
 
       authState.isProcessing(ctx, false);
       registerState.success(ctx, true);
+      sound.play(ctx, "success")
       return true
     }, {
       name: `${name}.submit`,
       onReject: (ctx, e) => {
         logError(e);
         authState.isProcessing(ctx, false);
+        sound.play(ctx, "error")
 
         if (e instanceof z.ZodError) {
           applyZodError(ctx, e)

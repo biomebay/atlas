@@ -43,6 +43,7 @@ const ItemShare = reatomComponent(({ ctx }) => {
   return (
     <Button
       background="default"
+      data-sound="copy"
       className="h-9 w-fit gap-2 text-xs font-semibold"
       onClick={share}
     >

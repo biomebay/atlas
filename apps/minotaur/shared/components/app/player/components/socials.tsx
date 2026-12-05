@@ -38,6 +38,7 @@ const SocialCard = ({ social, value }: PlayerSocialsItem) => {
     <button
       type="button"
       onClick={() => cb(value)}
+      data-sound="copy"
       className={socialCardVariant().base()}
     >
       {renderContent()}

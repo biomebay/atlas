@@ -7,6 +7,7 @@ import { pageState } from "@/shared/models/page-context.model";
 import { getNextPath, goAfterAuth } from "@/shared/lib/auth-redirect";
 import { logError } from "@/shared/lib/log";
 import { maybeSpyOptionAtom } from "@/shared/models/app/utils";
+import { sound } from "@/shared/models/sounds.model";
 import * as z from "zod";
 import { authSchema as loginSchema } from "@/shared/schemas/auth";
 
@@ -72,12 +73,14 @@ export const login = atom(null, "login").pipe(
               return;
             }
 
+            sound.play(ctx, "success")
             goAfterAuth(getNextPath(ctx.get(pageState.urlParsed)?.search))
           },
           onReject: (ctx, e) => {
             logError(e);
             authState.isProcessing(ctx, false);
 
+            sound.play(ctx, "error")
             defineError(ctx, e)
           }
         }).pipe(
@@ -106,10 +109,12 @@ export const login = atom(null, "login").pipe(
         authState.twoFactor.challenge.reset(ctx);
         authState.twoFactor.code.reset(ctx);
         authState.isProcessing(ctx, false);
+        sound.play(ctx, "success")
         goAfterAuth(getNextPath(ctx.get(pageState.urlParsed)?.search));
       },
       onReject: (ctx, e) => {
         authState.isProcessing(ctx, false);
+        sound.play(ctx, "error")
         defineError(ctx, e);
       }
     }).pipe(

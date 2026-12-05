@@ -254,6 +254,7 @@ const SettingsMainInfo = reatomComponent(({ ctx }) => {
           </span>
           <Button
             background="default"
+            data-sound="copy"
             aria-label={translate["shared.copy.aria"]()}
             title={translate["shared.copy.aria"]()}
             className="size-8 p-0"

@@ -19,7 +19,7 @@ const page = createPageModel({
 })
 
 export default function Page() {
-  const [_] = useAtom(page.dataAtom);
+  useAtom(page.dataAtom);
 
   return (
     <div className="flex flex-col h-full gap-2 relative w-full">

@@ -368,6 +368,7 @@
     },
     "error": "Could not load the ranking",
     "you": "You",
+    "open": "Open",
     "filters": {
       "server": "Server",
       "type": "Type"
@@ -385,7 +386,7 @@
       "title": "{type} rating — {server}",
       "description": "Biomebay rating: {type} — {server}. The top players, scores and stats update automatically."
     },
-    "intro": "Playtime, economy, lands, parkour, wiki and referrals - every Biomebay rating in one place."
+    "intro": "See who has played the longest, earned the most and built the best lands - and where you stand."
   },
   "land": {
     "not-found": "It seems this region no longer exists",
@@ -1126,7 +1127,7 @@
         },
         "sounds": {
           "title": "Interface sounds",
-          "description": "A short click when pressing buttons and links."
+          "description": "Short sounds for actions, copying and notifications."
         },
         "hide-header-balance": {
           "title": "Hide balance in the header",

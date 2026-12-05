@@ -81,7 +81,7 @@ export const PlayerLocationContent = ({ data, server }: { data: PlayerLocationDa
         ))}
       </div>
       <div className="flex flex-wrap items-center gap-2 w-full">
-        <button type="button" onClick={copyCoordinates} className={locationActionClass}>
+        <button type="button" onClick={copyCoordinates} data-sound="copy" className={locationActionClass}>
           <Icon name="sprite:copy" className="size-4" />
           {translate["shared.copy.button"]()}
         </button>

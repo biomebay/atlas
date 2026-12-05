@@ -12,13 +12,16 @@
 		"openapi:prod": "pnpm --filter @repo/shared openapi:prod",
 		"openapi:check": "pnpm --filter @repo/shared openapi:check",
 		"circular-check": "pnpm --filter * circular-check",
+		"previews": "node scripts/previews.mjs",
 		"postinstall": "lefthook install"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.2.4",
+		"@playwright/test": "1.55.0",
 		"@types/bun": "1.2.22",
 		"concurrently": "9.1.2",
 		"cross-env": "10.1.0",
-		"lefthook": "2.1.4"
+		"lefthook": "2.1.4",
+		"sharp": "0.35.5"
 	}
 }

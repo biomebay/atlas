@@ -63,6 +63,7 @@ const NewsSingleShare = ({ id }: { id: string | number }) => {
   return (
     <Button
       background="default"
+      data-sound="copy"
       aria-label={translate["news.single.share"]()}
       title={translate["news.single.share"]()}
       className="size-9 p-0 text-neutral-400 hover:text-neutral-100"

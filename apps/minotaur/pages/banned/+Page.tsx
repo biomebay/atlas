@@ -75,7 +75,7 @@ const page = createPageModel({
 })
 
 export default function Page() {
-  const [_] = useAtom(page.dataAtom)
+  useAtom(page.dataAtom)
 
   return (
     <div className="flex items-center h-[80vh] justify-center w-full">
