@@ -1,9 +1,9 @@
-import { SearchConcept } from "@/shared/components/app/search-concept/search-concept"
+import { Search } from "@/shared/components/app/search/search"
 
 export default function Page() {
   return (
     <div className="w-full px-4">
-      <SearchConcept />
+      <Search />
     </div>
   )
 }

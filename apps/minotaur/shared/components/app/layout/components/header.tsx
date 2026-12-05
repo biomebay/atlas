@@ -175,6 +175,15 @@ export const Header = reatomComponent<{ asCompact?: boolean }>(({
           <div className="w-full md:w-1/5">
             {asCompact ? <div /> : (
               <div className="flex gap-2 items-center w-full justify-end">
+                <Link
+                  href="/search"
+                  aria-label={translate["search.title"]()}
+                  title={translate["search.title"]()}
+                  className="flex size-10 items-center justify-center rounded-xl bg-neutral-900
+                    text-neutral-400 duration-150 hover:bg-neutral-800 hover:text-neutral-100"
+                >
+                  <Icon name="sprite:search" className="size-4" />
+                </Link>
                 <CartTrigger />
                 <LangSwitcher />
                 <UserTrigger />

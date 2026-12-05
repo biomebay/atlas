@@ -424,6 +424,29 @@
   "default": {
     "not-found": "Resource not found"
   },
+  "search": {
+    "title": "Player search",
+    "description": "Search players by nickname and group",
+    "placeholder": "Nickname",
+    "clear": "Clear",
+    "hint-title": "Enter a nickname",
+    "hint-text": "At least {count} characters, matched from the start of the nickname",
+    "too-short": "At least {count} characters",
+    "empty": "Nothing found",
+    "empty-hint": "Check the nickname or remove the group filter",
+    "error": "Could not load the results",
+    "retry": "Retry",
+    "more": "Show more",
+    "filters": "Filters",
+    "reset": "Reset",
+    "all": "All",
+    "found": "Found: {count}",
+    "sections": {
+      "donate": "Donate",
+      "staff": "Staff",
+      "players": "Players"
+    }
+  },
   "player": {
     "not-found": "Player not found",
     "lands": {

@@ -3419,6 +3419,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/server/players/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search players by nickname
+         * @description Prefix search with an optional donate group filter; paginated by nickname cursor.
+         */
+        get: operations["getServerPlayersSearch"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/server/player/{nickname}": {
         parameters: {
             query?: never;
@@ -13971,6 +13991,44 @@ export interface operations {
                 content: {
                     "application/json": {
                         error: string;
+                    };
+                };
+            };
+        };
+    };
+    getServerPlayersSearch: {
+        parameters: {
+            query: {
+                q: string;
+                group?: "arkhont" | "authentic" | "loyal" | "default" | "dev" | "helper" | "moder" | "testers";
+                limit?: string;
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Response for status 200 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            data: {
+                                nickname: string;
+                                uuid: string;
+                                group: string;
+                                avatar: (string | null) | null;
+                            }[];
+                            meta: {
+                                hasNextPage: boolean;
+                                nextCursor: (string | null) | null;
+                            };
+                        };
                     };
                 };
             };
