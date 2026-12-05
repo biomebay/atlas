@@ -1,60 +1,58 @@
-import { DEFAULT_SOFT_DELAY } from "@/shared/consts/index";
-import { client } from "@/shared/lib/client-wrapper";
-import { isEmptyArray } from "@/shared/lib/utils";
-import { reatomAsync, withDataAtom, withErrorAtom, withStatusesAtom } from "@reatom/framework";
-import { action, atom, sleep, withAssign, withConcurrency } from "@reatom/framework";
+import { atom, reatomAsync, withAbort, withDataAtom, withErrorAtom, withStatusesAtom } from "@reatom/framework"
+import { client } from "@/shared/lib/client-wrapper"
+import { logError } from "@/shared/lib/log"
 
 export type TasksPayload = ExtractApiData<"getServerTaskList">["data"]
-export type TasksFilterSortBy = "relevance"
+export type TaskItem = TasksPayload["data"][number]
 
-export const TASKS_FILTERS = [
-  {
-    titleKey: "tasks.sort.relevance", value: "relevance"
-  }
-] as const
+export type TaskCurrency = "ALL" | "BELKOIN" | "CHARISM"
+export type TaskSort = "reward" | "new"
 
-export const tasksState = atom(null, "tasksState").pipe(
-  withAssign((_, name) => ({
-    filters: atom(null, `${name}.filters`).pipe(
-      withAssign((_, name) => ({
-        sortBy: atom<TasksFilterSortBy>("relevance", `${name}.sortBy`),
-        searchQuery: atom<string>("", `${name}.searchQuery`),
-        endCursor: atom<Nullable<string>>(null, `${name}.endCursor`),
-        asc: atom(false, `${name}.asc`),
-      }))
-    ),
-  }))
+export const taskSearch = atom("", "tasks.search")
+export const taskCurrency = atom<TaskCurrency>("ALL", "tasks.currency")
+export const taskSort = atom<TaskSort>("reward", "tasks.sort")
+
+async function fetchPage(init: { cursor?: string, signal?: AbortSignal } = {}) {
+  return client.get("/server/task/list", {
+    signal: init.signal,
+    params: { query: init.cursor ? { endCursor: init.cursor } : {} },
+  })
+}
+
+export const tasksFetch = reatomAsync(async (ctx) => {
+  return await ctx.schedule(() => fetchPage({ signal: ctx.controller.signal }))
+}, {
+  name: "tasks.fetch",
+  onReject: (_, error) => logError(error),
+}).pipe(
+  withAbort(),
+  withDataAtom(null),
+  withStatusesAtom(),
+  withErrorAtom(),
 )
 
-export const tasks = atom(null, "tasks").pipe(
-  withAssign((_, name) => ({
-    fetch: reatomAsync(async (ctx) => {
-      const params = {
-        asc: ctx.get(tasksState.filters.asc),
-        endCursor: ctx.get(tasksState.filters.endCursor),
-        searchQuery: ctx.get(tasksState.filters.searchQuery)
-      }
+/** Next page, appended without duplicates; the API is cursor-paginated. */
+export const tasksMore = reatomAsync(async (ctx) => {
+  const cursor = ctx.get(tasksFetch.dataAtom)?.meta.endCursor
+  if (!cursor) return null
 
-      return await ctx.schedule(() => client.get("/server/task/list", {
-        signal: ctx.controller.signal,
-        params: { query: { ...params, endCursor: params.endCursor ?? undefined } }
-      }))
-    }, `${name}.fetch`).pipe(
-      withDataAtom(null, (_, data) => isEmptyArray(data.data) ? null : data),
-      withStatusesAtom(),
-      withErrorAtom()
-    ),
-    onChangeEvent: action(async (ctx, e) => {
-      const { value } = e.target;
-      tasksState.filters.searchQuery(ctx, value)
+  return await ctx.schedule(() => fetchPage({ cursor, signal: ctx.controller.signal }))
+}, {
+  name: "tasks.more",
+  onFulfill: (ctx, page) => {
+    if (!page) return
 
-      await sleep(DEFAULT_SOFT_DELAY)
+    const current = ctx.get(tasksFetch.dataAtom)?.data ?? []
+    const seen = new Set(current.map((task) => task.id))
 
-      tasks.fetch(ctx)
-    }).pipe(
-      withConcurrency()
-    )
-  }))
+    tasksFetch.dataAtom(ctx, (state) => state ? {
+      data: [...current, ...page.data.filter((task) => !seen.has(task.id))],
+      meta: page.meta,
+    } : page)
+  },
+  onReject: (_, error) => logError(error),
+}).pipe(
+  withAbort(),
+  withStatusesAtom(),
+  withErrorAtom(),
 )
-
-tasksState.filters.asc.onChange((ctx) => tasks.fetch(ctx))

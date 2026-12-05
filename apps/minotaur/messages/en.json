@@ -880,6 +880,28 @@
     }
   },
   "tasks": {
+    "subtitle": "Complete tasks - earn rewards.",
+    "count": {
+      "one": "{count} task",
+      "few": "{count} tasks",
+      "many": "{count} tasks"
+    },
+    "search": {
+      "placeholder": "Find a task",
+      "clear": "Clear"
+    },
+    "currency": {
+      "all": "All",
+      "belkoin": "Belkoins",
+      "charism": "Charism"
+    },
+    "filtered-empty": "Nothing found",
+    "filtered-empty-hint": "Check the query or reset the filters.",
+    "reset": "Reset",
+    "more": "Show more",
+    "number": "Task #{id}",
+    "expires": "until {date}",
+    "empty-hint": "Check back later - tasks will appear.",
     "page": {
       "title": "Tasks",
       "description": "Tasks page description"
@@ -892,7 +914,9 @@
     },
     "sort": {
       "label": "Sort by:",
-      "relevance": "Relevance"
+      "relevance": "Relevance",
+      "reward": "By reward",
+      "new": "Newest"
     },
     "filter": {
       "title": "Title"

@@ -6,7 +6,7 @@ import { env } from "@/shared/env"
 import { belkoinImage, charismImage } from "@/shared/consts/images"
 import { getStaticImage } from "@/shared/lib/helpers"
 import { currentUserState } from "@/shared/models/current-user/index.model"
-import { tasks } from "@/shared/components/app/tasks/models/tasks.model"
+import { tasksFetch } from "@/shared/components/app/tasks/models/tasks.model"
 import { referralLinkUrl, referrals } from "@/shared/components/app/referrals/models/referrals.model"
 import { serverStatus } from "@/shared/components/app/intro/models/intro.model"
 import { formatDuration, formatNumber } from "@/shared/components/app/ratings/format"
@@ -152,11 +152,11 @@ const PlayerBalance = () => {
 }
 
 const PlayerTasks = reatomComponent(({ ctx }) => {
-  useUpdate(tasks.fetch, [])
+  useUpdate(tasksFetch, [])
 
-  const data = ctx.spy(tasks.fetch.dataAtom)
+  const data = ctx.spy(tasksFetch.dataAtom)
 
-  if (ctx.spy(tasks.fetch.statusesAtom).isPending || !ctx.spy(pageState.isClientside)) {
+  if (ctx.spy(tasksFetch.statusesAtom).isPending || !ctx.spy(pageState.isClientside)) {
     return (
       <Card>
         <CardTitle
