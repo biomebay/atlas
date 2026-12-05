@@ -45,6 +45,20 @@ const syncCartTrigger = action((ctx) => (el: Nullable<HTMLAnchorElement>) => {
   return sub;
 })
 
+const SearchTrigger = () => {
+  return (
+    <Link
+      href="/search"
+      aria-label={translate["search.title"]()}
+      title={translate["search.title"]()}
+      className="hidden sm:flex items-center justify-center max-h-6 w-6 aspect-square
+        duration-150 font-semibold"
+    >
+      <Icon name="sprite:search" className="size-6 text-neutral-500" />
+    </Link>
+  )
+}
+
 const CartTrigger = reatomComponent(({ ctx }) => {
   useUpdate((innerCtx) => cart.sync(innerCtx), [])
 
@@ -175,15 +189,7 @@ export const Header = reatomComponent<{ asCompact?: boolean }>(({
           <div className="w-full md:w-1/5">
             {asCompact ? <div /> : (
               <div className="flex gap-2 items-center w-full justify-end">
-                <Link
-                  href="/search"
-                  aria-label={translate["search.title"]()}
-                  title={translate["search.title"]()}
-                  className="flex size-10 items-center justify-center rounded-xl bg-neutral-900
-                    text-neutral-400 duration-150 hover:bg-neutral-800 hover:text-neutral-100"
-                >
-                  <Icon name="sprite:search" className="size-4" />
-                </Link>
+                <SearchTrigger />
                 <CartTrigger />
                 <LangSwitcher />
                 <UserTrigger />
