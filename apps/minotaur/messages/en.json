@@ -438,6 +438,7 @@
     "retry": "Retry",
     "more": "Show more",
     "filters": "Filters",
+    "recent-title": "Recent",
     "reset": "Reset",
     "all": "All",
     "found": "Found: {count}",
