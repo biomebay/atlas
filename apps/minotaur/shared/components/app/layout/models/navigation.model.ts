@@ -1,7 +1,7 @@
 import { CONFIG_PANEL_READ_PERMISSION, currentUserState } from "@/shared/models/current-user/index.model";
 import { action, type Action, atom, type CtxSpy } from "@reatom/framework";
 import { settingsState } from "../../settings/models/settings.model";
-import { type IconName } from "@/shared/ui/icon"
+import type { IconName } from "@/shared/ui/icon"
 import { logout } from "../../auth/models/logout.model";
 import { pageState } from "@/shared/models/page-context.model";
 import { translate } from "@/shared/locales/helpers";
