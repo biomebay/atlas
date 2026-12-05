@@ -1,47 +1,85 @@
-import { Button } from "@/shared/ui/button"
-import { news, newsState } from "../models/news-list.model"
 import { reatomComponent } from "@reatom/npm-react"
+import { Button } from "@/shared/ui/button"
 import { Input } from "@/shared/ui/input"
 import { Icon } from "@/shared/ui/icon"
 import { translate } from "@/shared/locales/helpers"
+import { news, newsState } from "../models/news-list.model"
 
 const NewsFilterSearch = reatomComponent(({ ctx }) => {
+  const query = ctx.spy(newsState.filters.searchQuery)
+
   return (
-    <div className="flex items-center w-full h-10 relative">
-      <Icon name='sprite:search' className="size-5 text-neutral-400 absolute z-1 left-4" />
+    <div className="relative flex h-11 w-full items-center sm:max-w-md">
+      <Icon name="sprite:search" className="absolute left-4 z-1 size-4 text-neutral-400" />
       <Input
-        className="w-full h-10 pl-12"
-        placeholder={translate["news.filters.title"]()}
-        onChange={e => newsState.filters.searchQuery.onChangeEvent(ctx, e)}
-        value={ctx.spy(newsState.filters.searchQuery)}
+        className="h-11 pl-11 pr-11"
+        type="text"
+        inputMode="search"
+        autoComplete="off"
+        placeholder={translate["news.search.placeholder"]()}
+        aria-label={translate["news.search.placeholder"]()}
+        onChange={(event) => newsState.filters.searchQuery.onChangeEvent(ctx, event)}
+        value={query}
         maxLength={1024}
       />
+      {query.length > 0 && (
+        <button
+          type="button"
+          onClick={() => {
+            newsState.filters.searchQuery(ctx, "")
+            news.reset(ctx)
+            news.refetchAll(ctx)
+          }}
+          aria-label={translate["news.search.clear"]()}
+          className="absolute right-2 z-1 flex size-7 items-center justify-center rounded-lg
+            text-neutral-400 duration-150 hover:bg-neutral-700 hover:text-neutral-100"
+        >
+          <Icon name="sprite:x" className="size-3.5" />
+        </button>
+      )}
     </div>
   )
-}, "TasksFilterSearch")
+}, "NewsFilterSearch")
 
-const NewsFilterAsc = reatomComponent(({ ctx }) => {
+const SortChip = ({ active, children, onClick, disabled }: {
+  active: boolean
+  children: React.ReactNode
+  onClick: () => void
+  disabled?: boolean
+}) => (
+  <Button
+    background={active ? "default" : "compound"}
+    aria-pressed={active}
+    disabled={disabled}
+    onClick={onClick}
+    className={`h-10 rounded-xl px-3 text-sm font-semibold duration-150
+      ${active ? "bg-neutral-800 text-neutral-50" : "text-neutral-400 hover:text-neutral-100"}`}
+  >
+    {children}
+  </Button>
+)
+
+const NewsFilterSort = reatomComponent(({ ctx }) => {
+  const asc = ctx.spy(newsState.filters.asc)
+  const pending = ctx.spy(news.fetch.statusesAtom).isPending
+
   return (
-    <Button
-      background="compound"
-      aria-label={translate["news.sort"]()}
-      className="aspect-square rounded-xl text-neutral-400 h-11 w-11 p-0 *:size-5"
-      onClick={() => newsState.filters.asc(ctx, (state) => !state)}
-      disabled={ctx.spy(news.fetch.statusesAtom).isPending}
-    >
-      {ctx.spy(newsState.filters.asc)
-        ? <Icon name="sprite:arrow-up" />
-        : <Icon name="sprite:arrow-down" />
-      }
-    </Button>
+    <div className="flex items-center gap-1">
+      <SortChip active={!asc} disabled={pending} onClick={() => newsState.filters.asc(ctx, false)}>
+        {translate["news.sort.new"]()}
+      </SortChip>
+      <SortChip active={asc} disabled={pending} onClick={() => newsState.filters.asc(ctx, true)}>
+        {translate["news.sort.old"]()}
+      </SortChip>
+    </div>
   )
-}, "TasksFilterAsc")
+}, "NewsFilterSort")
 
 export const NewsFilters = () => {
   return (
-    <div className="flex justify-between items-center gap-2 w-full">
+    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <NewsFilterSearch />
-      <NewsFilterAsc />
+      <NewsFilterSort />
     </div>
   )
 }

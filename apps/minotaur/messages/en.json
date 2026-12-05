@@ -836,7 +836,11 @@
       "title": "News",
       "description": "Biomebay project news"
     },
-    "sort": "Sort",
+    "sort": {
+      "label": "Sorting",
+      "new": "Newest first",
+      "old": "Oldest first"
+    },
     "filters": {
       "title": "Title"
     },
@@ -846,6 +850,21 @@
     "empty": "Nothing here yet",
     "search-empty": "Nothing found for \"{query}\"",
     "heading": "News",
+    "subtitle": "What is new on the project.",
+    "count": {
+      "one": "{count} news item",
+      "few": "{count} news items",
+      "many": "{count} news items"
+    },
+    "search": {
+      "placeholder": "Find news",
+      "clear": "Clear"
+    },
+    "featured": "Latest",
+    "read-more": "Read",
+    "reset": "Reset",
+    "empty-hint": "Check back later - news will appear.",
+    "search-empty-hint": "Check the query or reset the search.",
     "single": {
       "back": "All news",
       "reading-time": "{count} min read",
