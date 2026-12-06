@@ -1,7 +1,8 @@
 import { Separator } from "@/shared/ui/separator";
 import { reatomComponent } from "@reatom/npm-react";
+import type { Ctx } from "@reatom/framework";
 import {
-  createMenuActions, validatedLinksAtom,
+  createMenuActions, headerUserMenuIsOpenAtom, validatedLinksAtom,
   type MenuLink, type MenuActionItem as MenuActionItemType
 } from "../models/navigation.model";
 import { menuVariant } from "@/shared/ui/menu";
@@ -20,11 +21,18 @@ import { translate } from "@/shared/locales/helpers"
 const ITEM_VARIANT = ["menu", "drawer"] as const;;
 type ItemVariant = typeof ITEM_VARIANT[number];
 
+const closeDrawer = (ctx: Ctx, variant: ItemVariant) => {
+  if (variant === "drawer") headerUserMenuIsOpenAtom(ctx, false)
+}
+
 const MenuActionItem = reatomComponent<MenuActionItemType & { variant: ItemVariant }>(({
   ctx, label, cb, variant, disabled, className
 }) => {
   const { Item, itemProps } = defineItem(variant, {
-    onClick: () => cb(ctx),
+    onClick: () => {
+      closeDrawer(ctx, variant)
+      cb(ctx)
+    },
     className: clsx("gap-2 w-full font-semibold text-base", className),
     disabled: disabled?.(ctx) ?? false,
     value: label
@@ -39,7 +47,10 @@ const MenuCurrentUser = reatomComponent<{ variant: ItemVariant }>(({ ctx, varian
 
   const { Item, itemProps } = defineItem(variant, {
     className: "flex gap-2 items-center min-h-10 select-none cursor-pointer rounded-lg p-2 bg-neutral-800 w-full overflow-hidden",
-    onClick: () => navigate(createLink("player", currentUser.nickname)),
+    onClick: () => {
+      navigate(createLink("player", currentUser.nickname))
+      closeDrawer(ctx, variant)
+    },
     value: "current-user"
   })
 
@@ -65,7 +76,10 @@ const MenuCurrentUser = reatomComponent<{ variant: ItemVariant }>(({ ctx, varian
 const MenuWallet = reatomComponent<{ variant: ItemVariant }>(({ ctx, variant }) => {
   const { Item, itemProps } = defineItem(variant, {
     className: "flex items-center justify-between gap-2",
-    onClick: () => navigate("/wallet"),
+    onClick: () => {
+      navigate("/wallet")
+      closeDrawer(ctx, variant)
+    },
     value: "wallet",
     "aria-label": translate["shared.header.menu.wallet"]()
   })
@@ -98,7 +112,10 @@ const MenuLinkItem = reatomComponent<MenuLink & { idx: number, variant: ItemVari
 
   const { Item, itemProps } = defineItem(variant, {
     className: "font-semibold text-base",
-    onClick: () => navigate(href),
+    onClick: () => {
+      navigate(href)
+      closeDrawer(ctx, variant)
+    },
     value: href
   })
 
