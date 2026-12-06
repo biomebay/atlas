@@ -2,6 +2,7 @@ import { reatomAsync, withStatusesAtom } from "@reatom/framework"
 import { action, atom, createCtx } from "@reatom/framework"
 import { reatomMap, sleep, withAssign, withConcurrency, withReset } from "@reatom/framework"
 import { logError } from '@/shared/lib/log';
+import { track } from "@/shared/lib/umami"
 import { finalizeSsr } from '@/shared/models/ssr';
 import { type PageContextServer } from 'vike/types';
 import { client } from '@/shared/lib/client-wrapper';
@@ -114,6 +115,12 @@ export const storeItems = atom(null, "storeItems").pipe(
       onFulfill: (ctx, { data, meta }) => {
         storeItemsState.data(ctx, data)
         storeItemsState.meta(ctx, meta)
+
+        if (ctx.get(storeItemsState.filters.searchQuery).trim()) {
+          track("store:search", {
+            results: data.length === 0 ? "0" : data.length <= 5 ? "1-5" : "6+",
+          })
+        }
       },
       onReject: (_, e) => logError(e)
     }).pipe(

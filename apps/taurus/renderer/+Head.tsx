@@ -63,6 +63,12 @@ export default function HeadDefault() {
         data-performance="true"
         data-errors="true"
       />
+      {/* Session replay and heatmaps; the toggles in the dashboard only act once this loads. */}
+      <script
+        defer
+        src="https://umami.fasberry.fun/recorder.js"
+        data-website-id="e94a6edf-fb13-4699-9fb3-48eb2efa2e02"
+      />
       {__STAGE__ === "prod" ? (
         <meta name="robots" content="index, follow" />
       ) : (

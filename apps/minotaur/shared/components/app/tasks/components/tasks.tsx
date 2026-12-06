@@ -7,6 +7,7 @@ import { Skeleton } from "@/shared/ui/skeleton"
 import { ErrorBlock } from "@/shared/ui/error-block"
 import { belkoinImage, charismImage } from "@/shared/consts/images"
 import { dayjs } from "@/shared/lib/dayjs"
+import { track } from "@/shared/lib/umami"
 import { translate } from "@/shared/locales/helpers"
 import {
   tasksFetch, tasksMore, taskSearch, taskCurrency, taskSort,
@@ -88,7 +89,12 @@ const TaskTile = ({ task }: { task: TaskItem }) => {
         </span>
 
         {canComplete && (
-          <a href={task.action_value ?? "#"} target="_blank" rel="noreferrer">
+          <a
+            href={task.action_value ?? "#"}
+            target="_blank"
+            rel="noreferrer"
+            onClick={() => track("task:complete", { task: task.id })}
+          >
             <Button background="white" className="h-9 gap-1.5 px-3 text-sm font-semibold">
               {translate["tasks.action.complete"]()}
               <Icon name="sprite:external-link" className="size-3.5" />

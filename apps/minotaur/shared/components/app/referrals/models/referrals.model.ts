@@ -1,5 +1,6 @@
 import { env } from "@/shared/env";
 import { client } from "@/shared/lib/client-wrapper";
+import { track } from "@/shared/lib/umami";
 import { atom, reatomAsync, withAssign, withCache, withDataAtom, withErrorAtom, withStatusesAtom } from "@reatom/framework";
 
 type ReferralListPayload = ExtractApiData<"getServerReferralsList">["data"]
@@ -32,7 +33,10 @@ export const referrals = atom(null, "referrals").pipe(
     ),
     createLink: reatomAsync(async () => {
       return await client.post("/server/referrals/link")
-    }, `${name}.createLink`).pipe(
+    }, {
+      name: `${name}.createLink`,
+      onFulfill: () => track("referral:create"),
+    }).pipe(
       withDataAtom(null),
       withStatusesAtom(),
       withErrorAtom()

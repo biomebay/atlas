@@ -9,6 +9,7 @@ import { Icon } from "@/shared/ui/icon"
 import { Avatar } from "@/shared/ui/avatar"
 import { Link } from "@/shared/components/config/link/link"
 import { pageState } from "@/shared/models/page-context.model"
+import { track } from "@/shared/lib/umami"
 import { translate } from "@/shared/locales/helpers"
 import { CardWithBorder } from "@/shared/ui/card-with-border"
 
@@ -86,6 +87,7 @@ const ServerCard = ({
         {hasMap ? (
           <Link
             href={`/map/${value}`}
+            onClick={() => track("map:server", { server: value })}
             className="mt-auto flex h-9 w-fit items-center gap-2 rounded-xl bg-neutral-50
           px-4 py-1 text-neutral-950 duration-150 hover:bg-white"
           >

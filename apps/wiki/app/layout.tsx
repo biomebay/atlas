@@ -79,6 +79,12 @@ export default async function Layout({ children }: LayoutProps<'/'>) {
           data-errors="true"
           strategy="afterInteractive"
         />
+        {/* Session replay and heatmaps; the dashboard toggles only act once this loads. */}
+        <Script
+          src="https://umami.fasberry.fun/recorder.js"
+          data-website-id="dd3d8a0c-1c06-4a52-b00d-29ca926d949e"
+          strategy="afterInteractive"
+        />
         <RootProvider
           i18n={i18nProvider(locale === 'ru' ? translations : defaultTranslations)}
           theme={{ enabled: false }}

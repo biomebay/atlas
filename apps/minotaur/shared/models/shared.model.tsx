@@ -10,6 +10,7 @@ import { useUpdate } from "@reatom/npm-react";
 import { withSsr } from "./ssr";
 import { cookieName, getLocale, setLocale, type Locale } from "@/paraglide/runtime";
 import { logError } from "../lib/log";
+import { track } from "../lib/umami";
 import { detectBrowserLocale, isAvailableLang } from "../lib/locale";
 export { detectBrowserLocale, hasLocaleCookie } from "../lib/locale";
 
@@ -112,6 +113,7 @@ export const locale = atom(null, "locale").pipe(
 
         localeState.current(ctx, res.lang as Locale)
         localeState.isAuto(ctx, false)
+        track("locale:switch", { locale: res.lang })
         res.cb?.()
       },
       onReject: (_, e) => {
