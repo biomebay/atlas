@@ -1,52 +1,47 @@
-import { SiteFooter, type SiteFooterColumn, type SiteFooterSocial } from '@repo/ui';
+import { ProjectFooter, type SiteFooterSocial } from '@repo/ui';
+
 import { publicEnv } from '@/lib/env/public';
 import { getLocale } from '@/lib/i18n/locale';
 import { m } from '@/paraglide/messages';
 
-const LANDING = 'https://fasberry.fun';
+function SocialGlyph({ name }: { name: 'discord' | 'telegram' }) {
+  return (
+    <span
+      aria-hidden
+      className="block size-[18px] bg-current"
+      style={{
+        mask: `url(/social-${name}.svg) center / contain no-repeat`,
+        WebkitMask: `url(/social-${name}.svg) center / contain no-repeat`,
+      }}
+    />
+  );
+}
+
+const URLS = {
+  app: 'https://app.fasberry.fun',
+  landing: 'https://fasberry.fun',
+  api: 'https://api.fasberry.fun',
+  wiki: publicEnv.siteUrl,
+};
 
 export async function Footer() {
   const locale = await getLocale();
 
-  const columns: SiteFooterColumn[] = [
-    {
-      title: m['footer.about.title']({}, { locale }),
-      links: [
-        { label: m['footer.about.news']({}, { locale }), href: `${LANDING}/news` },
-        { label: m['footer.about.team']({}, { locale }), href: `${LANDING}/join` },
-        { label: m['footer.about.report']({}, { locale }), href: `${LANDING}/report` },
-        {
-          label: m['footer.about.status']({}, { locale }),
-          href: 'https://status.fasberry.fun',
-        },
-      ],
-    },
-    {
-      title: m['footer.info.title']({}, { locale }),
-      links: [
-        { label: m['footer.info.contacts']({}, { locale }), href: `${LANDING}/contacts` },
-        { label: m['footer.info.privacy']({}, { locale }), href: `${LANDING}/privacy` },
-      ],
-    },
-    {
-      title: m['footer.resources.title']({}, { locale }),
-      links: [
-        { label: m['footer.resources.status']({}, { locale }), href: `${LANDING}/status` },
-        { label: m['footer.resources.faq']({}, { locale }), href: `${LANDING}/support` },
-      ],
-    },
-  ];
-
   const socials: SiteFooterSocial[] = [
     {
+      label: m['footer.social.discord']({}, { locale }),
+      href: `${URLS.api}/misc/discord`,
+      icon: <SocialGlyph name="discord" />,
+    },
+    {
       label: m['footer.social.telegram']({}, { locale }),
-      href: 'https://t.me/biomebay',
-      icon: 'telegram',
+      href: `${URLS.api}/misc/telegram`,
+      icon: <SocialGlyph name="telegram" />,
     },
   ];
 
   return (
-    <SiteFooter
+    <ProjectFooter
       logo={
         <a href={publicEnv.siteUrl} className="flex h-14 w-fit items-center gap-2">
           <img
@@ -62,7 +57,30 @@ export async function Footer() {
           </span>
         </a>
       }
-      columns={columns}
+      labels={{
+        project: {
+          title: m['footer.project.title']({}, { locale }),
+          news: m['footer.project.news']({}, { locale }),
+          team: m['footer.project.team']({}, { locale }),
+          servers: m['footer.project.servers']({}, { locale }),
+          rules: m['footer.project.rules']({}, { locale }),
+        },
+        game: {
+          title: m['footer.game.title']({}, { locale }),
+          map: m['footer.game.map']({}, { locale }),
+          store: m['footer.game.store']({}, { locale }),
+          ratings: m['footer.game.ratings']({}, { locale }),
+          wiki: m['footer.game.wiki']({}, { locale }),
+        },
+        help: {
+          title: m['footer.help.title']({}, { locale }),
+          support: m['footer.help.support']({}, { locale }),
+          report: m['footer.help.report']({}, { locale }),
+          contacts: m['footer.help.contacts']({}, { locale }),
+          privacy: m['footer.help.privacy']({}, { locale }),
+        },
+      }}
+      urls={URLS}
       socials={socials}
       warning={m['footer.warning']({}, { locale })}
     />

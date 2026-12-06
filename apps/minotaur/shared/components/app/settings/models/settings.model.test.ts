@@ -43,7 +43,7 @@ describe("settings navigation", () => {
     settingsState.isOpen(ctx, true)
     settings.navigate(ctx, "main", "account")
 
-    settings.back(ctx)
+    settings.historyBack(ctx)
 
     expect(ctx.get(settingsState.target)).toEqual({ parent: "main", child: null })
     expect(ctx.get(settingsState.direction)).toBe("back")
@@ -54,7 +54,7 @@ describe("settings navigation", () => {
     root(ctx)
     settingsState.isOpen(ctx, true)
 
-    settings.back(ctx)
+    settings.historyBack(ctx)
 
     expect(ctx.get(settingsState.isOpen)).toBe(false)
     expect(ctx.get(settingsState.direction)).toBe("back")
@@ -62,6 +62,21 @@ describe("settings navigation", () => {
 })
 
 describe("settings drawer state", () => {
+  it("tracks one history entry per section", () => {
+    const ctx = createCtx()
+    root(ctx)
+    settings.open(ctx)
+
+    expect(ctx.get(settingsState.historyDepth)).toBe(1)
+
+    settings.navigate(ctx, "main", "account")
+    expect(ctx.get(settingsState.historyDepth)).toBe(2)
+
+    settings.historyBack(ctx)
+    expect(ctx.get(settingsState.historyDepth)).toBe(1)
+    expect(ctx.get(settingsState.isOpen)).toBe(true)
+  })
+
   it("resets the transition direction on open", () => {
     const ctx = createCtx()
     root(ctx)

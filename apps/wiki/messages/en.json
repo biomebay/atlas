@@ -55,6 +55,27 @@
     "description": "Biomebay wiki: server mechanics, economy, account - everything players and developers need."
   },
   "footer": {
+    "project": {
+      "title": "Project",
+      "news": "News",
+      "team": "Team",
+      "servers": "Servers",
+      "rules": "Rules"
+    },
+    "game": {
+      "title": "Game",
+      "map": "World map",
+      "store": "Store",
+      "ratings": "Ratings",
+      "wiki": "Wiki"
+    },
+    "help": {
+      "title": "Help",
+      "support": "Support",
+      "report": "Report a problem",
+      "contacts": "Contacts",
+      "privacy": "Privacy"
+    },
     "about": {
       "title": "About the project",
       "news": "News",
@@ -74,7 +95,8 @@
     },
     "warning": "NOT AN OFFICIAL MINECRAFT SERVICE. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.",
     "social": {
-      "telegram": "Telegram"
+      "telegram": "Telegram",
+      "discord": "Discord"
     }
   },
   "server": {

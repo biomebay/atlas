@@ -3,5 +3,12 @@ export { Chip, chipVariants } from "./chip";
 export { cn } from "./cn";
 export { DrawerContent, DrawerHeader, DrawerPrimitives, DrawerRoot, DrawerTrigger } from "./drawer";
 export type { DrawerSide } from "./drawer";
-export { SiteFooter } from "./site-footer";
-export type { SiteFooterColumn, SiteFooterLink, SiteFooterSocial } from "./site-footer";
+export { ProjectFooter, SiteFooter } from "./site-footer";
+export type {
+	ProjectFooterLabels,
+	ProjectFooterUrls,
+	SiteFooterColumn,
+	SiteFooterLink,
+	SiteFooterProps,
+	SiteFooterSocial,
+} from "./site-footer";

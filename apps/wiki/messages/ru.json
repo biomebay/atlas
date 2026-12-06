@@ -55,6 +55,27 @@
     "description": "Вики проекта Biomebay: механики сервера, экономика, аккаунт - всё, что нужно игрокам и разработчикам."
   },
   "footer": {
+    "project": {
+      "title": "Проект",
+      "news": "Новости",
+      "team": "Команда",
+      "servers": "Серверы",
+      "rules": "Правила"
+    },
+    "game": {
+      "title": "Игра",
+      "map": "Карта мира",
+      "store": "Магазин",
+      "ratings": "Рейтинги",
+      "wiki": "Вики"
+    },
+    "help": {
+      "title": "Помощь",
+      "support": "Поддержка",
+      "report": "Сообщить о проблеме",
+      "contacts": "Контакты",
+      "privacy": "Конфиденциальность"
+    },
     "about": {
       "title": "О проекте",
       "news": "Новости",
@@ -74,7 +95,8 @@
     },
     "warning": "НЕ ЯВЛЯЕТСЯ ОФИЦИАЛЬНЫМ СЕРВИСОМ MINECRAFT. НЕ ОДОБРЕНО И НЕ СВЯЗАНО С MOJANG ИЛИ MICROSOFT.",
     "social": {
-      "telegram": "Telegram"
+      "telegram": "Telegram",
+      "discord": "Discord"
     }
   },
   "server": {

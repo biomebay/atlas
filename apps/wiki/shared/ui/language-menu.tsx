@@ -19,21 +19,7 @@ function Flag({ locale, className }: { locale: Locale; className?: string }) {
       aria-hidden
       className={`inline-flex h-4 w-6 shrink-0 overflow-hidden rounded-sm ring-1 ring-black/10 ${className ?? ''}`}
     >
-      {locale === 'ru' ? (
-        <svg viewBox="0 0 24 16" className="size-full" role="presentation">
-          <rect width="24" height="16" fill="#fff" />
-          <rect y="5.33" width="24" height="5.34" fill="#0039a6" />
-          <rect y="10.67" width="24" height="5.33" fill="#d52b1e" />
-        </svg>
-      ) : (
-        <svg viewBox="0 0 24 16" className="size-full" role="presentation">
-          <rect width="24" height="16" fill="#012169" />
-          <path d="M0 0 24 16M24 0 0 16" stroke="#fff" strokeWidth="3.4" />
-          <path d="M0 0 24 16M24 0 0 16" stroke="#c8102e" strokeWidth="1.7" />
-          <path d="M12 0v16M0 8h24" stroke="#fff" strokeWidth="5.6" />
-          <path d="M12 0v16M0 8h24" stroke="#c8102e" strokeWidth="3.4" />
-        </svg>
-      )}
+      <img src={`/flags/${locale}.svg`} alt="" className="size-full" />
     </span>
   );
 }

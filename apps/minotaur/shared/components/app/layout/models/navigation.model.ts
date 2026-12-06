@@ -40,12 +40,6 @@ export const createHeaderLinks = (isAuthed = false): HeaderLink[] => ([
     href: "/map"
   },
   {
-    title: translate["shared.header.links.lands.value"](),
-    icon: "sprite:mountain",
-    label: translate["shared.header.links.lands.value"](),
-    href: "/lands"
-  },
-  {
     title: translate["shared.header.links.ranks.value"](),
     icon: "sprite:crown",
     label: translate["shared.header.links.ranks.label"](),

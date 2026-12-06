@@ -3,7 +3,6 @@ import { withAssign } from "@reatom/framework"
 import { isDeepEqual, sleep, withInit, withReset } from "@reatom/framework"
 import { type ReactNode } from "react"
 import { logout } from "../../auth/models/logout.model"
-import { listenBackOnce } from "@/shared/lib/events"
 import { withUndo } from '@reatom/undo'
 import { appState } from "@/shared/models/app/index.model"
 import { DIALOG_DELAY } from "@/shared/consts/index"
@@ -83,6 +82,8 @@ export const settingsState = atom(null, "settingsState").pipe(
     data: atom(getSettings(), `${name}.data`),
     isOpen: atom(false, `${name}.isOpen`),
     direction: atom<"forward" | "back" | null>(null, `${name}.direction`).pipe(withReset()),
+    historyDepth: atom(0, `${name}.historyDepth`).pipe(withReset()),
+    suppressHistory: atom(false, `${name}.suppressHistory`).pipe(withReset()),
     cleanup: atom<{ cb: () => void } | null>(null).pipe(withReset()),
     target: atom<SettingsStateTarget>(targetInitial, `${name}.target`).pipe(
       withUndo({ length: 100 }),
@@ -111,24 +112,42 @@ export const settings = atom(null, "settings").pipe(
       settingsState.direction(ctx, "forward");
       settingsState.target(ctx, { parent, child });
 
-      if (!ctx.get(settingsState.cleanup)) {
-        const cb = listenBackOnce(() => settings.back(ctx));
-        settingsState.cleanup(ctx, { cb });
-      } else {
-        window.history.pushState({ active: true }, '');
+      const depth = ctx.get(settingsState.historyDepth);
+      if (depth > 0) {
+        window.history.pushState({ settings: true }, "");
+        settingsState.historyDepth(ctx, depth + 1);
       }
-    }),
+    }, `${name}.navigate`),
     open: action((ctx) => {
+      ctx.get(settingsState.cleanup)?.cb?.();
+      settingsState.cleanup.reset(ctx);
       settingsState.direction.reset(ctx);
+      settingsState.suppressHistory.reset(ctx);
       settingsState.isOpen(ctx, true);
-      settingsState.target.clearHistory(ctx)
+      settingsState.target.clearHistory(ctx);
+
+      window.history.pushState({ settings: true }, "");
+      settingsState.historyDepth(ctx, 1);
+
+      const handler = () => settings.historyBack(ctx);
+      window.addEventListener("popstate", handler);
+      settingsState.cleanup(ctx, {
+        cb: () => window.removeEventListener("popstate", handler),
+      });
     }, `${name}.open`),
     close: reatomAsync(async (ctx) => {
-      settingsState.isOpen(ctx, false)
+      settingsState.isOpen(ctx, false);
 
-      await ctx.schedule(() => sleep(DIALOG_DELAY))
+      const depth = ctx.get(settingsState.historyDepth);
+      if (depth > 0) {
+        settingsState.suppressHistory(ctx, true);
+        settingsState.historyDepth(ctx, 0);
+        window.history.go(-depth);
+      }
 
-      const currValue = ctx.get(settingsState.isOpen)
+      await ctx.schedule(() => sleep(DIALOG_DELAY));
+
+      const currValue = ctx.get(settingsState.isOpen);
 
       if (!currValue) {
         const cleanup = ctx.get(settingsState.cleanup)?.cb;
@@ -136,26 +155,39 @@ export const settings = atom(null, "settings").pipe(
         cleanup?.();
         settingsState.target.reset(ctx);
         settingsState.direction.reset(ctx);
+        settingsState.suppressHistory.reset(ctx);
         settingsState.cleanup.reset(ctx);
       }
     }, `${name}.close`),
     back: action((ctx) => {
-      settingsState.direction(ctx, "back")
-      settingsState.target.undo(ctx)
-
-      const history = ctx.get(settingsState.target.isUndoAtom);
-
-      if (!history) {
-        const cleanup = ctx.get(settingsState.cleanup)?.cb;
-        cleanup?.();
-
-        settingsState.isOpen(ctx, false)
-        settingsState.cleanup.reset(ctx);
-      } else {
-        const cb = listenBackOnce(() => settings.back(ctx));
-        settingsState.cleanup(ctx, { cb });
+      if (ctx.get(settingsState.historyDepth) > 0) {
+        window.history.back();
+        return;
       }
-    }, `${name}.back`)
+
+      settingsState.direction(ctx, "back");
+      settingsState.target.undo(ctx);
+
+      if (!ctx.get(settingsState.target.isUndoAtom)) {
+        settingsState.isOpen(ctx, false);
+      }
+    }, `${name}.back`),
+    historyBack: action((ctx) => {
+      if (ctx.get(settingsState.suppressHistory) || !ctx.get(settingsState.isOpen)) return;
+
+      const depth = ctx.get(settingsState.historyDepth);
+      if (depth <= 0) return;
+
+      settingsState.direction(ctx, "back");
+      settingsState.target.undo(ctx);
+
+      const nextDepth = depth - 1;
+      settingsState.historyDepth(ctx, nextDepth);
+
+      if (nextDepth === 0) {
+        settingsState.isOpen(ctx, false);
+      }
+    }, `${name}.historyBack`),
   }))
 )
 

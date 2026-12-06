@@ -14,7 +14,7 @@ export const MobileBottomBar = reatomComponent(({ ctx }) => {
   return (
     <div
       className="
-        fixed flex items-center rounded-t-xl justify-center z-50 -bottom-px px-4
+        fixed flex items-center rounded-t-xl justify-center z-50 bottom-0 px-4
         border-t border-neutral-800 bg-neutral-900 h-[calc(4rem+env(safe-area-inset-bottom,0px))]
         pb-[env(safe-area-inset-bottom)] w-full
       "
@@ -32,7 +32,7 @@ export const MobileBottomBar = reatomComponent(({ ctx }) => {
             "
           >
             <Icon name={link.icon} className="size-6.5" />
-            <span className="font-semibold leading-3 text-[13px]">{link.title}</span>
+            <span className="font-semibold leading-4 text-[13px]">{link.title}</span>
           </Link>
         ))}
       </div>
