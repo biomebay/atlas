@@ -6,6 +6,7 @@ import { qrLogin } from "./qr.model";
 import { pageState } from "@/shared/models/page-context.model";
 import { getNextPath, goAfterAuth } from "@/shared/lib/auth-redirect";
 import { logError } from "@/shared/lib/log";
+import { track } from "@/shared/lib/umami";
 import { maybeSpyOptionAtom } from "@/shared/models/app/utils";
 import { sound } from "@/shared/models/sounds.model";
 import * as z from "zod";
@@ -74,6 +75,7 @@ export const login = atom(null, "login").pipe(
             }
 
             sound.play(ctx, "success")
+            track("auth:login", { method: "password" })
             goAfterAuth(getNextPath(ctx.get(pageState.urlParsed)?.search))
           },
           onReject: (ctx, e) => {

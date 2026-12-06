@@ -52,7 +52,17 @@ export default function HeadDefault() {
       <meta property="twitter:image:type" content="image/png" />
       <meta property="twitter:image:width" content="1200" />
       <meta property="twitter:image:height" content="630" />
-      <script defer src="https://umami.fasberry.fun/k7.js" data-website-id="e94a6edf-fb13-4699-9fb3-48eb2efa2e02" />
+      {/* Without domains, local runs and preview hosts report into the live site. */}
+      <script
+        defer
+        src="https://umami.fasberry.fun/k7.js"
+        data-website-id="e94a6edf-fb13-4699-9fb3-48eb2efa2e02"
+        data-domains="fasberry.fun,www.fasberry.fun"
+        data-exclude-search="true"
+        data-exclude-hash="true"
+        data-performance="true"
+        data-errors="true"
+      />
       {__STAGE__ === "prod" ? (
         <meta name="robots" content="index, follow" />
       ) : (

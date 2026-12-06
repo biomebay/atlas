@@ -5,6 +5,7 @@ import { registerSchema } from "@/shared/schemas/auth";
 import { client } from "@/shared/lib/client-wrapper";
 import { auth, applyZodError, authState, defineError } from "./auth.model";
 import { logError } from "@/shared/lib/log";
+import { track } from "@/shared/lib/umami";
 import { getExistNickname } from "@/shared/models/shared.model";
 import { maybeSpyOptionAtom } from "@/shared/models/app/utils";
 import { sound } from "@/shared/models/sounds.model";
@@ -95,6 +96,7 @@ export const register = atom(null, "register").pipe(
 
       authState.isProcessing(ctx, false);
       registerState.success(ctx, true);
+      track("auth:register")
       sound.play(ctx, "success")
       return true
     }, {

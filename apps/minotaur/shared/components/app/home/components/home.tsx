@@ -5,6 +5,7 @@ import { toast } from "sonner"
 import { env } from "@/shared/env"
 import { belkoinImage, charismImage } from "@/shared/consts/images"
 import { getStaticImage } from "@/shared/lib/helpers"
+import { track } from "@/shared/lib/umami"
 import { currentUserState } from "@/shared/models/current-user/index.model"
 import { tasksFetch } from "@/shared/components/app/tasks/models/tasks.model"
 import { referralLinkUrl, referrals } from "@/shared/components/app/referrals/models/referrals.model"
@@ -222,6 +223,7 @@ const PlayerReferrals = reatomComponent(({ ctx }) => {
         if (!link) return
 
         await navigator.clipboard.writeText(referralLinkUrl(link.token))
+        track("referral:copy")
         toast.success(translate["home.referrals.copied"]())
       } catch {
         toast.error(translate["home.referrals.failed"]())

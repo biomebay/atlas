@@ -9,6 +9,7 @@ import { tv, type VariantProps } from "tailwind-variants"
 import { Button } from "@/shared/ui/button"
 import { createLink } from "@/shared/components/config/link/link.model"
 import { getCurrencies } from "@/shared/models/shared.model"
+import { track } from "@/shared/lib/umami"
 import { translate } from "@/shared/locales/helpers"
 
 const buyButtonVariants = tv({
@@ -114,7 +115,10 @@ export const ItemSelectToCart = reatomComponent<Pick<StoreItemProps, "id">>(({ c
     <Button
       className={buyButtonVariants({ variant })}
       disabled={isLoading}
-      onClick={() => cart.toggle(ctx, id)}
+      onClick={() => {
+        if (!isInCart) track("store:cart_add", { item: id })
+        cart.toggle(ctx, id)
+      }}
       withSpinner={true}
       isLoading={isLoading}
     >

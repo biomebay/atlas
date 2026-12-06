@@ -3,6 +3,7 @@ import { Link } from "@/shared/components/link"
 import { Typography } from "@/shared/ui/typography"
 import { sectionVariant } from "@/shared/styles/variants"
 import { getStaticObject } from "@/shared/lib/helpers"
+import { track } from "@/shared/lib/umami"
 import { translate } from "@/shared/locales/helpers"
 import { BlockControls, BlockSubtitle, BlockTitle, useBlockHidden } from "@/shared/components/edit/section-block"
 
@@ -59,6 +60,7 @@ export const SocialsSection = () => {
                   href={item.href}
                   target="_blank"
                   rel="noreferrer"
+                  onClick={() => track("cta:social", { network: item.name.toLowerCase(), from: "socials" })}
                   class="group flex flex-col gap-3 transparent-achievement-panel bg-black/40 p-4
                   backdrop-blur-sm"
                 >

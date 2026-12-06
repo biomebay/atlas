@@ -4,6 +4,7 @@ import { Button } from "@/shared/ui/button"
 import { Typography } from "@/shared/ui/typography"
 import { sectionVariant, sectionVariantChild } from "@/shared/styles/variants"
 import { getStaticObject } from "@/shared/lib/helpers"
+import { track } from "@/shared/lib/umami"
 import { translate } from "@/shared/locales/helpers"
 import { BlockControls, BlockSubtitle, BlockTitle, useBlockHidden } from "@/shared/components/edit/section-block"
 
@@ -57,7 +58,7 @@ export const HeroSection = () => {
             </div>
             <div class="flex w-full flex-col items-stretch gap-2 pt-1
             sm:flex-row sm:items-center">
-              <Link href="/start" class="w-full sm:w-auto">
+              <Link href="/start" class="w-full sm:w-auto" onClick={() => track("cta:start", { placement: "hero" })}>
                 <Button class="w-full px-8 py-1 sm:py-1">
                   <Typography color="white" class="text-nowrap text-sm sm:text-base text-shadow-xl">
                     {translate["welcome.action-text"]()}

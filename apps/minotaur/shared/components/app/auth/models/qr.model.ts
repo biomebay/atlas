@@ -9,6 +9,7 @@ import { env } from "@/shared/env";
 import { logError } from "@/shared/lib/log";
 import { pageState } from "@/shared/models/page-context.model";
 import { getNextPath, goAfterAuth } from "@/shared/lib/auth-redirect";
+import { track } from "@/shared/lib/umami";
 import { sound } from "@/shared/models/sounds.model";
 import { getVisitorId } from "./visitor.model";
 
@@ -74,6 +75,7 @@ export const qrLogin = atom(null, "qrLogin").pipe(
       name: `${name}.createSession`,
       onFulfill: (ctx) => {
         sound.play(ctx, "success")
+        track("auth:login", { method: "qr" })
         goAfterAuth(getNextPath(ctx.get(pageState.urlParsed)?.search))
       },
       onReject: (ctx, e) => {

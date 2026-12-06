@@ -6,6 +6,7 @@ import { EditableText } from "@/shared/components/edit/editable-text"
 import { siteEdit, type EditServer } from "@/shared/models/site-edit.model"
 import { openAssetPicker } from "@/shared/models/storage.model"
 import { getStaticAsset } from "@/shared/lib/helpers"
+import { track } from "@/shared/lib/umami"
 import { translate } from "@/shared/locales/helpers"
 import { reatomComponent } from "@/shared/lib/reatom"
 import { ServerStatusBadge } from "./server-status-badge"
@@ -170,7 +171,11 @@ export const ServerSection = reatomComponent<{ server: EditServer, editing: bool
           <Show
             when={isComingSoon()}
             fallback={
-              <Link href="/start" class="w-full sm:w-auto">
+              <Link
+                href="/start"
+                class="w-full sm:w-auto"
+                onClick={() => track("server:play", { server: server.id })}
+              >
                 <Button class="w-full px-5 py-1 sm:w-auto">
                   <Typography color="white" class="text-sm font-semibold">{translate["servers.play"]()}</Typography>
                 </Button>

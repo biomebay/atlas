@@ -6,6 +6,7 @@ import { Link } from "@/shared/components/link";
 import { sectionVariantChild } from "@/shared/styles/variants";
 import { env } from "@/shared/env";
 import { getLauncherDownloadUrl, getStaticObject } from "@/shared/lib/helpers";
+import { track } from "@/shared/lib/umami";
 import { translate } from "@/shared/locales/helpers";
 import { serverStatus } from "@/shared/models/server-status.model";
 import { reatomComponent } from "@/shared/lib/reatom";
@@ -105,6 +106,7 @@ export const JoinSection = reatomComponent(({ ctx }) => {
                           href={step.href}
                           target="_blank"
                           rel="noreferrer"
+                          onClick={() => track("cta:register", { from: "join" })}
                           class="underline-offset-4 hover:underline"
                         >
                           {step.title}
@@ -133,6 +135,7 @@ export const JoinSection = reatomComponent(({ ctx }) => {
               href={WINDOWS_URL}
               target="_blank"
               rel="noreferrer"
+              onClick={() => track("cta:download", { platform: "windows", from: "join" })}
               class="w-full sm:w-auto"
             >
               <Button class="w-full sm:w-auto">

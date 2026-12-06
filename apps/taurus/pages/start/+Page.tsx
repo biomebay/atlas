@@ -4,6 +4,7 @@ import { MainWrapperPage } from "@/shared/ui/main-wrapper";
 import { Typography } from "@/shared/ui/typography";
 import { tv } from "tailwind-variants";
 import { getLauncherDownloadUrl, getStaticObject } from "@/shared/lib/helpers";
+import { track } from "@/shared/lib/umami";
 import { env } from "@/shared/env";
 import { translate } from "@/shared/locales/helpers";
 import { useAtomAccessor } from "@/shared/lib/utils";
@@ -73,6 +74,7 @@ export default function Page() {
                 <Typography color="white" class="text-md md:text-xl lg:text-2xl">
                   <a
                     href={`${APP_URL}/auth`}
+                    onClick={() => track("cta:register", { from: "start" })}
                     class="text-green text-shadow-lg hover:underline-offset-8 hover:underline"
                   >
                     {translate["start.template.register"]()}
@@ -105,6 +107,7 @@ export default function Page() {
                       target="_blank"
                       rel="noreferrer"
                       href={WINDOWS_URL}
+                      onClick={() => track("cta:download", { platform: "windows", from: "start" })}
                       class="flex justify-center items-center button px-4 py-1"
                     >
                       <Typography class="text-nowrap">

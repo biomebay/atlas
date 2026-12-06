@@ -10,6 +10,7 @@ import { translate } from "@/shared/locales/helpers";
 import { cartState, EMPTY_CART_PRICE } from "./store-cart.model";
 import { balance } from "../../wallet/models/balance.model";
 import { sound } from "@/shared/models/sounds.model";
+import { track } from "@/shared/lib/umami";
 
 const getOrderErrorMessage = (message: string) => {
   switch (message.toLowerCase()) {
@@ -45,6 +46,16 @@ export const order = atom(null, "order").pipe(
         if (res.skipped && res.skipped.length > 0) {
           toast.info(translate["store.orders.skipped"]({ count: res.skipped.length }))
         }
+
+        const price = ctx.get(cartState.price)
+        const items = ctx.get(cartState.data).length
+
+        track("store:order_paid", {
+          items,
+          belkoin: price.BELKOIN,
+          charism: price.CHARISM,
+          server: price.server || null,
+        })
 
         sound.play(ctx, res.skipped?.length ? "info" : "success")
 
