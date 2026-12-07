@@ -115,7 +115,7 @@ const FilterPanel = reatomComponent<{ showTitle?: boolean }>(({ ctx, showTitle =
   )
 }, "SearchFilterPanel")
 
-const SearchAside = () => (
+export const SearchAside = () => (
   <aside className="hidden lg:sticky lg:top-4 lg:flex lg:max-h-[calc(100dvh-2rem)] lg:shrink-0">
     <div className="w-full rounded-xl bg-neutral-900 p-3">
       <div className={scrollableVariant({ className: "max-h-[calc(100dvh-4rem)] overflow-y-auto pr-1" })}>
@@ -249,7 +249,7 @@ const SearchResults = reatomComponent(({ ctx }) => {
   )
 }, "SearchResults")
 
-const SearchInput = reatomComponent(({ ctx }) => {
+export const SearchInput = reatomComponent(({ ctx }) => {
   const query = ctx.spy(searchQuery)
 
   return (
@@ -371,7 +371,7 @@ const SearchError = reatomComponent(({ ctx }) => (
   </div>
 ), "SearchError")
 
-const SearchBody = reatomComponent(({ ctx }) => {
+export const SearchBody = reatomComponent(({ ctx }) => {
   const term = ctx.spy(searchQuery).trim()
 
   if (term.length === 0) return <SearchHint />
@@ -380,7 +380,7 @@ const SearchBody = reatomComponent(({ ctx }) => {
   return <SearchResults />
 }, "SearchBody")
 
-const MobileFilters = reatomComponent(({ ctx }) => {
+export const MobileFilters = reatomComponent(({ ctx }) => {
   const group = ctx.spy(searchGroup)
 
   return (
@@ -405,17 +405,3 @@ const MobileFilters = reatomComponent(({ ctx }) => {
     </details>
   )
 }, "SearchMobileFilters")
-
-export const Search = () => (
-  <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 py-6">
-    <Typography className="text-3xl font-semibold">{translate["search.title"]()}</Typography>
-    <div className="grid gap-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:items-start">
-      <SearchAside />
-      <div className="flex min-w-0 flex-col gap-3">
-        <MobileFilters />
-        <SearchInput />
-        <SearchBody />
-      </div>
-    </div>
-  </div>
-)

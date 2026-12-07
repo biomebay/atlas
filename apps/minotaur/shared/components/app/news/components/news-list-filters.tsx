@@ -2,6 +2,7 @@ import { reatomComponent } from "@reatom/npm-react"
 import { Button } from "@/shared/ui/button"
 import { Input } from "@/shared/ui/input"
 import { Icon } from "@/shared/ui/icon"
+import { Toolbar, ToolbarActions, ToolbarSelect } from "@/shared/ui/toolbar"
 import { translate } from "@/shared/locales/helpers"
 import { news, newsState } from "../models/news-list.model"
 
@@ -23,63 +24,49 @@ const NewsFilterSearch = reatomComponent(({ ctx }) => {
         maxLength={1024}
       />
       {query.length > 0 && (
-        <button
+        <Button
           type="button"
+          size="headless"
           onClick={() => {
             newsState.filters.searchQuery(ctx, "")
-            news.reset(ctx)
-            news.refetchAll(ctx)
+            news.applyFilters(ctx)
           }}
           aria-label={translate["news.search.clear"]()}
           className="absolute right-2 z-1 flex size-7 items-center justify-center rounded-lg
             text-neutral-400 duration-150 hover:bg-neutral-700 hover:text-neutral-100"
         >
           <Icon name="sprite:x" className="size-3.5" />
-        </button>
+        </Button>
       )}
     </div>
   )
 }, "NewsFilterSearch")
 
-const SortChip = ({ active, children, onClick, disabled }: {
-  active: boolean
-  children: React.ReactNode
-  onClick: () => void
-  disabled?: boolean
-}) => (
-  <Button
-    background={active ? "default" : "compound"}
-    aria-pressed={active}
-    disabled={disabled}
-    onClick={onClick}
-    className={`h-10 rounded-xl px-3 text-sm font-semibold duration-150
-      ${active ? "bg-neutral-800 text-neutral-50" : "text-neutral-400 hover:text-neutral-100"}`}
-  >
-    {children}
-  </Button>
-)
-
 const NewsFilterSort = reatomComponent(({ ctx }) => {
   const asc = ctx.spy(newsState.filters.asc)
-  const pending = ctx.spy(news.fetch.statusesAtom).isPending
+
+  const items = [
+    { value: "new", label: translate["news.sort.new"]() },
+    { value: "old", label: translate["news.sort.old"]() },
+  ]
 
   return (
-    <div className="flex items-center gap-1">
-      <SortChip active={!asc} disabled={pending} onClick={() => newsState.filters.asc(ctx, false)}>
-        {translate["news.sort.new"]()}
-      </SortChip>
-      <SortChip active={asc} disabled={pending} onClick={() => newsState.filters.asc(ctx, true)}>
-        {translate["news.sort.old"]()}
-      </SortChip>
-    </div>
+    <ToolbarSelect
+      label={translate["news.sort.label"]()}
+      items={items}
+      value={[asc ? "old" : "new"]}
+      onValueChange={(value) => newsState.filters.asc(ctx, value === "old")}
+    />
   )
 }, "NewsFilterSort")
 
 export const NewsFilters = () => {
   return (
-    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <Toolbar>
       <NewsFilterSearch />
-      <NewsFilterSort />
-    </div>
+      <ToolbarActions>
+        <NewsFilterSort />
+      </ToolbarActions>
+    </Toolbar>
   )
 }

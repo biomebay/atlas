@@ -54,10 +54,9 @@ function buildMetadataHead({ title, nickname, description, image, url }: ReturnT
 }
 
 export async function data(pageCtx: PageContextServer) {
-  const config = useConfig();
-
   logRouting(pageCtx.urlPathname, "data");
 
+  const config = useConfig();
   const ctx = createCtx()
   const result = await player.init(ctx, pageCtx)
   const metaValues = buildMetadataValues(ctx, result, pageCtx);

@@ -283,7 +283,7 @@ const SkinMainHead = reatomComponent(({ ctx }) => {
 
 const skinControlVariants = tv({
   base: `flex items-center justify-center cursor-pointer
-    border border-neutral-800 rounded-xl min-w-10 min-h-10 h-10 w-10`,
+    border border-neutral-800 rounded-xl min-w-10 min-h-10 h-10 w-10 p-0!`,
   variants: {
     variant: {
       default: "bg-transparent",
@@ -592,7 +592,7 @@ const SkinSetButton = reatomComponent<{ layout?: SkinControlLayout }>(({ ctx, la
 
   return (
     <Button
-      className={skinControlVariants({ variant: "default", className: "p-0 hover:bg-neutral-800" })}
+      className={skinControlVariants({ variant: "default" })}
       onClick={() => skins.control.set(ctx)}
       disabled={ctx.spy(skins.control.set.statusesAtom).isPending}
       aria-label={translate["player.skin.select"]()}

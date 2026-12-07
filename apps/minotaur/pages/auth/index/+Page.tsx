@@ -46,19 +46,18 @@ const page = createPageModel({
 
 const AuthScreen = reatomComponent(({ ctx }) => {
   const token = ctx.spy(authState.searchParams)["callback_query"];
-
-  return (
-    <div className="grid w-full gap-4 pt-8 lg:pt-16 lg:grid-cols-[1fr_32rem] lg:gap-6 lg:items-start">
-      <AuthBrand />
-      <div className="w-full">
-        {token ? <LinkAccept token={token} /> : <Auth />}
-      </div>
-    </div>
-  )
+  return token ? <LinkAccept token={token} /> : <Auth />
 }, "AuthScreen")
 
 export default function Page() {
   useAtom(page.dataAtom);
 
-  return <AuthScreen />;
+  return (
+    <div className="grid w-full gap-4 pt-4 lg:pt-16 lg:grid-cols-[1fr_32rem] lg:gap-6 lg:items-start">
+      <AuthBrand />
+      <div className="w-full">
+        <AuthScreen />
+      </div>
+    </div>
+  )
 }

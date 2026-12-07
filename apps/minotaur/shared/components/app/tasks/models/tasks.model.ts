@@ -1,5 +1,6 @@
 import { atom, reatomAsync, withAbort, withDataAtom, withErrorAtom, withStatusesAtom } from "@reatom/framework"
 import { client } from "@/shared/lib/client-wrapper"
+import { dayjs } from "@/shared/lib/dayjs"
 import { logError } from "@/shared/lib/log"
 
 export type TasksPayload = ExtractApiData<"getServerTaskList">["data"]
@@ -31,7 +32,6 @@ export const tasksFetch = reatomAsync(async (ctx) => {
   withErrorAtom(),
 )
 
-/** Next page, appended without duplicates; the API is cursor-paginated. */
 export const tasksMore = reatomAsync(async (ctx) => {
   const cursor = ctx.get(tasksFetch.dataAtom)?.meta.endCursor
   if (!cursor) return null
@@ -56,3 +56,28 @@ export const tasksMore = reatomAsync(async (ctx) => {
   withStatusesAtom(),
   withErrorAtom(),
 )
+
+export const tasksListAtom = atom((ctx) => {
+  const payload = ctx.spy(tasksFetch.dataAtom)
+  const query = ctx.spy(taskSearch).trim().toLowerCase()
+  const currency = ctx.spy(taskCurrency)
+  const sort = ctx.spy(taskSort)
+
+  const data = (payload?.data ?? [])
+    .filter((task) => currency === "ALL" || task.reward_currency === currency)
+    .filter((task) => !query
+      || task.title.toLowerCase().includes(query)
+      || task.description.toLowerCase().includes(query))
+
+  return sort === "reward"
+    ? data.sort((left, right) => right.reward_value - left.reward_value)
+    : data.sort((left, right) => dayjs(right.created_at).valueOf() - dayjs(left.created_at).valueOf())
+}, "tasks.list")
+
+export const tasksFirstLoadingAtom = atom((ctx) =>
+  ctx.spy(tasksFetch.statusesAtom).isPending && !ctx.spy(tasksFetch.dataAtom)
+, "tasks.firstLoading")
+
+export const tasksHasAnyAtom = atom((ctx) =>
+  (ctx.spy(tasksFetch.dataAtom)?.data.length ?? 0) > 0
+, "tasks.hasAny")

@@ -19,9 +19,16 @@ export function getNextPath(search: Record<string, string | undefined> | null | 
 	return isSafeNextPath(value) ? value : null;
 }
 
+/** Adds a validated `next` query to an auth screen such as `/auth` or `/auth/forgot`. */
+export function withAuthNext(base: string, path: string | null | undefined): string {
+	if (!isSafeNextPath(path)) return base;
+
+	const separator = base.includes("?") ? "&" : "?";
+	return `${base}${separator}next=${encodeURIComponent(path)}`;
+}
+
 export function buildAuthRedirect(pathname: string, searchOriginal: string | null | undefined): string {
-	const next = `${pathname}${searchOriginal ?? ""}`;
-	return `/auth?next=${encodeURIComponent(next)}`;
+	return withAuthNext("/auth", `${pathname}${searchOriginal ?? ""}`);
 }
 
 /** Full server navigation: Reatom data is rebuilt from the new page context. */

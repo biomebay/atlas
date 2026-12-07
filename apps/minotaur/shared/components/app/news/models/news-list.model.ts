@@ -29,8 +29,7 @@ export const newsState = atom(null, "newsState").pipe(
             onChangeEvent: action(async (ctx, e: React.ChangeEvent<HTMLInputElement>) => {
               newsState.filters.searchQuery(ctx, e.target.value);
               await ctx.schedule(() => sleep(DEFAULT_SOFT_DELAY))
-              news.reset(ctx)
-              news.refetchAll(ctx)
+              news.applyFilters(ctx)
             }, `${name}.onChangeEvent`).pipe(
               withConcurrency()
             )
@@ -44,6 +43,12 @@ export const newsState = atom(null, "newsState").pipe(
 
 export const news = atom(null, "news").pipe(
   withAssign((_, name) => ({
+    applyFilters: action((ctx) => {
+      batch(ctx, () => {
+        news.reset(ctx)
+        news.refetchAll(ctx)
+      })
+    }, `${name}.applyFilters`),
     reset: action((ctx) => {
       news.fetch.abort(ctx)
       news.fetch.cacheAtom.reset(ctx)
@@ -105,13 +110,12 @@ export const news = atom(null, "news").pipe(
 )
 
 newsState.filters.asc.onChange((ctx) => {
-  news.reset(ctx)
-  news.refetchAll(ctx)
+  news.applyFilters(ctx)
 })
 newsStateInView.onChange((ctx, state) => state && news.onIsViewEvent(ctx))
 
 export const newsNotFoundTitleAtom = atom((ctx) => {
-  const data = ctx.get(newsState.filters.searchQuery)
+  const data = ctx.spy(newsState.filters.searchQuery)
   if (data) return translate["news.search-empty"]({ query: data })
   return translate["news.empty"]()
 })

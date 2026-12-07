@@ -3,7 +3,6 @@ import { useAtom } from "@reatom/npm-react";
 import { atom, type Ctx } from "@reatom/framework";
 import { player } from "@/shared/components/app/player/models/player.model";
 import { createPageModel } from "@/shared/lib/events";
-import { usePageContext } from "vike-react/usePageContext";
 import { PlayerRates } from "@/shared/components/app/player/components/rates";
 
 const lastNicknameAtom = atom<string | null>(null, "player-rates.lastNickname")
@@ -38,7 +37,6 @@ const page = createPageModel({
 
 export default function Page() {
   useAtom(page.dataAtom)
-  const nickname = usePageContext().routeParams.nickname;
 
-  return <PlayerRates nickname={nickname} />
+  return <PlayerRates />
 }

@@ -4,10 +4,11 @@ import { Icon } from "@/shared/ui/icon"
 import { tv } from "tailwind-variants"
 import {
   isIdentityAtom, player,
-  playerState, wrapAsClientSideAtom, type PlayerRatePayload
+  playerState, type PlayerRatePayload
 } from "../models/player.model"
 import { navigate } from "vike/client/router"
 import { Skeleton } from "@/shared/ui/skeleton"
+import { pageState } from "@/shared/models/page-context.model"
 
 const rateButtonVariant = tv({
   slots: {
@@ -77,8 +78,9 @@ const RateButton = reatomComponent<RateButtonProps>(({ ctx, count, nickname, isR
 export const Rate = reatomComponent(({ ctx }) => {
   const nickname = ctx.spy(playerState.nickname);
 
-  const isLoading = ctx.spy(wrapAsClientSideAtom(!nickname))
-  if (isLoading) return <Skeleton className="h-10 w-24" />
+  if (ctx.spy(pageState.isClientside) && !nickname) {
+    return <Skeleton className="h-10 w-24" />
+  }
 
   const rate = ctx.spy(playerState.rate)
   if (!rate || !nickname) return null;

@@ -4,23 +4,23 @@ import { Button } from "@/shared/ui/button"
 import { Typography } from "@/shared/ui/typography"
 import { Avatar } from "@/shared/ui/avatar"
 import { ErrorBlock } from "@/shared/ui/error-block"
-import { PageLoader } from "@/shared/ui/page-loader"
+import { Skeleton } from "@/shared/ui/skeleton"
 import { Link } from "@/shared/components/config/link/link"
 import { createLink } from "@/shared/components/config/link/link.model"
-import { isEmptyArray } from "@/shared/lib/utils"
 import { dayjs } from "@/shared/lib/dayjs"
 import { translate } from "@/shared/locales/helpers"
+import { getLocale } from "@/paraglide/runtime"
 import {
   news, newsAllDataArrAtom, newsNotFoundTitleAtom, newsState,
 } from "../models/news-list.model"
 import type { PublicNewsSingle } from "../models/news.model"
 
 const formatDate = (value: string) => dayjs(value).format("D MMM YYYY")
-const formatViews = (value: number) => new Intl.NumberFormat("ru-RU").format(value)
+const formatViews = (value: number) => new Intl.NumberFormat(getLocale()).format(value)
 
 const countLabel = (count: number) => {
-  const form = new Intl.PluralRules("ru").select(count) as "one" | "few" | "many"
-  const key = `news.count.${form}` as keyof typeof translate
+  const form = new Intl.PluralRules(getLocale()).select(count)
+  const key = `news.count.${form === "one" || form === "few" ? form : "many"}` as keyof typeof translate
 
   return (translate[key] as unknown as (params: { count: number }) => string)({ count })
 }
@@ -128,8 +128,7 @@ const NewsEmpty = reatomComponent(({ ctx }) => {
           className="h-9 px-4 text-sm font-semibold"
           onClick={() => {
             newsState.filters.searchQuery(ctx, "")
-            news.reset(ctx)
-            news.refetchAll(ctx)
+            news.applyFilters(ctx)
           }}
         >
           {translate["news.reset"]()}
@@ -138,6 +137,39 @@ const NewsEmpty = reatomComponent(({ ctx }) => {
     </div>
   )
 }, "NewsEmpty")
+
+const NewsTileSkeleton = () => (
+  <div className="flex flex-col overflow-hidden rounded-xl bg-neutral-900">
+    <Skeleton className="aspect-[16/9] w-full rounded-none" />
+    <div className="flex flex-1 flex-col gap-2 p-4">
+      <Skeleton className="h-3 w-32" />
+      <Skeleton className="h-5 w-4/5" />
+      <Skeleton className="h-4 w-full" />
+      <Skeleton className="h-4 w-2/3" />
+      <Skeleton className="mt-auto h-4 w-24" />
+    </div>
+  </div>
+)
+
+const NewsListSkeleton = () => (
+  <div className="flex flex-col gap-4">
+    <div className="grid overflow-hidden rounded-xl bg-neutral-900 lg:h-80 lg:grid-cols-[1.15fr_1fr]">
+      <Skeleton className="aspect-[16/9] w-full rounded-none lg:aspect-auto lg:h-full" />
+      <div className="flex flex-col justify-between gap-5 p-5 sm:p-6">
+        <div className="flex flex-col gap-3">
+          <Skeleton className="h-3 w-32" />
+          <Skeleton className="h-8 w-3/4" />
+          <Skeleton className="h-4 w-full" />
+          <Skeleton className="h-4 w-5/6" />
+        </div>
+        <Skeleton className="h-10 w-32 rounded-xl" />
+      </div>
+    </div>
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      {Array.from({ length: 3 }).map((_, idx) => <NewsTileSkeleton key={idx} />)}
+    </div>
+  </div>
+)
 
 export const NewsHeader = reatomComponent(({ ctx }) => {
   const data = ctx.spy(newsAllDataArrAtom)
@@ -159,13 +191,13 @@ export const NewsHeader = reatomComponent(({ ctx }) => {
 }, "NewsHeader")
 
 export const NewsList = reatomComponent(({ ctx }) => {
-  if (ctx.spy(news.fetch.statusesAtom).isFirstPending) return <PageLoader />
-
+  const pending = ctx.spy(news.fetch.statusesAtom).isPending
   const error = ctx.spy(news.fetch.errorAtom)
-  if (error) return <ErrorBlock title={error.message} />
-
   const data = ctx.spy(newsAllDataArrAtom)
-  if (!data || isEmptyArray(data)) return <NewsEmpty />
+
+  if (error) return <ErrorBlock title={error.message} />
+  if (pending && data.length === 0) return <NewsListSkeleton />
+  if (data.length === 0) return <NewsEmpty />
 
   const [featured, ...rest] = data
 

@@ -9,7 +9,10 @@ vi.mock("../../auth/models/logout.model", () => ({
   logout: { withConfirm: vi.fn(), exec: { statusesAtom: { isPending: false } } },
 }))
 
-import { createHeaderLinks, createMenuActions, headerUserMenuIsOpenAtom } from "./navigation.model"
+import {
+  createHeaderLinks, createHeaderMenuLinks, createMenuActions,
+  createMobileNavigationLinks, headerUserMenuIsOpenAtom,
+} from "./navigation.model"
 import { settingsState } from "../../settings/models/settings.model"
 
 describe("settings menu action", () => {
@@ -29,5 +32,28 @@ describe("ranks navigation", () => {
   it("shows the ranks link only for authorized players", () => {
     expect(createHeaderLinks(false).some((link) => link.href === "/ranks")).toBe(false)
     expect(createHeaderLinks(true).some((link) => link.href === "/ranks")).toBe(true)
+  })
+})
+
+describe("mobile navigation", () => {
+  it("keeps four entries and puts the menu last", () => {
+    const links = createMobileNavigationLinks()
+
+    expect(links.map((link) => link.href)).toEqual(["/", "/ratings", "/store", "/menu"])
+    expect(links.at(-1)?.icon).toBe("sprite:menu-2")
+  })
+})
+
+describe("user menu links", () => {
+  it("puts search first in the existing list", () => {
+    const links = createHeaderMenuLinks()
+
+    expect(links[0]).toMatchObject({ href: "/search", type: "default" })
+  })
+
+  it("keeps territories in the list without permission gating", () => {
+    const links = createHeaderMenuLinks()
+
+    expect(links.find((link) => link.href === "/lands")?.type).toBe("default")
   })
 })

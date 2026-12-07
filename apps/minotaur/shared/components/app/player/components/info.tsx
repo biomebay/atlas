@@ -1,12 +1,13 @@
 import { reatomComponent } from "@reatom/npm-react";
-import { Rate } from "./rate";
-import { playerState, wrapAsClientSideAtom } from "../models/player.model";
+import { playerState } from "../models/player.model";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { translate } from "@/shared/locales/helpers";
 import {
   getPlayerGroupMeta,
   UNKNOWN_PLAYER_GROUP_COLOR,
 } from "@/shared/components/app/player/groups";
+import { pageState } from "@/shared/models/page-context.model";
+import { Rate } from "./rate";
 
 type Player = ExtractApiData<"getServerPlayerByNickname">["data"]
 
@@ -38,7 +39,7 @@ const PlayerTags = reatomComponent(({ ctx }) => {
 
 export const PlayerInfo = reatomComponent(({ ctx }) => {
   const nickname = ctx.spy(playerState.nickname);
-  const isLoading = ctx.spy(wrapAsClientSideAtom(!nickname));
+  const isLoading = ctx.spy(pageState.isClientside) && !nickname
 
   return (
     <div className="flex justify-between h-full items-center w-full">

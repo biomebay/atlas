@@ -21,7 +21,7 @@ export default function Page() {
   useAtom(page.dataAtom);
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 py-6 px-4">
+    <div className="flex flex-col gap-6 w-full">
       <PageHeaderImage img={newsImage} />
       <NewsHeader />
       <NewsFilters />

@@ -1,10 +1,14 @@
 import { useAtom } from "@reatom/npm-react"
 import { createPageModel } from "@/shared/lib/events"
 import { pageState } from "@/shared/models/page-context.model"
-import { Search } from "@/shared/components/app/search/search"
+import {
+  MobileFilters, SearchAside, SearchBody, SearchInput
+} from "@/shared/components/app/search/search"
 import {
   applySearchParams, initSearch, searchGroup, searchMore, searchQuery, searchResults, syncSearch,
 } from "@/shared/components/app/search/search.model"
+import { Typography } from "@/shared/ui/typography"
+import { translate } from "@/shared/locales/helpers"
 
 const page = createPageModel({
   name: "search",
@@ -38,8 +42,16 @@ export default function Page() {
   useAtom(page.dataAtom)
 
   return (
-    <div className="w-full px-4">
-      <Search />
+    <div className="flex w-full flex-col gap-6">
+      <Typography className="text-3xl font-semibold">{translate["search.title"]()}</Typography>
+      <div className="grid gap-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:items-start">
+        <SearchAside />
+        <div className="flex min-w-0 flex-col gap-3">
+          <MobileFilters />
+          <SearchInput />
+          <SearchBody />
+        </div>
+      </div>
     </div>
   )
 }

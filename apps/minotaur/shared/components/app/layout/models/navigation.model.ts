@@ -48,6 +48,33 @@ export const createHeaderLinks = (isAuthed = false): HeaderLink[] => ([
   }
 ] as HeaderLink[]).filter((link) => !link.authedOnly || isAuthed)
 
+export const createMobileNavigationLinks = (): HeaderLink[] => [
+  {
+    title: translate["shared.header.links.main.value"](),
+    icon: "sprite:category",
+    label: translate["shared.header.links.main.label"](),
+    href: "/"
+  },
+  {
+    title: translate["shared.header.links.ratings.value"](),
+    icon: "sprite:stars",
+    label: translate["shared.header.links.ratings.value"](),
+    href: "/ratings"
+  },
+  {
+    title: translate["shared.header.links.store.value"](),
+    icon: "sprite:basket",
+    label: translate["shared.header.links.store.value"](),
+    href: "/store"
+  },
+  {
+    title: translate["shared.header.links.menu.value"](),
+    icon: "sprite:menu-2",
+    label: translate["shared.header.links.menu.label"](),
+    href: "/menu"
+  }
+]
+
 export type MenuLink = {
   title: string,
   type: "default" | "privated",
@@ -55,6 +82,11 @@ export type MenuLink = {
   href: string
 }
 export const createHeaderMenuLinks = (): MenuLink[] => [
+  {
+    title: translate["search.title"](),
+    type: "default",
+    href: "/search",
+  },
   {
     title: translate["shared.header.menu.cart"](),
     type: "default",
@@ -79,6 +111,11 @@ export const createHeaderMenuLinks = (): MenuLink[] => [
     title: translate["shared.header.menu.ranks"](),
     type: "default",
     href: "/ranks",
+  },
+  {
+    title: translate["lands.title"](),
+    type: "default",
+    href: "/lands",
   },
   {
     title: translate["shared.header.menu.private"](),

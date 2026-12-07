@@ -35,11 +35,11 @@ export function SiteFooter({ logo, columns, warning, socials, className, linkCom
 		<footer
 			className={cn(
 				`mt-auto flex h-full min-h-0 w-full items-center rounded-t-xl justify-center border-t border-green-700/30
-        bg-gradient-to-br from-green-900/50 via-green-900/40 to-green-950/40 p-3 text-neutral-100 lg:min-h-40 lg:p-4`,
+        bg-gradient-to-br from-green-900/50 via-green-900/40 to-green-950/40 p-2 text-neutral-100 lg:min-h-40 lg:p-4`,
 				className,
 			)}
 		>
-			<div className="flex h-full w-full max-w-[clamp(420px,80vw,1200px)] flex-col items-center justify-center gap-4 px-2 sm:px-0">
+			<div className="flex h-full w-full max-w-[clamp(420px,80vw,1200px)] flex-col items-center justify-center gap-4 sm:px-0">
 				<div className="flex h-full w-full flex-col justify-between gap-4 lg:flex-row lg:items-start">
 					<div className="flex h-full w-full flex-col items-start gap-4 lg:w-1/3">
 						{logo}

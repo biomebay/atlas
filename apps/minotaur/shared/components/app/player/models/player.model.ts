@@ -14,6 +14,7 @@ import type { PageContextServer } from "vike/types"
 import { redirect } from "vike/abort"
 import { pageState } from "@/shared/models/page-context.model"
 import { getNotExistUrlByEntity } from "@/shared/lib/helpers"
+import { buildAuthRedirect } from "@/shared/lib/auth-redirect"
 import { buildPlayerTags, sortPlayerGroups } from "../groups"
 
 export const PLAYER_RATE_DATA_KEY = "playerRateState.data";
@@ -89,7 +90,10 @@ export const player = atom(null, "player").pipe(
           if (ctx.get(isIdentityAtom)) return;
 
           if (!ctx.get(userState.isAuthed)) {
-            ctx.schedule(() => navigate("/auth"));
+            const urlParsed = ctx.get(pageState.urlParsed)
+            const redirect = buildAuthRedirect(urlParsed?.pathname ?? "/", urlParsed?.searchOriginal)
+
+            ctx.schedule(() => navigate(redirect));
             return;
           }
 
@@ -164,7 +168,3 @@ export const isIdentityAtom = atom<boolean>((ctx) => {
 export async function getPlayer(nickname: string, init: RequestInit) {
   return client.get("/server/player/{nickname}", { ...init, params: { path: { nickname } } })
 }
-
-export const wrapAsClientSideAtom = (condition: boolean) => atom((ctx) =>
-  ctx.spy(pageState.isClientside) && condition
-)

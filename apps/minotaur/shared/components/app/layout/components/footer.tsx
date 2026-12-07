@@ -37,14 +37,14 @@ export const Footer = reatomComponent(({ ctx }) => {
     socials.push({
       label: translate["support.discord"](),
       href: data.discordHref,
-      icon: <Icon name="sprite:social-discord" className="size-[18px]" />,
+      icon: <Icon name="sprite:social-discord" className="size-4.5" />,
     })
   }
   if (data.telegramHref) {
     socials.push({
       label: translate["support.telegram"](),
       href: data.telegramHref,
-      icon: <Icon name="sprite:social-telegram" className="size-[18px]" />,
+      icon: <Icon name="sprite:social-telegram" className="size-4.5" />,
     })
   }
 

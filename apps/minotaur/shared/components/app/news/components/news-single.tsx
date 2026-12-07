@@ -121,6 +121,34 @@ const NewsSingleContent = ({ html }: { html: string }) => (
   />
 )
 
+export const NewsSingleHeader = reatomComponent(({ ctx }) => {
+  const data = ctx.spy(newsSingleState.data)
+  if (!data) return null;
+
+  return (
+    <div className="relative flex min-h-48 w-full items-end overflow-hidden
+      rounded-xl bg-neutral-900 sm:aspect-video sm:max-h-105">
+      {data.imageUrl && (
+        <img
+          src={data.imageUrl}
+          alt=""
+          width={1280}
+          height={720}
+          loading="eager"
+          className="absolute inset-0 size-full select-none object-cover
+            object-center"
+        />
+      )}
+      <div className="absolute inset-0 bg-linear-to-t from-neutral-950
+        via-neutral-950/50 to-neutral-950/10" />
+      <Typography className="relative z-1 max-w-4xl p-4 text-2xl font-semibold
+        leading-tight text-neutral-50 sm:p-6 sm:text-3xl">
+        {data.title}
+      </Typography>
+    </div>
+  )
+})
+
 export const NewsSingle = reatomComponent(({ ctx }) => {
   const data = ctx.spy(newsSingleState.data)
   if (!data) return null;
@@ -129,28 +157,9 @@ export const NewsSingle = reatomComponent(({ ctx }) => {
   const readingMinutes = getReadingMinutes(html)
 
   return (
-    <div className="flex flex-col gap-5 w-full h-full">
+    <div className="flex flex-col gap-4 w-full h-full">
       <NewsSingleBack />
-      <div className="relative flex min-h-48 w-full items-end overflow-hidden
-        rounded-xl bg-neutral-900 sm:aspect-video sm:max-h-105">
-        {data.imageUrl && (
-          <img
-            src={data.imageUrl}
-            alt=""
-            width={1280}
-            height={720}
-            loading="eager"
-            className="absolute inset-0 size-full select-none object-cover
-              object-center"
-          />
-        )}
-        <div className="absolute inset-0 bg-linear-to-t from-neutral-950
-          via-neutral-950/50 to-neutral-950/10" />
-        <Typography className="relative z-1 max-w-4xl p-4 text-2xl font-semibold
-          leading-tight text-neutral-50 sm:p-6 sm:text-3xl">
-          {data.title}
-        </Typography>
-      </div>
+      <NewsSingleHeader />
       <NewsSingleMeta data={data} readingMinutes={readingMinutes} />
       <article className="mx-auto flex w-full max-w-3xl flex-col gap-4">
         <NewsSingleContent html={html} />

@@ -161,8 +161,7 @@ const playerActivityCardClass = "flex flex-col gap-2 p-4"
 
 const PlayerActivitySkeleton = () => (
   <CardWithBorder className="w-full" contentClassName={playerActivityCardClass}>
-    <Skeleton className="h-8 w-24" />
-    <Skeleton className="h-6 w-36" />
+    <Skeleton className="h-7 w-24" />
   </CardWithBorder>
 )
 

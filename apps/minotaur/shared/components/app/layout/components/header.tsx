@@ -21,11 +21,16 @@ import { createListCollection, Select } from "@ark-ui/react/select";
 import { SelectItemIndicator, selectVariant } from "@/shared/ui/select";
 import { UserMenu } from "./header-menu";
 import { clsx } from "cnfast";
+import { pageState } from "@/shared/models/page-context.model";
+import { buildAuthRedirect } from "@/shared/lib/auth-redirect";
 
-const AuthorizeButton = () => {
+const AuthorizeButton = reatomComponent(({ ctx }) => {
+  const urlParsed = ctx.spy(pageState.urlParsed)
+  const href = buildAuthRedirect(urlParsed?.pathname ?? "/", urlParsed?.searchOriginal)
+
   return (
     <Link
-      href="/auth"
+      href={href}
       aria-label={translate["shared.header.authorizeTitle"]()}
       className="flex items-center justify-center
       font-semibold text-sm h-9 min-w-10 px-4 py-2 bg-green-700 rounded-xl"
@@ -33,34 +38,18 @@ const AuthorizeButton = () => {
       {translate["shared.header.authorizeTitle"]()}
     </Link>
   )
-}
+}, "AuthorizeButton")
 
 const syncCartTrigger = action((ctx) => (el: Nullable<HTMLAnchorElement>) => {
   if (!el) return;
-
   const sub = ctx.subscribe(cartState.isTriggered, (state) => {
     el.dataset.trigger = String(state)
   })
-
   return sub;
 })
 
-const SearchTrigger = () => {
-  return (
-    <Link
-      href="/search"
-      aria-label={translate["search.title"]()}
-      title={translate["search.title"]()}
-      className="hidden sm:flex items-center justify-center max-h-6 w-6 aspect-square
-        duration-150 font-semibold"
-    >
-      <Icon name="sprite:search" className="size-6 text-neutral-500" />
-    </Link>
-  )
-}
-
 const CartTrigger = reatomComponent(({ ctx }) => {
-  useUpdate((innerCtx) => cart.sync(innerCtx), [])
+  useUpdate(cart.sync, [])
 
   const showCartIcon = ctx.spy(showCartIconAtom)
   if (!showCartIcon) return null;
@@ -124,7 +113,7 @@ const LangSwitcher = reatomComponent(({ ctx }) => {
       </Select.Trigger>
       <Portal>
         <Select.Positioner>
-          <Select.Content className={selectVariant.content("min-w-50" )}>
+          <Select.Content className={selectVariant.content("min-w-50")}>
             <Select.ItemGroup className={selectVariant.itemGroup()}>
               {locales.map((locale) => (
                 <Select.Item
@@ -174,26 +163,31 @@ const LinkItem = ({ title, label, href }: HeaderLink) => {
 export const Header = reatomComponent<{ asCompact?: boolean }>(({
   ctx, asCompact = false
 }) => {
+  const links = createHeaderLinks(ctx.spy(userState.isAuthed));
+
   return (
     <div className="flex flex-col w-full border-b rounded-b-xl border-neutral-800 relative z-20">
       <div className="flex items-center justify-start w-full h-22 max-h-22 top-0">
-        <div className="flex items-center justify-between px-4 gap-2 sm:px-6 h-full w-full">
+        <div className="flex items-center justify-between px-2 gap-2 sm:px-6 h-full w-full">
           <div className="w-1/5 bg-transparent h-14 relative">
             <Logotype />
           </div>
           {!ctx.spy(appState.current.isMobile) && (
             <div className="flex w-3/5 justify-center items-center h-full text-neutral-400">
-              {createHeaderLinks(ctx.spy(userState.isAuthed)).map((link, idx) => <LinkItem key={idx} {...link} />)}
+              {links.map((link, idx) => (
+                <LinkItem key={idx} {...link} />
+              ))}
             </div>
           )}
           <div className="w-full md:w-1/5">
-            {asCompact ? <div /> : (
+            {!asCompact ? (
               <div className="flex gap-2 items-center w-full justify-end">
-                <SearchTrigger />
                 <CartTrigger />
                 <LangSwitcher />
                 <UserTrigger />
               </div>
+            ) : (
+              <div />
             )}
           </div>
         </div>

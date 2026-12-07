@@ -10,11 +10,10 @@ import { Typography } from "@/shared/ui/typography"
 import { currentUserState } from "@/shared/models/current-user/index.model"
 import { PLAYER_GROUPS } from "@/shared/components/app/player/groups"
 import { dayjs } from "@/shared/lib/dayjs"
-import { buildAuthRedirect } from "@/shared/lib/auth-redirect"
 import { getLocale } from "@/paraglide/runtime"
 import { translate } from "@/shared/locales/helpers"
 import {
-  currentRankAtom, isGrandfathered, isUnauthorizedAtom, nextRankAtom,
+  currentRankAtom, isGrandfathered, nextRankAtom,
   progressPercentAtom, rankProgress, ranksFetch, remainingSecondsAtom,
   type Rank, type RanksPayload,
 } from "../models/ranks.model"
@@ -81,11 +80,7 @@ const tierOf = (data: RanksPayload, key: RankKey): Rank => data.ranks.find((rank
   grantedAt: null,
 }
 
-const ProgressBar = ({ value, color, label }: {
-  value: number
-  color: string
-  label: string
-}) => (
+const ProgressBar = ({ value, color, label }: { value: number, color: string, label: string }) => (
   <div
     role="progressbar"
     aria-valuenow={value}
@@ -100,7 +95,6 @@ const ProgressBar = ({ value, color, label }: {
     />
   </div>
 )
-
 const RankBadge = ({ state }: { state: "earned" | "legacy" | "current" | "locked" }) => {
   const config = {
     earned: { label: "ranks.earned", className: "bg-green-500/10 text-green-300" },
@@ -115,11 +109,11 @@ const RankBadge = ({ state }: { state: "earned" | "legacy" | "current" | "locked
     </span>
   )
 }
-
 const PlayerPill = reatomComponent(({ ctx }) => {
   const user = ctx.spy(currentUserState)
+  if (!user) return null;
+
   const data = ctx.spy(ranksFetch.dataAtom)
-  if (!user) return null
 
   return (
     <div className="flex items-center gap-3 rounded-xl bg-neutral-900 px-3 py-2">
@@ -137,8 +131,7 @@ const PlayerPill = reatomComponent(({ ctx }) => {
     </div>
   )
 }, "RanksPlayerPill")
-
-const Hero = () => {
+export const Hero = () => {
   return (
     <div className="flex flex-wrap items-end justify-between gap-4">
       <div className="flex max-w-3xl flex-col gap-1.5">
@@ -150,14 +143,18 @@ const Hero = () => {
     </div>
   )
 }
-
 const CurrentRankCard = reatomComponent(({ ctx }) => {
+  if (ctx.spy(ranksFetch.statusesAtom).isFirstPending) {
+    return <Skeleton className="h-48 rounded-xl" />
+  }
+
   const data = ctx.spy(ranksFetch.dataAtom)
+  if (!data) return null
+
   const current = ctx.spy(currentRankAtom)
   const next = ctx.spy(nextRankAtom)
   const percent = ctx.spy(progressPercentAtom)
   const remaining = ctx.spy(remainingSecondsAtom)
-  if (!data) return null
 
   const legacy = current ? isGrandfathered(current, data.playtimeSeconds) : false
   const badge = current ? (legacy ? "legacy" : "earned") : null
@@ -213,12 +210,10 @@ const CurrentRankCard = reatomComponent(({ ctx }) => {
     </CardWithBorder>
   )
 }, "RanksCurrentCard")
-
-const TierCard = ({ data, rankKey, currentKey }: {
-  data: RanksPayload
-  rankKey: RankKey
-  currentKey: string | null
-}) => {
+type TierCardProps = {
+  data: RanksPayload, rankKey: RankKey, currentKey: string | null
+}
+const TierCard = ({ data, rankKey, currentKey }: TierCardProps) => {
   const rank = tierOf(data, rankKey)
   const color = rankColor(rankKey)
   const current = currentKey === rankKey
@@ -267,11 +262,10 @@ const TierCard = ({ data, rankKey, currentKey }: {
     </CardWithBorder>
   )
 }
-
 const Tiers = reatomComponent(({ ctx }) => {
   const data = ctx.spy(ranksFetch.dataAtom)
   const current = ctx.spy(currentRankAtom)
-  if (!data) return null
+  const isLoading = ctx.spy(ranksFetch.statusesAtom).isFirstPending || !data
 
   return (
     <section className="flex flex-col gap-3">
@@ -279,11 +273,19 @@ const Tiers = reatomComponent(({ ctx }) => {
         <Typography className="text-lg font-semibold">{translate["ranks.tiers-title"]()}</Typography>
         <Typography className="text-sm text-neutral-500">{translate["ranks.tiers-subtitle"]()}</Typography>
       </div>
-      <div className="grid gap-3 lg:grid-cols-3">
-        {RANK_KEYS.map((key) => (
-          <TierCard key={key} data={data} rankKey={key} currentKey={current?.key ?? null} />
-        ))}
-      </div>
+      {isLoading ? (
+        <div className="grid gap-3 lg:grid-cols-3">
+          <Skeleton className="h-64 rounded-xl" />
+          <Skeleton className="h-64 rounded-xl" />
+          <Skeleton className="h-64 rounded-xl" />
+        </div>
+      ) : (
+        <div className="grid gap-3 lg:grid-cols-3">
+          {RANK_KEYS.map((key) => (
+            <TierCard key={key} data={data} rankKey={key} currentKey={current?.key ?? null} />
+          ))}
+        </div>
+      )}
     </section>
   )
 }, "RanksTiers")
@@ -296,7 +298,9 @@ const STEPS = [
 
 const HowItWorks = () => (
   <section className="flex flex-col gap-3">
-    <Typography className="text-lg font-semibold">{translate["ranks.how-title"]()}</Typography>
+    <Typography className="text-lg font-semibold">
+      {translate["ranks.how-title"]()}
+    </Typography>
     <div className="grid gap-3 sm:grid-cols-3">
       {STEPS.map((step, index) => (
         <div key={step.title} className="flex flex-col gap-2 rounded-xl bg-neutral-900 p-4">
@@ -311,40 +315,8 @@ const HowItWorks = () => (
   </section>
 )
 
-const SkeletonBlock = () => (
-  <div className="flex flex-col gap-4">
-    <div className="flex flex-col gap-2">
-      <Skeleton className="h-9 w-48" />
-      <Skeleton className="h-4 w-full max-w-xl" />
-      <Skeleton className="h-4 w-2/3 max-w-md" />
-    </div>
-    <Skeleton className="h-48 rounded-xl" />
-    <div className="grid gap-3 lg:grid-cols-3">
-      <Skeleton className="h-64 rounded-xl" />
-      <Skeleton className="h-64 rounded-xl" />
-      <Skeleton className="h-64 rounded-xl" />
-    </div>
-  </div>
-)
-
-const ErrorState = reatomComponent(({ ctx }) => {
-  const unauthorized = ctx.spy(isUnauthorizedAtom)
-  const pending = ctx.spy(ranksFetch.statusesAtom).isPending
-
-  if (unauthorized) {
-    return (
-      <div className="flex flex-col items-center gap-3 rounded-xl bg-neutral-900 px-6 py-14 text-center">
-        <Icon name="sprite:lock" className="size-8 text-neutral-600" />
-        <Typography className="text-lg font-semibold">{translate["ranks.states.unauthorized"]()}</Typography>
-        <Typography color="gray" className="text-sm">{translate["ranks.states.unauthorized-hint"]()}</Typography>
-        <Link href={buildAuthRedirect("/ranks", "")} className="mt-1">
-          <Button background="positive" className="h-10 px-4 text-sm font-semibold">
-            {translate["ranks.states.login"]()}
-          </Button>
-        </Link>
-      </div>
-    )
-  }
+const RanksError = reatomComponent(({ ctx }) => {
+  const isPending = ctx.spy(ranksFetch.statusesAtom).isPending
 
   return (
     <div className="flex flex-col gap-3">
@@ -352,9 +324,9 @@ const ErrorState = reatomComponent(({ ctx }) => {
       <Button
         background="default"
         className="w-fit"
-        disabled={pending}
+        disabled={isPending}
         withSpinner
-        isLoading={pending}
+        isLoading={isPending}
         onClick={() => ranksFetch(ctx)}
       >
         {translate["ranks.states.retry"]()}
@@ -363,32 +335,15 @@ const ErrorState = reatomComponent(({ ctx }) => {
   )
 }, "RanksError")
 
-export const Ranks = reatomComponent(({ ctx }) => {
-  const data = ctx.spy(ranksFetch.dataAtom)
-  const pending = ctx.spy(ranksFetch.statusesAtom).isFirstPending
+export const RanksContent = reatomComponent(({ ctx }) => {
   const error = ctx.spy(ranksFetch.errorAtom)
-
-  if (!data && error) return (
-    <div className="flex flex-col gap-6">
-      <Hero />
-      <ErrorState />
-    </div>
-  )
-
-  if (!data || pending) return (
-    <div className="flex flex-col gap-6">
-      <Hero />
-      <SkeletonBlock />
-    </div>
-  )
+  if (error) return <RanksError />;
 
   return (
-    <div className="flex flex-col gap-6">
-      <Hero />
+    <>
       <CurrentRankCard />
       <Tiers />
       <HowItWorks />
-      <Typography className="text-center text-xs text-neutral-500">{translate["ranks.footer"]()}</Typography>
-    </div>
+    </>
   )
-}, "Ranks")
+}, "RanksContent")

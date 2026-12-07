@@ -1,5 +1,4 @@
 import { appState } from "@/shared/models/app/index.model";
-import { Vaul, VaulContent, VaulTrigger } from "@/shared/ui/vaul";
 import { Menu } from "@ark-ui/react/menu";
 import { reatomComponent } from "@reatom/npm-react";
 import { headerUserMenuIsOpenAtom } from "../models/navigation.model";
@@ -11,6 +10,7 @@ import { createLink } from "@/shared/components/config/link/link.model";
 import { Link } from "@/shared/components/config/link/link";
 import { Avatar } from "@/shared/ui/avatar";
 import { lazy, Suspense } from "react";
+import cn from "cnfast";
 
 const UserMenuContent = lazy(() => import("./header-menu-content")
   .then(m => ({ default: m.UserMenuContent })))
@@ -33,11 +33,9 @@ const UserCurrentTrigger = reatomComponent(({ ctx }) => {
 
 const syncState = action((ctx) => (el: Nullable<HTMLDivElement>) => {
   if (!el) return;
-
   const sub = ctx.subscribe(headerUserMenuIsOpenAtom, (state) => {
     el.dataset.active = String(state)
   });
-
   return sub;
 })
 
@@ -62,29 +60,15 @@ const UserMenuTrigger = reatomComponent(({ ctx }) => {
         <Icon
           name={iconName}
           key={idx}
-          className={`size-5 absolute duration-300 opacity-0 ${value
-            ? "group-data-[active=true]:opacity-100" : "group-data-[active=false]:opacity-100"
-            }`}
+          className={cn(
+            "size-5 absolute duration-300 opacity-0",
+            `${value ? "group-data-[active=true]:opacity-100" : "group-data-[active=false]:opacity-100"}`
+          )}
         />
       ))}
     </div>
   )
 }, "UserMenuTrigger")
-
-const UserMenuVaul = () => {
-  return (
-    <Vaul openAtom={headerUserMenuIsOpenAtom}>
-      <VaulTrigger>
-        <UserMenuTrigger />
-      </VaulTrigger>
-      <VaulContent>
-        <Suspense>
-          <UserMenuContent variant="drawer" />
-        </Suspense>
-      </VaulContent>
-    </Vaul>
-  )
-}
 
 const UserMenuDropdown = reatomComponent(({ ctx }) => {
   return (
@@ -97,7 +81,7 @@ const UserMenuDropdown = reatomComponent(({ ctx }) => {
         <UserMenuTrigger />
       </Menu.Trigger>
       <Menu.Positioner>
-        <Menu.Content className={menuVariant.content("min-w-60")}>
+        <Menu.Content className={menuVariant.content("min-w-74")}>
           <Menu.Arrow className={menuVariant.arrow()}>
             <Menu.ArrowTip className={menuVariant.arrowTip()} />
           </Menu.Arrow>
@@ -114,7 +98,7 @@ export const UserMenu = reatomComponent(({ ctx }) => {
   return (
     <div className="flex items-center w-fit gap-2 max-h-10 overflow-hidden min-w-0 h-10 px-2">
       <UserCurrentTrigger />
-      {ctx.spy(appState.current.isMobile) ? <UserMenuVaul /> : <UserMenuDropdown />}
+      {!ctx.spy(appState.current.isMobile) && <UserMenuDropdown />}
     </div>
   )
 }, "UserMenu")

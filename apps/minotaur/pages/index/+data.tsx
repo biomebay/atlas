@@ -46,10 +46,9 @@ async function init(ctx: Ctx, pageCtx: PageContextServer) {
 }
 
 export async function data(pageCtx: PageContextServer) {
-  const config = useConfig()
-
   logRouting(pageCtx.urlPathname, "data");
 
+  const config = useConfig()
   config(metadata(pageCtx))
 
   const ctx = createCtx()

@@ -3,7 +3,7 @@ import { reatomComponent } from "@reatom/npm-react";
 import { Link } from "@/shared/components/config/link/link";
 import { socialsAtom } from "@/shared/models/shared.model";
 import { pageState } from "@/shared/models/page-context.model";
-import { getNextPath } from "@/shared/lib/auth-redirect";
+import { getNextPath, withAuthNext } from "@/shared/lib/auth-redirect";
 import { env } from "@/shared/env";
 import { Icon } from "@/shared/ui/icon";
 import { Typography } from "@/shared/ui/typography";
@@ -29,7 +29,7 @@ const ForgotMethod = ({ icon, title, children }: {
 
 export const ForgotPassword = reatomComponent(({ ctx }) => {
   const next = getNextPath(ctx.get(pageState.urlParsed)?.search);
-  const backHref = next ? `/auth?next=${encodeURIComponent(next)}` : "/auth";
+  const backHref = withAuthNext("/auth", next);
   const telegram = ctx.spy(socialsAtom).find((social) => social.value === "tg")?.href;
   const mailto = `mailto:${supportEmail}?subject=${encodeURIComponent(translate["auth.forgot.title"]())}`;
 

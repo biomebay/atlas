@@ -18,12 +18,12 @@ import { Skeleton } from "@/shared/ui/skeleton"
 import { pageState } from "@/shared/models/page-context.model"
 import { Noop } from "@/shared/ui/noop"
 import { SummaryNumber } from "@/shared/ui/summary-number"
-import type { LandSimilar } from "../../lands/models/lands.model"
+import type { LandSimilar as LandSimilarType } from "../../lands/models/lands.model"
 import { LandAccess } from "./land-access"
 import { ClientOnly } from "vike-react/ClientOnly"
 import { translate } from "@/shared/locales/helpers"
 
-const LandGallery = reatomComponent(({ ctx }) => {
+export const LandGallery = reatomComponent(({ ctx }) => {
   const landGallery = ctx.spy(landGalleryAtom)
   const editing = ctx.spy(landEditingState.mode) === 1
   const removed = ctx.spy(landEditingState.galleryRemoved)
@@ -178,7 +178,7 @@ const membersItemVariant = tv({
   }
 })
 
-const LandMembers = reatomComponent(({ ctx }) => {
+export const LandMembers = reatomComponent(({ ctx }) => {
   const land = ctx.spy(landState.data)
   if (!land) return null;
 
@@ -229,7 +229,7 @@ const LandMembers = reatomComponent(({ ctx }) => {
   )
 }, "LandMembers")
 
-const LandLinks = reatomComponent(({ ctx }) => {
+export const LandLinks = reatomComponent(({ ctx }) => {
   const banner = ctx.spy(landBannerAtom);
   if (!banner) return null;
 
@@ -253,7 +253,7 @@ const LandLinks = reatomComponent(({ ctx }) => {
   )
 }, "LandLinks")
 
-const LandDetails = reatomComponent(({ ctx }) => {
+export const LandDetails = reatomComponent(({ ctx }) => {
   const land = ctx.spy(landState.data)
 
   const currentUser = getDataFromSnapshot("currentUser")
@@ -292,7 +292,7 @@ const LandDetails = reatomComponent(({ ctx }) => {
   )
 }, "LandDetails")
 
-const LandHead = reatomComponent(({ ctx }) => {
+export const LandHead = reatomComponent(({ ctx }) => {
   const land = ctx.spy(landState.data)
   if (!land) return null;
 
@@ -332,7 +332,7 @@ const LandSimilarSkeleton = () => (
   Array.from({ length: 6 }).map((_, idx) => <Skeleton key={idx} className="h-12 w-full" />)
 )
 
-const LandSimilarListItem = ({ ulid, name, details, title }: LandSimilar) => {
+const LandSimilarListItem = ({ ulid, name, details, title }: LandSimilarType) => {
   return (
     <Link
       href={createLink("land", ulid)}
@@ -365,7 +365,7 @@ const LandSimilarList = reatomComponent(({ ctx }) => {
   return data.map((land) => <LandSimilarListItem key={land.ulid} {...land} />)
 }, "LandSimilarList")
 
-const LandSimilar = () => {
+export const LandSimilar = () => {
   useUpdate(land.fetchSimilar, [landState.data]);
 
   return (
@@ -375,28 +375,6 @@ const LandSimilar = () => {
       </Typography>
       <div className='flex flex-col gap-1 w-full'>
         <LandSimilarList />
-      </div>
-    </div>
-  )
-}
-
-export const Land = () => {
-  return (
-    <div className="flex flex-col xl:flex-row items-start gap-6 w-full h-full relative">
-      <div className="flex flex-col gap-6 w-full xl:w-3/4 h-full">
-        <div className="flex items-start gap-3 xl:gap-6 w-full h-full">
-          <LandBannerWithEditing />
-          <div className="flex flex-col gap-2 w-full h-full">
-            <LandHead />
-            <LandDetails />
-          </div>
-        </div>
-        <LandGallery />
-      </div>
-      <div className="flex flex-col gap-6 w-full xl:w-1/4 sticky top-2 h-full">
-        <LandLinks />
-        <LandMembers />
-        <LandSimilar />
       </div>
     </div>
   )

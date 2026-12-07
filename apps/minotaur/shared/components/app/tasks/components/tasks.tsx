@@ -1,18 +1,29 @@
-import { reatomComponent, useUpdate } from "@reatom/npm-react"
+import { reatomComponent } from "@reatom/npm-react"
 import { Icon } from "@/shared/ui/icon"
 import { Input } from "@/shared/ui/input"
 import { Button } from "@/shared/ui/button"
 import { Typography } from "@/shared/ui/typography"
 import { Skeleton } from "@/shared/ui/skeleton"
 import { ErrorBlock } from "@/shared/ui/error-block"
+import { Toolbar, ToolbarGroup, ToolbarSelect } from "@/shared/ui/toolbar"
 import { belkoinImage, charismImage } from "@/shared/consts/images"
 import { dayjs } from "@/shared/lib/dayjs"
 import { track } from "@/shared/lib/umami"
 import { translate } from "@/shared/locales/helpers"
+import { getLocale } from "@/paraglide/runtime"
 import {
-  tasksFetch, tasksMore, taskSearch, taskCurrency, taskSort,
+  tasksFetch, tasksMore, tasksFirstLoadingAtom, tasksHasAnyAtom, tasksListAtom,
+  taskSearch, taskCurrency, taskSort,
   type TaskCurrency, type TaskItem, type TaskSort,
 } from "../models/tasks.model"
+import { CardWithBorder } from "@/shared/ui/card-with-border"
+import { tv } from "tailwind-variants"
+
+const CURRENCIES: TaskCurrency[] = ["ALL", "BELKOIN", "CHARISM"]
+const SORTS = [
+  { value: "reward", label: "tasks.sort.reward" },
+  { value: "new", label: "tasks.sort.new" },
+] as const
 
 const currencyIcon: Record<string, string> = {
   BELKOIN: belkoinImage,
@@ -22,7 +33,7 @@ const currencyIcon: Record<string, string> = {
 const currencyLabel = (currency: string) =>
   currency === "CHARISM" ? translate["tasks.currency.charism"]() : translate["tasks.currency.belkoin"]()
 
-const formatReward = (value: number) => new Intl.NumberFormat("ru-RU").format(value)
+const formatReward = (value: number) => new Intl.NumberFormat(getLocale()).format(value)
 
 const expiresLabel = (expires: TaskItem["expires"]) => {
   if (!expires) return null
@@ -33,96 +44,97 @@ const expiresLabel = (expires: TaskItem["expires"]) => {
 }
 
 const countLabel = (count: number) => {
-  const form = new Intl.PluralRules("ru").select(count) as "one" | "few" | "many"
-  const key = `tasks.count.${form}` as keyof typeof translate
+  const form = new Intl.PluralRules(getLocale()).select(count)
+  const key = `tasks.count.${form === "one" || form === "few" ? form : "many"}` as keyof typeof translate
 
   return (translate[key] as unknown as (params: { count: number }) => string)({ count })
 }
 
-const Chip = ({ active, children, onClick }: {
-  active: boolean
-  children: React.ReactNode
-  onClick: () => void
-}) => (
-  <button
-    type="button"
-    onClick={onClick}
-    aria-pressed={active}
-    className={`flex h-10 shrink-0 items-center gap-2 rounded-xl px-3 text-sm font-semibold duration-150
-      ${active
-        ? "bg-neutral-800 text-neutral-50"
-        : "bg-neutral-900 text-neutral-400 hover:bg-neutral-800/70 hover:text-neutral-100"
-      }`}
-  >
-    {children}
-  </button>
-)
+const taskTileVariant = tv({
+  base: ``,
+  slots: {
+    main: "group flex flex-col gap-3 rounded-xl bg-neutral-900 p-4 duration-150"
+  }
+})
 
 const TaskTile = ({ task }: { task: TaskItem }) => {
   const expiry = expiresLabel(task.expires)
   const canComplete = task.action_type === "link" && task.action_value
 
   return (
-    <article className="group flex flex-col gap-3 rounded-xl bg-neutral-900 p-4 duration-150 hover:bg-neutral-800/80">
-      <div className="flex items-start justify-between gap-2">
-        <span className="flex items-center gap-1.5 rounded-md bg-neutral-800/80 px-2 py-0.5 text-[11px] font-semibold text-neutral-400">
-          <Icon name="sprite:trophy" className="size-3" />
-          {translate["tasks.number"]({ id: task.id })}
-        </span>
-        {expiry && <span className="text-[11px] text-neutral-500">{expiry}</span>}
-      </div>
-
-      <div className="flex flex-1 flex-col gap-1.5">
-        <Typography className="text-base font-semibold leading-snug text-neutral-50">
-          {task.title}
-        </Typography>
-        <Typography className="line-clamp-2 text-sm leading-relaxed text-neutral-400">
-          {task.description}
-        </Typography>
-      </div>
-
-      <div className="flex items-center justify-between gap-2 pt-1">
-        <span className="flex items-center gap-2 rounded-lg bg-neutral-800/70 px-2.5 py-1.5">
-          <img src={currencyIcon[task.reward_currency] ?? belkoinImage} alt="" width={20} height={20} />
-          <span className="text-sm font-semibold text-neutral-100">{formatReward(task.reward_value)}</span>
-          <span className="sr-only">{currencyLabel(task.reward_currency)}</span>
-        </span>
-
-        {canComplete && (
-          <a
-            href={task.action_value ?? "#"}
-            target="_blank"
-            rel="noreferrer"
-            onClick={() => track("task:complete", { task: task.id })}
-          >
-            <Button background="white" className="h-9 gap-1.5 px-3 text-sm font-semibold">
-              {translate["tasks.action.complete"]()}
-              <Icon name="sprite:external-link" className="size-3.5" />
-            </Button>
-          </a>
-        )}
-      </div>
-    </article>
+    <CardWithBorder>
+      <article className={taskTileVariant().main()}>
+        <div className="flex items-start justify-between gap-2">
+          <span className="flex items-center gap-1.5 rounded-md bg-neutral-800/80 px-2 py-0.5 text-[11px] font-semibold text-neutral-400">
+            <Icon name="sprite:trophy" className="size-3" />
+            {translate["tasks.number"]({ id: task.id })}
+          </span>
+          {expiry && <span className="text-[11px] text-neutral-500">{expiry}</span>}
+        </div>
+        <div className="flex flex-1 flex-col gap-1.5">
+          <Typography className="text-base font-semibold leading-snug text-neutral-50">
+            {task.title}
+          </Typography>
+          <Typography className="line-clamp-2 text-sm leading-relaxed text-neutral-400">
+            {task.description}
+          </Typography>
+        </div>
+        <div className="flex items-center justify-between gap-2 pt-1">
+          <span className="flex items-center gap-2 rounded-lg bg-neutral-800/70 px-2.5 py-1.5">
+            <img src={currencyIcon[task.reward_currency] ?? belkoinImage} alt="" width={20} height={20} />
+            <span className="text-sm font-semibold text-neutral-100">{formatReward(task.reward_value)}</span>
+            <span className="sr-only">{currencyLabel(task.reward_currency)}</span>
+          </span>
+          {canComplete && (
+            <a
+              href={task.action_value ?? "#"}
+              target="_blank"
+              rel="noreferrer"
+              onClick={() => track("task:complete", { task: task.id })}
+            >
+              <Button background="white" className="h-9 gap-1.5 px-3 text-sm font-semibold">
+                {translate["tasks.action.complete"]()}
+                <Icon name="sprite:external-link" className="size-3.5" />
+              </Button>
+            </a>
+          )}
+        </div>
+      </article>
+    </CardWithBorder>
   )
 }
 
 const TaskTileSkeleton = () => (
-  <div className="flex flex-col gap-3 rounded-xl bg-neutral-900 p-4">
-    <div className="flex items-center justify-between">
-      <Skeleton className="h-5 w-28" />
-      <Skeleton className="h-4 w-16" />
+  <CardWithBorder>
+    <div className={taskTileVariant().main()}>
+      <div className="flex items-center justify-between">
+        <Skeleton className="h-5 w-28" />
+        <Skeleton className="h-4 w-16" />
+      </div>
+      <Skeleton className="h-5 w-3/4" />
+      <Skeleton className="h-4 w-full" />
+      <div className="flex items-center justify-between pt-1">
+        <Skeleton className="h-8 w-24" />
+        <Skeleton className="h-9 w-28" />
+      </div>
     </div>
-    <Skeleton className="h-5 w-3/4" />
-    <Skeleton className="h-4 w-full" />
-    <div className="flex items-center justify-between pt-1">
-      <Skeleton className="h-8 w-24" />
-      <Skeleton className="h-9 w-28" />
-    </div>
+  </CardWithBorder>
+)
+
+const TasksGridSkeleton = () => (
+  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    {Array.from({ length: 6 }).map((_, index) => <TaskTileSkeleton key={index} />)}
+  </div>
+)
+
+const TasksGrid = ({ tasks }: { tasks: TaskItem[] }) => (
+  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    {tasks.map((task) => <TaskTile key={task.id} task={task} />)}
   </div>
 )
 
 const TasksEmpty = () => (
-  <div className="flex flex-col items-center gap-3 rounded-xl bg-neutral-900 px-6 py-14 text-center">
+  <div className="flex flex-col items-center gap-3 rounded-xl px-6 py-14 text-center">
     <div className="flex size-12 items-center justify-center rounded-full bg-neutral-800">
       <Icon name="sprite:trophy" className="size-5 text-neutral-400" />
     </div>
@@ -134,7 +146,7 @@ const TasksEmpty = () => (
 )
 
 const TasksFilteredEmpty = reatomComponent(({ ctx }) => (
-  <div className="flex flex-col items-center gap-3 rounded-xl bg-neutral-900 px-6 py-14 text-center">
+  <div className="flex flex-col items-center gap-3 rounded-xl px-6 py-14 text-center">
     <div className="flex size-12 items-center justify-center rounded-full bg-neutral-800">
       <Icon name="sprite:search" className="size-5 text-neutral-400" />
     </div>
@@ -148,6 +160,7 @@ const TasksFilteredEmpty = reatomComponent(({ ctx }) => (
       onClick={() => {
         taskSearch(ctx, "")
         taskCurrency(ctx, "ALL")
+        taskSort(ctx, "reward")
       }}
     >
       {translate["tasks.reset"]()}
@@ -155,132 +168,128 @@ const TasksFilteredEmpty = reatomComponent(({ ctx }) => (
   </div>
 ), "TasksFilteredEmpty")
 
-export const Tasks = reatomComponent(({ ctx }) => {
-  useUpdate(tasksFetch, [])
+const TasksHeader = reatomComponent(({ ctx }) => {
+  const data = ctx.spy(tasksListAtom)
+  const pending = ctx.spy(tasksFetch.statusesAtom).isPending
 
-  const payload = ctx.spy(tasksFetch.dataAtom)
-  const fetching = ctx.spy(tasksFetch.statusesAtom)
-  const loadingMore = ctx.spy(tasksMore.statusesAtom).isPending
-  const error = ctx.spy(tasksFetch.errorAtom)
+  return (
+    <div className="flex flex-wrap items-end justify-between gap-3">
+      <div className="flex flex-col gap-1.5">
+        <Typography className="text-3xl font-semibold">{translate["tasks.heading"]()}</Typography>
+        <Typography color="gray" className="text-sm">{translate["tasks.subtitle"]()}</Typography>
+      </div>
+      {!pending && (
+        <span className="rounded-lg bg-neutral-900 px-3 py-1.5 text-sm font-semibold text-neutral-400">
+          {countLabel(data.length)}
+        </span>
+      )}
+    </div>
+  )
+}, "TasksHeader")
 
+const TasksToolbar = reatomComponent(({ ctx }) => {
   const query = ctx.spy(taskSearch)
   const currency = ctx.spy(taskCurrency)
   const sort = ctx.spy(taskSort)
 
-  const term = query.trim().toLowerCase()
-
-  const data = (payload?.data ?? [])
-    .filter((task) => currency === "ALL" || task.reward_currency === currency)
-    .filter((task) => !term
-      || task.title.toLowerCase().includes(term)
-      || task.description.toLowerCase().includes(term))
-    .sort((left, right) => sort === "reward"
-      ? right.reward_value - left.reward_value
-      : dayjs(right.created_at).valueOf() - dayjs(left.created_at).valueOf())
-
-  const currencies: TaskCurrency[] = ["ALL", "BELKOIN", "CHARISM"]
-  const sorts: { value: TaskSort, label: string }[] = [
-    { value: "reward", label: translate["tasks.sort.reward"]() },
-    { value: "new", label: translate["tasks.sort.new"]() },
-  ]
-
-  if (error) return <ErrorBlock title={error.message} />
+  const currencies = CURRENCIES.map((value) => ({
+    value,
+    label: value === "ALL" ? translate["tasks.currency.all"]() : currencyLabel(value),
+  }))
+  const sorts = SORTS.map((item) => ({
+    value: item.value,
+    label: translate[item.label](),
+  }))
 
   return (
-    <div className="flex flex-col gap-6 w-full">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="flex flex-col gap-1.5">
-          <Typography className="text-3xl font-semibold">{translate["tasks.heading"]()}</Typography>
-          <Typography color="gray" className="text-sm">{translate["tasks.subtitle"]()}</Typography>
-        </div>
-        {!fetching.isPending && (
-          <span className="rounded-lg bg-neutral-900 px-3 py-1.5 text-sm font-semibold text-neutral-400">
-            {countLabel(data.length)}
-          </span>
+    <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+      <div className="relative flex h-11 w-full items-center xl:max-w-md">
+        <Icon name="sprite:search" className="absolute left-4 z-1 size-4 text-neutral-400" />
+        <Input
+          value={query}
+          onChange={(event) => taskSearch(ctx, event.target.value)}
+          type="text"
+          inputMode="search"
+          autoComplete="off"
+          maxLength={64}
+          placeholder={translate["tasks.search.placeholder"]()}
+          aria-label={translate["tasks.search.placeholder"]()}
+          className="h-11 pl-11 pr-11"
+        />
+        {query.length > 0 && (
+          <Button
+            type="button"
+            size="headless"
+            onClick={() => taskSearch(ctx, "")}
+            aria-label={translate["tasks.search.clear"]()}
+            className="absolute right-2 z-1 flex size-7 items-center justify-center rounded-lg
+              text-neutral-400 duration-150 hover:bg-neutral-700 hover:text-neutral-100"
+          >
+            <Icon name="sprite:x" className="size-3.5" />
+          </Button>
         )}
       </div>
-
-      <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
-        <div className="relative flex h-11 w-full items-center xl:max-w-md">
-          <Icon name="sprite:search" className="absolute left-4 z-1 size-4 text-neutral-400" />
-          <Input
-            value={query}
-            onChange={(event) => taskSearch(ctx, event.target.value)}
-            type="text"
-            inputMode="search"
-            autoComplete="off"
-            maxLength={64}
-            placeholder={translate["tasks.search.placeholder"]()}
-            aria-label={translate["tasks.search.placeholder"]()}
-            className="h-11 pl-11 pr-11"
+      <Toolbar>
+        <ToolbarGroup>
+          <ToolbarSelect
+            label={translate["tasks.currency.label"]()}
+            items={currencies}
+            value={[currency]}
+            onValueChange={(value) => taskCurrency(ctx, value as TaskCurrency)}
           />
-          {query.length > 0 && (
-            <button
-              type="button"
-              onClick={() => taskSearch(ctx, "")}
-              aria-label={translate["tasks.search.clear"]()}
-              className="absolute right-2 z-1 flex size-7 items-center justify-center rounded-lg
-                text-neutral-400 duration-150 hover:bg-neutral-700 hover:text-neutral-100"
-            >
-              <Icon name="sprite:x" className="size-3.5" />
-            </button>
-          )}
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-1">
-            {currencies.map((value) => (
-              <Chip key={value} active={currency === value} onClick={() => taskCurrency(ctx, value)}>
-                {value === "ALL"
-                  ? translate["tasks.currency.all"]()
-                  : (
-                    <>
-                      <img src={currencyIcon[value]} alt="" width={18} height={18} />
-                      {currencyLabel(value)}
-                    </>
-                  )}
-              </Chip>
-            ))}
-          </div>
-
-          <div className="flex items-center gap-1">
-            {sorts.map((item) => (
-              <Chip key={item.value} active={sort === item.value} onClick={() => taskSort(ctx, item.value)}>
-                {item.label}
-              </Chip>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {fetching.isPending && !payload && (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {Array.from({ length: 6 }).map((_, index) => <TaskTileSkeleton key={index} />)}
-        </div>
-      )}
-
-      {!fetching.isPending && !data.length && (
-        payload?.data.length ? <TasksFilteredEmpty /> : <TasksEmpty />
-      )}
-
-      {data.length > 0 && (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {data.map((task) => <TaskTile key={task.id} task={task} />)}
-        </div>
-      )}
-
-      {payload?.meta.hasNextPage && (
-        <Button
-          background="default"
-          disabled={loadingMore}
-          withSpinner={true}
-          isLoading={loadingMore}
-          onClick={() => tasksMore(ctx)}
-          className="mx-auto h-10 px-5 text-sm font-semibold"
-        >
-          {translate["tasks.more"]()}
-        </Button>
-      )}
+          <ToolbarSelect
+            label={translate["tasks.sort.label"]()}
+            items={sorts}
+            value={[sort]}
+            onValueChange={(value) => taskSort(ctx, value as TaskSort)}
+          />
+        </ToolbarGroup>
+      </Toolbar>
     </div>
   )
-}, "Tasks")
+}, "TasksToolbar")
+
+const TasksContent = reatomComponent(({ ctx }) => {
+  const error = ctx.spy(tasksFetch.errorAtom)
+  const fetching = ctx.spy(tasksFetch.statusesAtom)
+  const firstLoading = ctx.spy(tasksFirstLoadingAtom)
+  const hasAny = ctx.spy(tasksHasAnyAtom)
+  const data = ctx.spy(tasksListAtom)
+
+  if (error) return <ErrorBlock title={error.message} />
+  if (firstLoading) return <TasksGridSkeleton />
+  if (!fetching.isPending && !data.length) {
+    return hasAny ? <TasksFilteredEmpty /> : <TasksEmpty />
+  }
+
+  return data.length > 0 ? <TasksGrid tasks={data} /> : null
+}, "TasksContent")
+
+const TasksLoadMore = reatomComponent(({ ctx }) => {
+  const hasNextPage = ctx.spy(tasksFetch.dataAtom)?.meta.hasNextPage
+  const pending = ctx.spy(tasksMore.statusesAtom).isPending
+
+  if (!hasNextPage) return null
+
+  return (
+    <Button
+      background="default"
+      disabled={pending}
+      withSpinner={true}
+      isLoading={pending}
+      onClick={() => tasksMore(ctx)}
+      className="mx-auto h-10 px-5 text-sm font-semibold"
+    >
+      {translate["tasks.more"]()}
+    </Button>
+  )
+}, "TasksLoadMore")
+
+export const Tasks = reatomComponent(() => (
+  <div className="flex flex-col gap-6 w-full">
+    <TasksHeader />
+    <TasksToolbar />
+    <TasksContent />
+    <TasksLoadMore />
+  </div>
+), "Tasks")

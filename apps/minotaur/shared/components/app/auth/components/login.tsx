@@ -17,7 +17,7 @@ import { qrCodeVariant } from "@/shared/ui/qr-code"
 import { Link } from "@/shared/components/config/link/link"
 import { Input } from "@/shared/ui/input"
 import { pageState } from "@/shared/models/page-context.model"
-import { getNextPath } from "@/shared/lib/auth-redirect"
+import { getNextPath, withAuthNext } from "@/shared/lib/auth-redirect"
 import { translate } from "@/shared/locales/helpers"
 
 const LoginVariants = reatomComponent(({ ctx }) => (
@@ -128,7 +128,7 @@ const LoginPassword = reatomComponent(({ ctx }) => {
   }
 
   const next = getNextPath(ctx.get(pageState.urlParsed)?.search)
-  const forgotHref = next ? `/auth/forgot?next=${encodeURIComponent(next)}` : "/auth/forgot"
+  const forgotHref = withAuthNext("/auth/forgot", next)
 
   return (
     <form

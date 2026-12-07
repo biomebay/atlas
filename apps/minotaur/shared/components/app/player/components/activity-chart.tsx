@@ -10,6 +10,7 @@ import { translate } from "@/shared/locales/helpers";
 import { dayjs } from "@/shared/lib/dayjs";
 import utc from "dayjs/plugin/utc";
 import { CardWithBorder } from "@/shared/ui/card-with-border";
+import { scrollableVariant } from "@/shared/consts/style-variants";
 
 dayjs.extend(utc);
 
@@ -97,7 +98,7 @@ const ActivityChart = ({ payload }: { payload: PlayerActivityDailyPayload }) => 
           {translate["player.activity.chart.total"]({ hours: formatHours(payload.totalMinutes) })}
         </Typography>
       </div>
-      <div className="overflow-x-auto pb-1">
+      <div className={`${scrollableVariant()} pb-2 scrollbar-h-2 overflow-x-auto`}>
         <div
           className="grid grid-flow-col grid-rows-7 gap-1 w-max"
           role="img"

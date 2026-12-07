@@ -19,6 +19,7 @@ import { ErrorBlock } from "@/shared/ui/error-block";
 import { SummaryNumber } from "@/shared/ui/summary-number";
 import { Button } from "@/shared/ui/button";
 import { Typography } from "@/shared/ui/typography";
+import { CardWithBorder } from "@/shared/ui/card-with-border";
 
 const playerSeemsLikePlayersCountAtom = atom((ctx) =>
   ctx.spy(playerSLP.fetch.dataAtom)?.meta.count ?? 0
@@ -28,14 +29,16 @@ const PlayerSeemsLikeShowToggle = reatomComponent(({ ctx }) => {
   return (
     <Tooltip.Root>
       <Tooltip.Trigger asChild>
-        <button
+        <Button
           id="hide-section-seems-like"
+          background="default"
+          size="headless"
           aria-label={translate["player.seems-like-players.notShow"]()}
           onClick={() => playerSLPState.settings.isShow.toggle(ctx)}
-          className="cursor-pointer"
+          className="size-8 rounded-lg text-neutral-400 hover:text-neutral-100"
         >
-          <Icon name="sprite:x" className="size-5.5 text-neutral-400" />
-        </button>
+          <Icon name="sprite:x" className="size-4" />
+        </Button>
       </Tooltip.Trigger>
       <Portal>
         <Tooltip.Positioner>
@@ -50,9 +53,13 @@ const PlayerSeemsLikeShowToggle = reatomComponent(({ ctx }) => {
   )
 }, "PlayerSeemsLikeShowToggle")
 
-const PlayerSeemsLikePlayersCount = reatomComponent(({ ctx }) =>
-  <SummaryNumber value={ctx.spy(playerSeemsLikePlayersCountAtom)} />, "PlayerSeemsLikePlayersCount"
-)
+const PlayerSeemsLikePlayersCount = reatomComponent(({ ctx }) => {
+  if (ctx.spy(playerSLP.fetch.statusesAtom).isPending) {
+    return <Skeleton className="h-8 aspect-square" />
+  }
+
+  return <SummaryNumber value={ctx.spy(playerSeemsLikePlayersCountAtom)} />
+}, "PlayerSeemsLikePlayersCount")
 
 const PlayerSeemsLikePlayersRestore = reatomComponent(({ ctx }) => {
   const title = translate["player.seems-like-players.title"]();
@@ -95,38 +102,65 @@ export const PlayerSeemsLikePlayers = reatomComponent(({ ctx }) => {
   )
 }, "PlayerSeemsLikePlayers")
 
-const seemsLikeGridVariant = tv({
-  base: `${scrollableVariant()} grid grid-flow-col auto-cols-max
-    scrollbar-h-2 pb-2 whitespace-nowrap overflow-x-auto gap-2 w-full`,
+const seemsLikeListVariant = tv({
+  base: `${scrollableVariant()} flex w-full gap-2 overflow-x-auto pb-2 scrollbar-h-2`,
   slots: {
-    card: `flex flex-col rounded-lg bg-neutral-900 overflow-hidden w-fit h-fit`,
-    cardAvatar: `w-full h-full rounded-lg overflow-hidden flex items-center justify-center`
+    card: `group flex w-full shrink-0 flex-col items-center gap-2 rounded-xl
+     bg-neutral-900 p-2.5 duration-150`,
+    avatar: `size-16 shrink-0 rounded-lg`,
+    nickname: `w-full truncate text-center text-xs font-semibold text-neutral-100`,
+    rate: `rounded-md bg-green-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-green-300`
   }
 })
 
 const PlayerSeemsLikePlayersListSkeleton = () => {
   return (
-    <div className={seemsLikeGridVariant().base()}>
+    <div className={seemsLikeListVariant().base()}>
       {Array.from({ length: 8 }).map((_, idx) => (
-        <div key={idx} className={seemsLikeGridVariant().card()}>
-          <Skeleton className={seemsLikeGridVariant().cardAvatar({ className: "min-h-16 min-w-16" })} />
-        </div>
+        <CardWithBorder key={idx} className="w-27 shrink-0">
+          <div className={seemsLikeListVariant().card()}>
+            <Skeleton className={seemsLikeListVariant().avatar()} />
+            <Skeleton className="h-3.5 w-14 max-w-full" />
+          </div>
+        </CardWithBorder>
       ))}
     </div>
   )
 }
 
-const PlayerSeemsLikeListItem = ({ nickname, uuid, avatar }: SeemsLikePlayer) => {
+const PlayerSeemsLikePlayersEmpty = () => {
   return (
-    <div key={uuid} className={seemsLikeGridVariant().card()}>
+    <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed
+      border-neutral-800 bg-neutral-900/40 px-4 py-8 text-center">
+      <Icon name="sprite:user-circle" className="size-8 text-neutral-600" />
+      <Typography className="text-sm font-semibold text-neutral-200">
+        {translate["player.seems-like-players.empty.title"]()}
+      </Typography>
+      <Typography className="text-xs text-neutral-500">
+        {translate["player.seems-like-players.empty.description"]()}
+      </Typography>
+    </div>
+  )
+}
+
+const PlayerSeemsLikeListItem = ({ nickname, avatar }: SeemsLikePlayer) => {
+  return (
+    <CardWithBorder className="w-27 shrink-0">
       <Link
         href={createLink("player", nickname)}
         aria-label={nickname}
-        className={seemsLikeGridVariant().cardAvatar()}
+        className={seemsLikeListVariant().card()}
       >
-        <Avatar url={avatar} nickname={nickname} className="w-16 h-16" />
+        <Avatar
+          url={avatar}
+          nickname={nickname}
+          className={seemsLikeListVariant().avatar()}
+        />
+        <Typography className={seemsLikeListVariant().nickname()}>
+          {nickname}
+        </Typography>
       </Link>
-    </div>
+    </CardWithBorder>
   )
 }
 
@@ -141,10 +175,10 @@ const PlayerSeemsLikePlayersList = reatomComponent(({ ctx }) => {
   if (error) return <ErrorBlock title={error.message} />
 
   const data = ctx.spy(playerSLP.fetch.dataAtom)?.data;
-  if (!data) return null;
+  if (!data || data.length === 0) return <PlayerSeemsLikePlayersEmpty />
 
   return (
-    <div className={seemsLikeGridVariant().base()}>
+    <div className={seemsLikeListVariant().base()}>
       {data.map((player) => <PlayerSeemsLikeListItem key={player.uuid} {...player} />)}
     </div>
   )

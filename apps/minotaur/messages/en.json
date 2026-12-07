@@ -75,6 +75,10 @@
         "ranks": {
           "value": "Ranks",
           "label": "Go to ranks"
+        },
+        "menu": {
+          "value": "Menu",
+          "label": "Open menu"
         }
       },
       "menu": {
@@ -385,7 +389,22 @@
       "you": "you",
       "auth": "Sign in to see who rated {nickname}",
       "auth-action": "Sign in",
-      "load-error": "Could not load ratings"
+      "load-error": "Could not load ratings",
+      "profile": "Player profile",
+      "profile-action": "Profile",
+      "summary": {
+        "eyebrow": "Profile ratings",
+        "description": "Players who rated this profile",
+        "description-own": "Players who rated your profile",
+        "total": "Total ratings",
+        "latest": "Latest"
+      },
+      "list-title": "All ratings",
+      "sort-recent": "Newest first",
+      "auth-title": "Ratings are hidden",
+      "empty-hint": "Be the first to support {nickname}'s profile",
+      "rate-action": "Rate profile",
+      "empty-hint-own": "Other players have not rated your profile yet"
     },
     "meta": {
       "title": "{type} rating — {server}",
@@ -522,7 +541,11 @@
     "seems-like-players": {
       "title": "Similar players",
       "notShow": "Do not show",
-      "hidden": "Block hidden for 30 days"
+      "hidden": "Block hidden for 30 days",
+      "empty": {
+        "title": "No similar players yet",
+        "description": "The list will appear once there is more activity data"
+      }
     },
     "activity": {
       "online": "Online",
@@ -978,7 +1001,8 @@
     "currency": {
       "all": "All",
       "belkoin": "Belkoins",
-      "charism": "Charism"
+      "charism": "Charism",
+      "label": "Currency"
     },
     "filtered-empty": "Nothing found",
     "filtered-empty-hint": "Check the query or reset the filters.",
@@ -1350,7 +1374,8 @@
     "include-2": "Date and time",
     "include-3": "Screenshots or video",
     "include-4": "Payment receipt if the issue is about a purchase",
-    "tip": "The more details, the faster we can look into it."
+    "tip": "The more details, the faster we can look into it.",
+    "rules-hint": "Before contacting"
   },
   "home": {
     "hero": {
@@ -1526,6 +1551,17 @@
         "volume.control": "Manage files"
       }
     }
+  },
+  "menu": {
+    "title": "Menu",
+    "subtitle": "Profile, purchases and settings in one place",
+    "search": "Player search",
+    "search-hint": "Find a player by nickname",
+    "sections": {
+      "profile": "Profile",
+      "account": "Account"
+    },
+    "wallet": "Wallet"
   },
   "layout": {
     "cart": {

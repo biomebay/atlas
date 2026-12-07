@@ -13,6 +13,8 @@ import { invariant } from "@/shared/lib/utils";
 import { storeItems } from "./store.model";
 import { getIsAuthed } from "@/shared/models/app/utils";
 import { userState } from "@/shared/models/app/index.model";
+import { pageState } from "@/shared/models/page-context.model";
+import { buildAuthRedirect } from "@/shared/lib/auth-redirect";
 import { cartContainsItemAtom, cartState } from "./store-cart.state";
 import { toast } from "sonner";
 import { translate } from "@/shared/locales/helpers";
@@ -65,7 +67,10 @@ export const cart = atom(null, "cart").pipe(
 			const isAuth = ctx.get(userState.isAuthed);
 
 			if (!isAuth) {
-				ctx.schedule(() => navigate("/auth"));
+				const urlParsed = ctx.get(pageState.urlParsed);
+				const redirect = buildAuthRedirect(urlParsed?.pathname ?? "/", urlParsed?.searchOriginal);
+
+				ctx.schedule(() => navigate(redirect));
 				return;
 			}
 
@@ -192,7 +197,7 @@ export const cart = atom(null, "cart").pipe(
 		}, {
 			name: `${name}.setServer`,
 			onFulfill: (ctx, price) => cartState.price(ctx, price),
-			onReject: (ctx, e) => logError(e, { type: "combined" }),
+			onReject: (_, e) => logError(e, { type: "combined" }),
 		}).pipe(
 			withStatusesAtom(),
 		),
@@ -208,7 +213,7 @@ export const cart = atom(null, "cart").pipe(
 				sound.play(ctx, "undo")
 				cart.update(ctx)
 			},
-			onReject: (ctx, e) => logError(e, { type: "combined" }),
+			onReject: (_, e) => logError(e, { type: "combined" }),
 		}).pipe(
 			withStatusesAtom(),
 		),
@@ -226,7 +231,7 @@ export const cart = atom(null, "cart").pipe(
 		}, {
 			name: `${name}.setAllSelected`,
 			onFulfill: (ctx) => cart.update(ctx),
-			onReject: (ctx, e) => logError(e, { type: "combined" }),
+			onReject: (_, e) => logError(e, { type: "combined" }),
 		}).pipe(
 			withStatusesAtom(),
 			withErrorAtom(),
@@ -245,7 +250,7 @@ export const cart = atom(null, "cart").pipe(
 				sound.play(ctx, "delete")
 				cart.update(ctx)
 			},
-			onReject: (ctx, e) => logError(e, { type: "combined" }),
+			onReject: (_, e) => logError(e, { type: "combined" }),
 		}).pipe(
 			withStatusesAtom(),
 			withErrorAtom(),
