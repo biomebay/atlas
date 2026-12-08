@@ -6,6 +6,9 @@ const directory = path.dirname(fileURLToPath(import.meta.url));
 /** @type {import('next').NextConfig} */
 const config = {
   reactStrictMode: true,
+  experimental: {
+    agentUpgrade: 'security',
+  },
   // the shared kit ships TypeScript sources
   transpilePackages: ['@repo/ui', '@repo/shared'],
   output: 'standalone',
