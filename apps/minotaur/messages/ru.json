@@ -1486,8 +1486,6 @@
         "tasks.delete": "Удаление заданий",
         "tasks.read": "Просмотр заданий",
         "tasks.update": "Изменение заданий",
-        "team.applications.read": "Просмотр заявок",
-        "team.applications.update": "Обработка заявок",
         "volume.control": "Управление файлами"
       }
     }

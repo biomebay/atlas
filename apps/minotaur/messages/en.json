@@ -1486,8 +1486,6 @@
         "tasks.delete": "Delete tasks",
         "tasks.read": "View tasks",
         "tasks.update": "Edit tasks",
-        "team.applications.read": "View applications",
-        "team.applications.update": "Process applications",
         "volume.control": "Manage files"
       }
     }
