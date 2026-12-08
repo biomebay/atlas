@@ -1,15 +1,15 @@
-name: Build wiki
+name: Build sibyl
 
 on:
   push:
     branches: [main]
     paths:
-      - "apps/wiki/**"
+      - "apps/sibyl/**"
       - "pkgs/**"
       - "package.json"
       - "pnpm-lock.yaml"
       - "pnpm-workspace.yaml"
-      - ".github/workflows/build-wiki.yml"
+      - ".github/workflows/build-sibyl.yml"
   workflow_dispatch:
     inputs:
       stage:
@@ -19,7 +19,7 @@ on:
         default: prod
 
 concurrency:
-  group: build-wiki-${{ github.ref }}
+  group: build-sibyl-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -47,7 +47,7 @@ jobs:
       - uses: docker/build-push-action@v6
         with:
           context: .
-          file: apps/wiki/Dockerfile
+          file: apps/sibyl/Dockerfile
           platforms: linux/amd64
           load: true
           build-args: |
@@ -55,17 +55,23 @@ jobs:
           secrets: |
             npm_token=${{ secrets.NODE_AUTH_TOKEN }}
           tags: |
+            ${{ vars.REGISTRY_HOST }}/${{ steps.stage.outputs.stage }}/sibyl:latest
+            ${{ vars.REGISTRY_HOST }}/${{ steps.stage.outputs.stage }}/sibyl:sha-${{ github.sha }}
             ${{ vars.REGISTRY_HOST }}/${{ steps.stage.outputs.stage }}/wiki:latest
             ${{ vars.REGISTRY_HOST }}/${{ steps.stage.outputs.stage }}/wiki:sha-${{ github.sha }}
-          cache-from: type=gha,scope=wiki
-          cache-to: type=gha,mode=max,scope=wiki
+          cache-from: type=gha,scope=sibyl
+          cache-to: type=gha,mode=max,scope=sibyl
 
       - name: Push image
         env:
-          IMAGE: ${{ vars.REGISTRY_HOST }}/${{ steps.stage.outputs.stage }}/wiki
+          IMAGE: ${{ vars.REGISTRY_HOST }}/${{ steps.stage.outputs.stage }}/sibyl
+          LEGACY_IMAGE: ${{ vars.REGISTRY_HOST }}/${{ steps.stage.outputs.stage }}/wiki
         run: |
           docker push "$IMAGE:sha-${{ github.sha }}"
           docker push "$IMAGE:latest"
+          # Transitional: keep the old image name until infra points at sibyl.
+          docker push "$LEGACY_IMAGE:sha-${{ github.sha }}"
+          docker push "$LEGACY_IMAGE:latest"
 
       # Measure the runtime image instead of building the app a second time.
       - name: Measure build size
@@ -74,12 +80,12 @@ jobs:
         env:
           BUILD_METRICS_TOKEN: ${{ secrets.BUILD_METRICS_TOKEN }}
           BUILD_METRICS_URL: ${{ secrets.BUILD_METRICS_URL }}
-          IMAGE: ${{ vars.REGISTRY_HOST }}/${{ steps.stage.outputs.stage }}/wiki:sha-${{ github.sha }}
+          IMAGE: ${{ vars.REGISTRY_HOST }}/${{ steps.stage.outputs.stage }}/sibyl:sha-${{ github.sha }}
         run: |
-          docker create --name wiki-size "$IMAGE" > /dev/null
-          trap 'docker rm -f wiki-size > /dev/null 2>&1 || true' EXIT
-          docker cp wiki-size:/app/apps/wiki/.next apps/wiki/.next
-          node scripts/build-size.mjs --app wiki --stage ${{ steps.stage.outputs.stage }} --out build-metrics.json
+          docker create --name sibyl-size "$IMAGE" > /dev/null
+          trap 'docker rm -f sibyl-size > /dev/null 2>&1 || true' EXIT
+          docker cp sibyl-size:/app/apps/sibyl/.next apps/sibyl/.next
+          node scripts/build-size.mjs --app sibyl --stage ${{ steps.stage.outputs.stage }} --out build-metrics.json
           url="${BUILD_METRICS_URL%/}"
           case "$url" in
             */metrics/build) ;;
@@ -95,7 +101,7 @@ jobs:
           ALERT_URL: ${{ vars.ALERT_URL || 'https://panel.fasberry.fun/internal/alerts' }}
           ALERT_KEY: ${{ secrets.ALERT_KEY }}
           STAGE: ${{ steps.stage.outputs.stage }}
-          APP: wiki
+          APP: sibyl
         run: |
           [ -n "$ALERT_KEY" ] || { echo "ALERT_KEY is not set; skipping"; exit 0; }
           TITLE="image pushed: ${STAGE}/${APP}"

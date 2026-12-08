@@ -8,7 +8,7 @@
 	},
 	"files": {
 		"ignoreUnknown": false,
-		"includes": ["**", "!apps/taurus", "!apps/minotaur/shared/styles/*", "!apps/wiki", "!pkgs/shared/types/gen"]
+		"includes": ["**", "!apps/taurus", "!apps/minotaur/shared/styles/*", "!apps/sibyl", "!pkgs/shared/types/gen"]
 	},
 	"formatter": {
 		"enabled": true,

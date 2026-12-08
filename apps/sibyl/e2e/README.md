@@ -9,11 +9,11 @@ docker run -d --name wiki-e2e-db -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=wi
   -p 55432:5432 postgres:16-alpine
 
 # first run in a fresh checkout
-pnpm --filter wiki test:e2e:install   # downloads Chromium
+pnpm --filter sibyl test:e2e:install   # downloads Chromium
 
 # run
 E2E_DATABASE_URL=postgres://postgres:postgres@127.0.0.1:55432/wiki_e2e \
-  pnpm --filter wiki test:e2e
+  pnpm --filter sibyl test:e2e
 ```
 
 What happens on start (`e2e/serve.mjs`): the drizzle migrations are applied, `e2e/seed.mjs`

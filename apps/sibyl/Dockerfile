@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # Wiki app of the atlas monorepo: Next.js 16 standalone + PostgreSQL.
-# The build context is the repository root (see .github/workflows/build-wiki.yml).
+# The build context is the repository root (see .github/workflows/build-sibyl.yml).
 ARG NODE_VERSION=26
 
 FROM node:${NODE_VERSION}-alpine AS base
@@ -17,7 +17,7 @@ COPY . .
 # Optional GitHub Packages token for private @projectfasberry packages.
 RUN --mount=type=secret,id=npm_token \
     sh -c 'if [ -s /run/secrets/npm_token ]; then printf "@projectfasberry:registry=https://npm.pkg.github.com\n//npm.pkg.github.com/:_authToken=%s\nalways-auth=true\n" "$(cat /run/secrets/npm_token)" > /root/.npmrc; fi' \
-    && pnpm install --frozen-lockfile --filter wiki... --ignore-scripts
+    && pnpm install --frozen-lockfile --filter sibyl... --ignore-scripts
 
 # --- build: no database access, every page is dynamic ---
 FROM deps AS builder
@@ -25,7 +25,7 @@ WORKDIR /app
 ARG NEXT_PUBLIC_SITE_URL=https://wiki.fasberry.fun
 ENV NODE_ENV=production \
     NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL
-RUN pnpm --filter wiki build
+RUN pnpm --filter sibyl build
 
 # --- runtime: standalone output only ---
 FROM node:${NODE_VERSION}-alpine AS runner
@@ -34,7 +34,7 @@ ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
     PORT=3000 \
     HOSTNAME=0.0.0.0 \
-    WIKI_MIGRATIONS_DIR=/app/apps/wiki/drizzle
+    WIKI_MIGRATIONS_DIR=/app/apps/sibyl/drizzle
 
 RUN addgroup -S -g 1001 nodejs \
  && adduser -S -u 1001 -G nodejs nextjs
@@ -44,13 +44,13 @@ RUN addgroup -S -g 1001 nodejs \
 RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
  && rm -f /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
 
-COPY --from=builder --chown=nextjs:nodejs /app/apps/wiki/.next/standalone ./
-COPY --from=builder --chown=nextjs:nodejs /app/apps/wiki/.next/static ./apps/wiki/.next/static
-COPY --from=builder --chown=nextjs:nodejs /app/apps/wiki/public ./apps/wiki/public
+COPY --from=builder --chown=nextjs:nodejs /app/apps/sibyl/.next/standalone ./
+COPY --from=builder --chown=nextjs:nodejs /app/apps/sibyl/.next/static ./apps/sibyl/.next/static
+COPY --from=builder --chown=nextjs:nodejs /app/apps/sibyl/public ./apps/sibyl/public
 # migrations are applied by the app on start (lib/db.ts)
-COPY --from=builder --chown=nextjs:nodejs /app/apps/wiki/drizzle ./apps/wiki/drizzle
+COPY --from=builder --chown=nextjs:nodejs /app/apps/sibyl/drizzle ./apps/sibyl/drizzle
 
-WORKDIR /app/apps/wiki
+WORKDIR /app/apps/sibyl
 USER nextjs
 EXPOSE 3000
 STOPSIGNAL SIGTERM

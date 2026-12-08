@@ -23,7 +23,7 @@ Issues are labelled by the app they belong to. The apps in this monorepo are:
 |---|---|---|
 | `minotaur` | `993c3a06-b4ff-4140-af5b-13a0671151f8` | anything inside `apps/minotaur` (web client) |
 | `taurus` | `543218c5-0e1d-475b-9d2c-379530efa7ec` | anything inside `apps/taurus` (landing site) |
-| `wiki` | `b2f3f7d2-0a9e-44f6-b656-9bdf8d415c9a` | anything inside `apps/wiki` |
+| `sibyl` | `b2f3f7d2-0a9e-44f6-b656-9bdf8d415c9a` | anything inside `apps/sibyl` |
 | `infra` | `f6b2c354-43c4-43bf-ab97-4ae5ad5f1cba` | hosts, docker, networks, CI, deploy |
 | `Bug` | `e37a0a58-bf55-48c1-9d4f-99c709599cdc` | broken behaviour |
 | `Feature` | `7e88d224-74ce-495f-b739-3e94e87da585` | new capability |

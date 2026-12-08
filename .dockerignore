@@ -7,7 +7,7 @@ node_modules
 **/coverage
 **/*.log
 **/.DS_Store
-apps/wiki/content
-apps/wiki/agent-docs
-apps/wiki/README.md
-apps/wiki/AGENTS.md
+apps/sibyl/content
+apps/sibyl/agent-docs
+apps/sibyl/README.md
+apps/sibyl/AGENTS.md

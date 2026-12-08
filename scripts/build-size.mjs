@@ -16,7 +16,7 @@ const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const APPS = {
   minotaur: { dir: "apps/minotaur/dist", client: "client", server: "server" },
   taurus: { dir: "apps/taurus/dist", client: "client", server: "server" },
-  wiki: { dir: "apps/wiki/.next", client: "static", server: "server" },
+  sibyl: { dir: "apps/sibyl/.next", client: "static", server: "server" },
 };
 
 const FONTS = new Set([".woff", ".woff2", ".ttf", ".otf"]);
@@ -95,7 +95,7 @@ function format(bytes) {
 
 const app = argument("app");
 if (!app) {
-  console.error("Usage: node scripts/build-size.mjs --app <minotaur|wiki|taurus> [--stage prod] [--out file]");
+  console.error("Usage: node scripts/build-size.mjs --app <minotaur|sibyl|taurus> [--stage prod] [--out file]");
   process.exit(1);
 }
 

@@ -62,18 +62,19 @@ refs for DOM only. Below are the wiki naming and model conventions.
 
 ## Build and deploy
 
-Production code: `apps/wiki` (repo `atlas`). The app runs
+Production code: `apps/sibyl` (repo `atlas`). The app runs
 in standalone mode and stores content in PostgreSQL on the deploy host (`prod-db-general`,
 database `general`).
 
 ```bash
-pnpm --filter wiki type-check
+pnpm --filter sibyl type-check
 ```
 
 Deploys are pull-based: push to `main`.
-`.github/workflows/build-wiki.yml` builds `linux/amd64` on `ubuntu-latest` and pushes
-`registry.fasberry.fun/prod/wiki:latest` plus `:sha-<commit>`. Rollout is manual:
-`ssh i-m '/opt/main/mc deploy prod wiki'`; there is no ssh/buildx path from a
+`.github/workflows/build-sibyl.yml` builds `linux/amd64` on `ubuntu-latest` and pushes
+`registry.fasberry.fun/prod/sibyl:latest` plus `:sha-<commit>`. During the rename transition the workflow also pushes
+`prod/wiki` until infra switches. Rollout is manual:
+`ssh i-m '/opt/main/mc deploy prod sibyl'`; there is no ssh/buildx path from a
 workstation.
 
 The workflow needs `REGISTRY_USERNAME` and `REGISTRY_PASSWORD`; `NODE_AUTH_TOKEN` is optional and
@@ -84,7 +85,7 @@ time; database and auth settings are read at runtime from the host env file.
 The app lives in the pnpm workspace, so the build context is the repository root and
 `next.config.mjs` sets `outputFileTracingRoot` to it. Dependencies come from the root
 `pnpm-lock.yaml`. Biome is switched off for this app for now: the root config excludes
-`apps/wiki` and there is no local config, so `pnpm lint` here checks nothing.
+`apps/sibyl` and there is no local config, so `pnpm lint` here checks nothing.
 
 Everything host-side - service and container names, ports, routes, rollout and
 rollback - is owned by the infrastructure repository (`biomebay/infra`).
@@ -100,8 +101,8 @@ Notes:
 
 ## Checks
 
-- `pnpm --filter wiki type-check` - `next typegen` + `tsc --noEmit`.
-- `pnpm --filter wiki test:e2e` - Playwright against a production build; see `e2e/README.md`.
+- `pnpm --filter sibyl type-check` - `next typegen` + `tsc --noEmit`.
+- `pnpm --filter sibyl test:e2e` - Playwright against a production build; see `e2e/README.md`.
   It needs a throwaway PostgreSQL (`E2E_DATABASE_URL`, the script refuses a URL without `e2e`
   in it) and runs its own mock backend, so the real API and session cookies are never touched.
 - Quick check after a rollout: `curl -s -o /dev/null -w '%{http_code}' https://wiki.fasberry.fun/`

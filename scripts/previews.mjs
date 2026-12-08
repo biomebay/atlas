@@ -3,7 +3,7 @@
  * Captures the README previews from the deployed apps.
  *
  *   pnpm previews
- *   pnpm previews --apps landing,wiki
+ *   pnpm previews --apps landing,sibyl
  *   PREVIEW_STORAGE_STATE="$(base64 -w0 preview-state.json)" pnpm previews --apps app
  *
  * The output paths are fixed, so the README never has to change: `.github/workflows/previews.yml`
@@ -42,9 +42,9 @@ const APPS = {
 			}
 		},
 	},
-	wiki: {
-		url: process.env.PREVIEW_URL_WIKI ?? "https://wiki.fasberry.fun/",
-		file: "preview-wiki.webp",
+	sibyl: {
+		url: process.env.PREVIEW_URL_SIBYL ?? "https://wiki.fasberry.fun/",
+		file: "preview-sibyl.webp",
 		ready: "main",
 	},
 };

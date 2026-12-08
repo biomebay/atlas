@@ -6,7 +6,7 @@ on:
       apps:
         description: Which previews to capture
         type: choice
-        options: [all, landing, app, wiki]
+        options: [all, landing, app, sibyl]
         default: all
 
 permissions:

@@ -17,7 +17,7 @@ Welcome to the Biomebay Monorepo, the primary client-side codebase for the Biome
 This repository contains three primary apps:
 - Taurus - [landing](https://fasberry.fun)
 - Minotaur - [app](https://app.fasberry.fun)
-- Wiki - [wiki](https://wiki.fasberry.fun)
+- Sibyl - [wiki](https://wiki.fasberry.fun)
 
 ## Preview
 
@@ -25,7 +25,7 @@ This repository contains three primary apps:
 | --- | --- |
 | ![](/.github/assets/preview-landing.webp) | ![](/.github/assets/preview-app.webp) |
 
-![](/.github/assets/preview-wiki.webp)
+![](/.github/assets/preview-sibyl.webp)
 
 ## License
 Distributed under the GPL-3.0 License. See [LICENSE](./LICENSE) for details.

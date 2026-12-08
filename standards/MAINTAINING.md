@@ -39,12 +39,12 @@ version does not expand `${VAR}` itself. Never commit `.env.local`.
 ## Build size tracking
 
 `scripts/build-size.mjs` measures gzipped build output per release for
-`minotaur`, `wiki` and `taurus` (client JS/CSS/fonts/images, other client files
+`minotaur`, `sibyl` and `taurus` (client JS/CSS/fonts/images, other client files
 and the server bundle; Docker image size is not tracked). It writes the payload
 consumed by `POST /metrics/build` on glaux, which stores rows in the
 `build_metrics` database on the general Postgres server.
 
-- `minotaur`, `taurus` and `wiki` upload after the production build on `main`
+- `minotaur`, `taurus` and `sibyl` upload after the production build on `main`
   (`build-*.yml`) when `BUILD_METRICS_TOKEN` is set.
 - Locally, `pnpm --filter taurus size` prints a report and
   `pnpm --filter taurus size:prod` uploads it.
@@ -56,7 +56,7 @@ consumed by `POST /metrics/build` on glaux, which stores rows in the
 
 ## Build and deploy
 
-Container apps (`minotaur`, `taurus`, `wiki`) are built by GitHub Actions only:
+Container apps (`minotaur`, `taurus`, `sibyl`) are built by GitHub Actions only:
 
 - `.github/workflows/build-<app>.yml` runs on `ubuntu-latest` for push to `main`
   and for manual dispatch; the stage is always `prod`.
@@ -70,7 +70,7 @@ Container apps (`minotaur`, `taurus`, `wiki`) are built by GitHub Actions only:
   secret `npm_token`).
 - Public URLs for the client bundles come from GitHub repo variables
   (`VITE_API_URL`, `VITE_APP_URL`, `VITE_PANEL_API_URL` for minotaur,
-  `NEXT_PUBLIC_SITE_URL` for wiki). Shared minotaur values (`VITE_LANDING_URL`,
+  `NEXT_PUBLIC_SITE_URL` for sibyl). Shared minotaur values (`VITE_LANDING_URL`,
   `VITE_VOLUME_URL`, `VITE_CAP_URL`, ...) are optional; the workflows carry safe
   defaults.
 - There is no ssh/scp/docker path to the host from this repo. Host-side changes
@@ -85,7 +85,7 @@ Every frontend dev server proxies browser API calls through itself:
 
 - minotaur: `/api` and `/panel-api` in `apps/minotaur/vite.config.ts`;
 - taurus: `/api` in `apps/taurus/vite.config.ts`;
-- wiki: no browser calls, its API access is server-side and needs no proxy.
+- sibyl: no browser calls, its API access is server-side and needs no proxy.
 
 The proxy targets the real API, rewrites `Origin` to the production web app
 (the API rejects cookie-authenticated mutations from unknown origins), drops the

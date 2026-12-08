@@ -24,17 +24,18 @@ Content commands and storage are in [`agent-docs/data.md`](./agent-docs/data.md)
 ## Deploy
 
 Push to `main`.
-`.github/workflows/build-wiki.yml` builds `linux/amd64` and pushes
-`registry.fasberry.fun/prod/wiki:latest` plus `:sha-<commit>`. Rollout is manual:
-`ssh i-m '/opt/main/mc deploy prod wiki'`. `NEXT_PUBLIC_SITE_URL` is baked
+`.github/workflows/build-sibyl.yml` builds `linux/amd64` and pushes
+`registry.fasberry.fun/prod/sibyl:latest` plus `:sha-<commit>`. During the rename transition the workflow also pushes
+`prod/wiki` until infra switches. Rollout is manual:
+`ssh i-m '/opt/main/mc deploy prod sibyl'`. `NEXT_PUBLIC_SITE_URL` is baked
 at build time, database/auth settings are read at runtime, and rollback pins
 `:sha-<commit>` in the host compose. Registry, routes and rollout belong to
 `biomebay/infra`.
 
 ## Development
 
-- `pnpm --filter wiki type-check`
-- `pnpm --filter wiki test:e2e` (Playwright against a production build)
+- `pnpm --filter sibyl type-check`
+- `pnpm --filter sibyl test:e2e` (Playwright against a production build)
 - `WIKI_EDITOR_OPEN=1 pnpm dev` opens the editor locally.
 
 ## Agents
