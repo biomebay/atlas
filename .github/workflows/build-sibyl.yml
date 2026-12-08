@@ -61,6 +61,7 @@ jobs:
           cache-to: type=gha,mode=max,scope=sibyl
 
       - name: Push image
+        timeout-minutes: 30
         env:
           IMAGE: ${{ vars.REGISTRY_HOST }}/${{ steps.stage.outputs.stage }}/wiki
         run: |
