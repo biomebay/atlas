@@ -89,7 +89,6 @@ export type ProjectFooterLabels = {
 	project: {
 		title: string;
 		news: string;
-		team: string;
 		servers: string;
 		rules: string;
 	};
@@ -131,7 +130,6 @@ export function ProjectFooter({ labels, urls, ...props }: ProjectFooterProps) {
 			title: labels.project.title,
 			links: [
 				{ label: labels.project.news, href: projectFooterUrl(urls.app, "/news") },
-				{ label: labels.project.team, href: projectFooterUrl(urls.app, "/join") },
 				{ label: labels.project.servers, href: projectFooterUrl(urls.landing, "/servers") },
 				{ label: labels.project.rules, href: projectFooterUrl(urls.landing, "/rules") },
 			],

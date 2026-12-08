@@ -61,7 +61,6 @@ export const Footer = reatomComponent(({ ctx }) => {
         project: {
           title: translate["shared.footer.project.title"](),
           news: translate["shared.footer.project.news"](),
-          team: translate["shared.footer.project.team"](),
           servers: translate["shared.footer.project.servers"](),
           rules: translate["shared.footer.project.rules"](),
         },

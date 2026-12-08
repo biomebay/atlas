@@ -61,7 +61,6 @@ export async function Footer() {
         project: {
           title: m['footer.project.title']({}, { locale }),
           news: m['footer.project.news']({}, { locale }),
-          team: m['footer.project.team']({}, { locale }),
           servers: m['footer.project.servers']({}, { locale }),
           rules: m['footer.project.rules']({}, { locale }),
         },
