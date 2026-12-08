@@ -62,13 +62,12 @@ const NAMESPACE_KEYS: Record<string, string> = {
   servers: "private.permissions.namespaces.servers",
   skins: "private.permissions.namespaces.skins",
   store: "private.permissions.namespaces.store",
-  team: "private.permissions.namespaces.team",
   volume: "private.permissions.namespaces.volume",
 }
 
 const NAMESPACE_ORDER = [
   "players", "store", "economy", "lands", "skins", "news", "events",
-  "team", "servers", "releases", "banners", "dictionaries",
+  "servers", "releases", "banners", "dictionaries",
   "roles", "permissions", "metrics", "history", "options", "api", "tasks", "volume",
 ]
 
@@ -123,8 +122,6 @@ const PERMISSION_KEYS: Record<string, string> = {
   "tasks.delete": "private.permissions.titles.tasks.delete",
   "tasks.read": "private.permissions.titles.tasks.read",
   "tasks.update": "private.permissions.titles.tasks.update",
-  "team.applications.read": "private.permissions.titles.team.applications.read",
-  "team.applications.update": "private.permissions.titles.team.applications.update",
   "volume.control": "private.permissions.titles.volume.control",
 }
 const DANGEROUS_PERMISSIONS = new Set([
