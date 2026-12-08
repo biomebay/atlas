@@ -55,8 +55,6 @@ jobs:
           secrets: |
             npm_token=${{ secrets.NODE_AUTH_TOKEN }}
           tags: |
-            ${{ vars.REGISTRY_HOST }}/${{ steps.stage.outputs.stage }}/sibyl:latest
-            ${{ vars.REGISTRY_HOST }}/${{ steps.stage.outputs.stage }}/sibyl:sha-${{ github.sha }}
             ${{ vars.REGISTRY_HOST }}/${{ steps.stage.outputs.stage }}/wiki:latest
             ${{ vars.REGISTRY_HOST }}/${{ steps.stage.outputs.stage }}/wiki:sha-${{ github.sha }}
           cache-from: type=gha,scope=sibyl
@@ -64,14 +62,10 @@ jobs:
 
       - name: Push image
         env:
-          IMAGE: ${{ vars.REGISTRY_HOST }}/${{ steps.stage.outputs.stage }}/sibyl
-          LEGACY_IMAGE: ${{ vars.REGISTRY_HOST }}/${{ steps.stage.outputs.stage }}/wiki
+          IMAGE: ${{ vars.REGISTRY_HOST }}/${{ steps.stage.outputs.stage }}/wiki
         run: |
           docker push "$IMAGE:sha-${{ github.sha }}"
           docker push "$IMAGE:latest"
-          # Transitional: keep the old image name until infra points at sibyl.
-          docker push "$LEGACY_IMAGE:sha-${{ github.sha }}"
-          docker push "$LEGACY_IMAGE:latest"
 
       # Measure the runtime image instead of building the app a second time.
       - name: Measure build size
@@ -80,7 +74,7 @@ jobs:
         env:
           BUILD_METRICS_TOKEN: ${{ secrets.BUILD_METRICS_TOKEN }}
           BUILD_METRICS_URL: ${{ secrets.BUILD_METRICS_URL }}
-          IMAGE: ${{ vars.REGISTRY_HOST }}/${{ steps.stage.outputs.stage }}/sibyl:sha-${{ github.sha }}
+          IMAGE: ${{ vars.REGISTRY_HOST }}/${{ steps.stage.outputs.stage }}/wiki:sha-${{ github.sha }}
         run: |
           docker create --name sibyl-size "$IMAGE" > /dev/null
           trap 'docker rm -f sibyl-size > /dev/null 2>&1 || true' EXIT
