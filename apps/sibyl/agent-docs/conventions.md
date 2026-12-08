@@ -72,8 +72,8 @@ pnpm --filter sibyl type-check
 
 Deploys are pull-based: push to `main`.
 `.github/workflows/build-sibyl.yml` builds `linux/amd64` on `ubuntu-latest` and pushes
-`registry.fasberry.fun/prod/wiki:latest` plus `:sha-<commit>` until the registry and infra switch to `sibyl`. Rollout is manual:
-`ssh i-m '/opt/main/mc deploy prod wiki'`; there is no ssh/buildx path from a
+`registry.fasberry.fun/prod/sibyl:latest` plus `:sha-<commit>`. Rollout is manual:
+`ssh i-m '/opt/main/mc deploy prod sibyl'`; there is no ssh/buildx path from a
 workstation.
 
 The workflow needs `REGISTRY_USERNAME` and `REGISTRY_PASSWORD`; `NODE_AUTH_TOKEN` is optional and

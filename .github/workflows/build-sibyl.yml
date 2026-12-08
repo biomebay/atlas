@@ -55,15 +55,15 @@ jobs:
           secrets: |
             npm_token=${{ secrets.NODE_AUTH_TOKEN }}
           tags: |
-            ${{ vars.REGISTRY_HOST }}/${{ steps.stage.outputs.stage }}/wiki:latest
-            ${{ vars.REGISTRY_HOST }}/${{ steps.stage.outputs.stage }}/wiki:sha-${{ github.sha }}
+            ${{ vars.REGISTRY_HOST }}/${{ steps.stage.outputs.stage }}/sibyl:latest
+            ${{ vars.REGISTRY_HOST }}/${{ steps.stage.outputs.stage }}/sibyl:sha-${{ github.sha }}
           cache-from: type=gha,scope=sibyl
           cache-to: type=gha,mode=max,scope=sibyl
 
       - name: Push image
         timeout-minutes: 30
         env:
-          IMAGE: ${{ vars.REGISTRY_HOST }}/${{ steps.stage.outputs.stage }}/wiki
+          IMAGE: ${{ vars.REGISTRY_HOST }}/${{ steps.stage.outputs.stage }}/sibyl
         run: |
           docker push "$IMAGE:sha-${{ github.sha }}"
           docker push "$IMAGE:latest"
@@ -75,7 +75,7 @@ jobs:
         env:
           BUILD_METRICS_TOKEN: ${{ secrets.BUILD_METRICS_TOKEN }}
           BUILD_METRICS_URL: ${{ secrets.BUILD_METRICS_URL }}
-          IMAGE: ${{ vars.REGISTRY_HOST }}/${{ steps.stage.outputs.stage }}/wiki:sha-${{ github.sha }}
+          IMAGE: ${{ vars.REGISTRY_HOST }}/${{ steps.stage.outputs.stage }}/sibyl:sha-${{ github.sha }}
         run: |
           docker create --name sibyl-size "$IMAGE" > /dev/null
           trap 'docker rm -f sibyl-size > /dev/null 2>&1 || true' EXIT
