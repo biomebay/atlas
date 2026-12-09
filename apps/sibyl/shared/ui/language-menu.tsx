@@ -17,7 +17,7 @@ function Flag({ locale, className }: { locale: Locale; className?: string }) {
   return (
     <span
       aria-hidden
-      className={`inline-flex h-4 w-6 shrink-0 overflow-hidden rounded-sm ring-1 ring-black/10 ${className ?? ''}`}
+      className={`inline-flex size-4 shrink-0 overflow-hidden rounded-full ring-1 ring-black/10 ${className ?? ''}`}
     >
       <img src={`/flags/${locale}.svg`} alt="" className="size-full" />
     </span>
