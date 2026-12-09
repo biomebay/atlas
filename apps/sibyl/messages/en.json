@@ -83,5 +83,18 @@
     "empty": {
       "description": "No articles for {name} yet."
     }
+  },
+  "error": {
+    "title": "Something went wrong",
+    "description": "The page could not be loaded. Try again.",
+    "retry": "Try again"
+  },
+  "not-found": {
+    "title": "Page not found",
+    "description": "It may have been moved or removed.",
+    "home": "Back to the wiki"
+  },
+  "loading": {
+    "label": "Loading the article"
   }
 }

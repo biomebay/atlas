@@ -43,6 +43,13 @@
       "when": 1796853099569,
       "tag": "0005_section_translations_per_server",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796858343621,
+      "tag": "0006_nosy_white_tiger",
+      "breakpoints": true
     }
   ]
 }

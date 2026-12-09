@@ -7,13 +7,10 @@ import {
 } from 'fumadocs-ui/layouts/notebook/slots/sidebar';
 import { RootProvider } from 'fumadocs-ui/provider/next';
 import { Golos_Text } from 'next/font/google';
-import { headers } from 'next/headers';
 import Script from 'next/script';
 import { getViewer } from '@/lib/auth';
+import { getRouteContext } from '@/lib/content/context';
 import { getServerTree } from '@/lib/content/pages';
-import { resolveRoute } from '@/lib/content/default-server';
-import { getServers } from '@/lib/content/servers';
-import { getLocale } from '@/lib/i18n/locale';
 import { buildRootMetadata } from '@/lib/seo/metadata';
 import { getServerTheme } from '@/lib/theme';
 import { baseOptions, defaultTranslations, translations } from '@/lib/ui/layout';
@@ -35,24 +32,18 @@ const golos = Golos_Text({
 });
 
 export async function generateMetadata() {
-  return buildRootMetadata(await getLocale());
+  const { locale } = await getRouteContext();
+  return buildRootMetadata(locale);
 }
 
 export const dynamic = 'force-dynamic';
 
 export default async function Layout({ children }: LayoutProps<'/'>) {
-  const locale = await getLocale();
-  const theme = await getServerTheme();
-  const viewer = await getViewer();
-  const servers = await getServers();
-
-  // root layouts get no route params, the proxy passes the pathname along
-  const pathname = (await headers()).get('x-wiki-path') ?? '/';
-  const segments = pathname
-    .split('/')
-    .filter(Boolean)
-    .map((segment) => decodeURIComponent(segment));
-  const { server } = resolveRoute(segments, servers);
+  const [{ locale, server, servers }, theme, viewer] = await Promise.all([
+    getRouteContext(),
+    getServerTheme(),
+    getViewer(),
+  ]);
 
   const options = baseOptions();
 

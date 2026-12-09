@@ -1,9 +1,17 @@
+import { sql } from 'drizzle-orm';
 import { customType, foreignKey, index, integer, pgTable, primaryKey, text, timestamp } from 'drizzle-orm/pg-core';
 
 /** PostgreSQL bytea: drizzle has no built-in column type for it. */
 const bytea = customType<{ data: Buffer; driverData: Buffer }>({
   dataType() {
     return 'bytea';
+  },
+});
+
+/** PostgreSQL tsvector for the full-text search indexes. */
+const tsvector = customType<{ data: string }>({
+  dataType() {
+    return 'tsvector';
   },
 });
 
@@ -31,11 +39,15 @@ export const wikiPages = pgTable(
     source: text('source').notNull().default('editor'),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
     updatedBy: text('updated_by'),
+    searchVector: tsvector('search_vector').generatedAlwaysAs(
+      sql`to_tsvector('russian', coalesce(title, '') || ' ' || coalesce(description, '') || ' ' || regexp_replace(coalesce(html, ''), '<[^>]+>', ' ', 'g'))`,
+    ),
   },
   (table) => [
     primaryKey({ columns: [table.server, table.slug] }),
     index('wiki_pages_order_idx').on(table.server, table.position, table.slug),
     index('wiki_pages_section_idx').on(table.server, table.section, table.position),
+    index('wiki_pages_search_idx').using('gin', table.searchVector),
   ],
 );
 
@@ -64,6 +76,9 @@ export const wikiPageTranslations = pgTable(
     html: text('html').notNull(),
     sourceHash: text('source_hash').notNull(),
     translatedAt: timestamp('translated_at', { withTimezone: true }).notNull().defaultNow(),
+    searchVector: tsvector('search_vector').generatedAlwaysAs(
+      sql`to_tsvector(case when locale = 'en' then 'english'::regconfig else 'russian'::regconfig end, coalesce(title, '') || ' ' || coalesce(description, '') || ' ' || regexp_replace(coalesce(html, ''), '<[^>]+>', ' ', 'g'))`,
+    ),
   },
   (table) => [
     primaryKey({ columns: [table.server, table.slug, table.locale] }),
@@ -71,6 +86,7 @@ export const wikiPageTranslations = pgTable(
       columns: [table.server, table.slug],
       foreignColumns: [wikiPages.server, wikiPages.slug],
     }).onDelete('cascade'),
+    index('wiki_page_translations_search_idx').using('gin', table.searchVector),
   ],
 );
 

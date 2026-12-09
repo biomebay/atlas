@@ -1,11 +1,18 @@
 import { NextResponse } from 'next/server';
+import { revalidateTag } from 'next/cache';
 import { getAccess } from '@/lib/auth';
+import { CACHE_TAGS } from '@/lib/cache/tags';
 import { getPage, savePage } from '@/lib/content/pages';
 import { DEFAULT_SERVER } from '@/lib/content/default-server';
+import { isSameOrigin } from '@/lib/utils/request';
 
 export const dynamic = 'force-dynamic';
 
 export async function PUT(request: Request, { params }: { params: Promise<{ slug?: string[] }> }) {
+  if (!isSameOrigin(request)) {
+    return NextResponse.json({ error: 'forbidden' }, { status: 403 });
+  }
+
   const access = await getAccess();
   if (!access?.canEdit) {
     return NextResponse.json({ error: 'forbidden' }, { status: 403 });
@@ -53,6 +60,10 @@ export async function PUT(request: Request, { params }: { params: Promise<{ slug
   if (!saved) {
     return NextResponse.json({ error: 'not found' }, { status: 404 });
   }
+
+  // the page, its metadata and the sidebar title may all have changed
+  revalidateTag(CACHE_TAGS.pages, { expire: 0 });
+  revalidateTag(CACHE_TAGS.tree, { expire: 0 });
 
   return NextResponse.json({ ok: true, updatedAt: saved.updatedAt.toISOString() });
 }

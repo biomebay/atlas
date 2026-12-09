@@ -25,8 +25,18 @@ const schema = z
     WIKI_AUTH_CHECK_URL: z.url().optional(),
     /** Public Biomebay api, read for the server switcher. */
     WIKI_API_URL: z.url().default('https://api.fasberry.fun'),
+    /** Bearer token for the internal revalidation endpoint used by sync scripts. */
+    WIKI_REVALIDATE_TOKEN: z.string().min(16).optional(),
   })
   .superRefine((value, ctx) => {
+    if (value.WIKI_EDITOR_OPEN && process.env.NODE_ENV === 'production') {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['WIKI_EDITOR_OPEN'],
+        message: 'WIKI_EDITOR_OPEN must be disabled in production',
+      });
+    }
+
     if (value.DATABASE_URL || value.WIKI_DATABASE_URL) return;
 
     for (const key of ['PGHOST', 'PGUSER', 'PGDATABASE'] as const) {
@@ -61,6 +71,7 @@ export type ServerEnv = {
   editorOpen: boolean;
   authCheckUrl: string | null;
   apiUrl: string;
+  revalidateToken: string | null;
 };
 
 function resolve(parsed: ParsedEnv): ServerEnv {
@@ -83,6 +94,7 @@ function resolve(parsed: ParsedEnv): ServerEnv {
     editorOpen: parsed.WIKI_EDITOR_OPEN,
     authCheckUrl: parsed.WIKI_AUTH_CHECK_URL ?? null,
     apiUrl: parsed.WIKI_API_URL.replace(/\/$/, ''),
+    revalidateToken: parsed.WIKI_REVALIDATE_TOKEN ?? null,
   };
 }
 

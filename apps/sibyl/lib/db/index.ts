@@ -50,13 +50,25 @@ export function getDb(): Database {
 /**
  * Migrations from `drizzle/` are applied once per process, so a fresh database
  * needs no manual step and a running container picks up new migrations on deploy.
+ * An advisory lock keeps two replicas from migrating at the same time.
  */
 async function runMigrations(db: Database) {
-  await migrate(db, {
-    migrationsFolder: getServerEnv().migrationsDir ?? path.join(process.cwd(), 'drizzle'),
-    migrationsSchema: 'public',
-    migrationsTable: 'wiki_migrations',
-  });
+  const client = await getPool().connect();
+  const lock = 'wiki_migrations';
+
+  try {
+    await client.query('select pg_advisory_lock(hashtext($1))', [lock]);
+    await migrate(db, {
+      migrationsFolder: getServerEnv().migrationsDir ?? path.join(process.cwd(), 'drizzle'),
+      migrationsSchema: 'public',
+      migrationsTable: 'wiki_migrations',
+    });
+  } finally {
+    await client
+      .query('select pg_advisory_unlock(hashtext($1))', [lock])
+      .catch(() => undefined);
+    client.release();
+  }
 }
 
 export async function database(): Promise<Database> {

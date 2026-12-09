@@ -1,4 +1,7 @@
+import { cache } from 'react';
+import { unstable_cache } from 'next/cache';
 import { z } from 'zod';
+import { CACHE_TAGS } from '@/lib/cache/tags';
 import { DEFAULT_SERVER, type Server } from '@/lib/content/default-server';
 import { getServerEnv } from '@/lib/env/server';
 import { http } from '@/lib/utils/http';
@@ -15,20 +18,27 @@ const payloadSchema = z.object({
 });
 
 const FALLBACK: Server[] = [{ id: DEFAULT_SERVER, name: 'Bisquite', mapUrl: null, image: null }];
-const CACHE_TTL = 5 * 60 * 1000;
 
-type Cache = { at: number; servers: Server[] };
-const globalCache = globalThis as { __wikiServers?: Cache };
+let inflight: Promise<Server[]> | null = null;
 
 /**
  * Servers the wiki can show, from the public `/servers-with-map` endpoint. The api
- * is the source of truth, the list is cached for five minutes and a failed call
+ * is the source of truth; the list is cached for five minutes and a failed call
  * falls back to the default server so the wiki never goes down with the api.
  */
-export async function getServers(): Promise<Server[]> {
-  const cached = globalCache.__wikiServers;
-  if (cached && Date.now() - cached.at < CACHE_TTL) return cached.servers;
+async function loadServers(): Promise<Server[]> {
+  // several requests may miss the cache at the same time: one api call wins
+  if (inflight) return inflight;
 
+  inflight = fetchServers();
+  try {
+    return await inflight;
+  } finally {
+    inflight = null;
+  }
+}
+
+async function fetchServers(): Promise<Server[]> {
   let servers: Server[] = [];
 
   try {
@@ -51,7 +61,11 @@ export async function getServers(): Promise<Server[]> {
         image: item.img || null,
       });
     }
-  } catch {
+  } catch (error) {
+    console.warn(
+      '[wiki] server list request failed, falling back to the default server:',
+      error instanceof Error ? error.message : error,
+    );
     servers = [];
   }
 
@@ -63,6 +77,13 @@ export async function getServers(): Promise<Server[]> {
   // the default server comes first: it owns the unprefixed URLs
   servers.sort((a, b) => Number(b.id === DEFAULT_SERVER) - Number(a.id === DEFAULT_SERVER));
 
-  globalCache.__wikiServers = { at: Date.now(), servers };
   return servers;
 }
+
+const cachedServers = unstable_cache(loadServers, ['wiki:servers'], {
+  tags: [CACHE_TAGS.servers],
+  revalidate: 5 * 60,
+});
+
+/** Request-scoped wrapper: the layout, the page and its metadata share one list. */
+export const getServers = cache(cachedServers);

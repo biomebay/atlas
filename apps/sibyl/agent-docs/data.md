@@ -29,12 +29,15 @@ server (`bisquite`) is the one with short URLs.
 | `position` | order within the list |
 | `source` | `seed` / `sync` / `editor` / `mdx` |
 | `updated_at`, `updated_by` | time (`timestamptz`) and author of the last edit |
+| `search_vector` | generated `tsvector` over title, description and the tag-stripped HTML (GIN index) |
 
 Markdown is not stored: the `.md` versions and the llms endpoints convert the sanitized HTML
 with `toMarkdown` on read (`lib/content/html.ts`).
 
 `wiki_page_translations` has the same `(server, slug)` pair in its primary key, so a translation
-never leaks to another server. `wiki_section_translations` is keyed by `(server, section, locale)`
+never leaks to another server. It carries `source_hash` (the Russian page hash at translation
+time), `translated_at` and a generated `search_vector` (`english` for `locale = 'en'`).
+`wiki_section_translations` is keyed by `(server, section, locale)`
 as well: two servers can have a group with the same name and different translations.
 
 ### `wiki_images`
@@ -63,7 +66,9 @@ pnpm db:export                    # PostgreSQL -> content/seed.json
   through the editor. Without `--force` it skips pages with `source = 'editor'`, like
   `db-import.mjs`. Images stay in the public bucket: the script only normalises
   legacy addresses (`volume.fasberry.su`, local MinIO) to `volume.fasberry.fun` and reports the
-  skipped nodes in `content/wiki-sync-report.json` (not tracked by git).
+  skipped nodes in `content/wiki-sync-report.json` (not tracked by git). After a run it calls
+  `WIKI_REVALIDATE_URL` with `WIKI_REVALIDATE_TOKEN` when both are set, so the app drops its
+  page and sidebar caches immediately.
 - `db-import.mjs` reads the local `content/seed.json` (ignored by git); if `content/docs/*.mdx` exists next to it (the old
   migration), it uses those. Without `--force` it does not overwrite pages with `source = 'editor'`.
 - `db-export.mjs` writes a snapshot of `wiki_pages` into `content/seed.json` (local, not in git). Images from
@@ -84,9 +89,11 @@ because `process.env.NEXT_PUBLIC_*` has to be read literally to be inlined.
 | `DATABASE_URL` | server, scripts | PostgreSQL connection string |
 | `PGHOST` … `PGDATABASE` | server, scripts | the same in separate variables, no URI escaping |
 | `WIKI_DB_POOL_MAX` | server | pool size, `8` by default |
-| `WIKI_EDITOR_OPEN` | server | `1` opens the editor to everyone (locally, preview) |
+| `WIKI_EDITOR_OPEN` | server | `1` opens the editor to everyone (locally, preview); rejected in production |
 | `WIKI_AUTH_CHECK_URL` | server | endpoint that answers from the cookie whether editing is allowed |
 | `WIKI_API_URL` | server | public api for the server folders in the sidebar, `https://api.fasberry.fun` by default |
+| `WIKI_REVALIDATE_TOKEN` | server, scripts | bearer token for `POST /api/wiki/revalidate`; the endpoint is disabled without it |
+| `WIKI_REVALIDATE_URL` | `sync:wiki` | full URL of the revalidation endpoint, for example `https://wiki.fasberry.fun/api/wiki/revalidate` |
 | `NEXT_PUBLIC_SITE_URL` | build | base URL for metadata, defaults to `https://wiki.fasberry.fun` |
 | `WIKI_API_URL` | `sync:wiki` | content source |
 | `PORT` | standalone | server port |

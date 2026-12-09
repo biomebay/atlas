@@ -1,0 +1,4 @@
+ALTER TABLE "wiki_page_translations" ADD COLUMN "search_vector" "tsvector" GENERATED ALWAYS AS (to_tsvector(case when locale = 'en' then 'english'::regconfig else 'russian'::regconfig end, coalesce(title, '') || ' ' || coalesce(description, '') || ' ' || regexp_replace(coalesce(html, ''), '<[^>]+>', ' ', 'g'))) STORED;--> statement-breakpoint
+ALTER TABLE "wiki_pages" ADD COLUMN "search_vector" "tsvector" GENERATED ALWAYS AS (to_tsvector('russian', coalesce(title, '') || ' ' || coalesce(description, '') || ' ' || regexp_replace(coalesce(html, ''), '<[^>]+>', ' ', 'g'))) STORED;--> statement-breakpoint
+CREATE INDEX "wiki_page_translations_search_idx" ON "wiki_page_translations" USING gin ("search_vector");--> statement-breakpoint
+CREATE INDEX "wiki_pages_search_idx" ON "wiki_pages" USING gin ("search_vector");

@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { getAccess } from '@/lib/auth';
 import { database } from '@/lib/db';
 import { wikiImages } from '@/lib/db/schema';
+import { isSameOrigin } from '@/lib/utils/request';
 
 export const dynamic = 'force-dynamic';
 
@@ -59,6 +60,10 @@ async function readLimited(request: Request, limit: number): Promise<LimitedBody
 export async function POST(request: Request) {
   const access = await getAccess();
   if (!access?.canEdit) {
+    return NextResponse.json({ error: 'forbidden' }, { status: 403 });
+  }
+
+  if (!isSameOrigin(request)) {
     return NextResponse.json({ error: 'forbidden' }, { status: 403 });
   }
 

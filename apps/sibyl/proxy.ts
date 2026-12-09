@@ -84,3 +84,13 @@ export default function proxy(request: NextRequest) {
     NextResponse.next({ request: { headers: withPath(request, pathname) } }),
   );
 }
+
+/**
+ * Static assets do not need locale cookies, markdown negotiation or the
+ * pathname header: keep them out of the proxy so the hot path stays cheap.
+ */
+export const config = {
+  matcher: [
+    '/((?!_next/static|_next/image|sprites/|favicon\\.ico|.*\\.(?:svg|png|jpg|jpeg|webp|gif|ico|woff2?)$).*)',
+  ],
+};

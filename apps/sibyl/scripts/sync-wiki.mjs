@@ -459,11 +459,38 @@ async function main() {
 
   await fs.writeFile(REPORT_FILE, `${JSON.stringify(report, null, 2)}\n`, 'utf8');
   await client.end();
+  await revalidate();
 
   console.log(
     `\nГотово: ${report.pages} страниц, пропущено ${report.skipped}, удалено ${report.removed.length}.`,
   );
   console.log(`Отчёт: ${path.relative(ROOT, REPORT_FILE)}`);
+}
+
+/**
+ * The app caches pages and the sidebar across requests. Sync writes to PostgreSQL
+ * directly, so it asks the running app to drop those caches. Optional: without
+ * the URL and token the caches expire on their own within an hour.
+ */
+async function revalidate() {
+  const url = process.env.WIKI_REVALIDATE_URL;
+  const token = process.env.WIKI_REVALIDATE_TOKEN;
+  if (!url || !token) return;
+
+  try {
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${token}` },
+    });
+
+    if (response.ok) console.log('✓ кэш вики сброшен');
+    else console.warn(`! не удалось сбросить кэш: HTTP ${response.status}`);
+  } catch (error) {
+    console.warn(
+      '! не удалось сбросить кэш:',
+      error instanceof Error ? error.message : error,
+    );
+  }
 }
 
 await main().catch((error) => {

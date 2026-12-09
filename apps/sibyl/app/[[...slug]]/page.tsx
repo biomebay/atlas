@@ -2,6 +2,7 @@ import { DocsPage } from 'fumadocs-ui/layouts/notebook/page';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getAccess } from '@/lib/auth';
+import { getRouteContext } from '@/lib/content/context';
 import {
   getLocalizedPage,
   getPage,
@@ -9,10 +10,8 @@ import {
   renderPageHtml,
 } from '@/lib/content/pages';
 import { getPageImageUrl, getPageMarkdownUrl } from '@/lib/content/routes';
-import { getServers } from '@/lib/content/servers';
-import { DEFAULT_SERVER, pageUrl, resolveRoute } from '@/lib/content/default-server';
+import { DEFAULT_SERVER, pageUrl } from '@/lib/content/default-server';
 import { publicEnv } from '@/lib/env/public';
-import { getLocale } from '@/lib/i18n/locale';
 import { articleJsonLd, homeJsonLd, serializeJsonLd } from '@/lib/seo/jsonld';
 import { pageMetadata } from '@/lib/seo/metadata';
 import { DEFAULT_OG_IMAGE } from '@/lib/seo/site';
@@ -22,12 +21,8 @@ import { pageIcon } from '@/shared/ui/page-icons';
 
 export const dynamic = 'force-dynamic';
 
-export default async function Page(props: PageProps<'/[[...slug]]'>) {
-  const params = await props.params;
-  const segments = params.slug ?? [];
-  const servers = await getServers();
-  const { server, slug } = resolveRoute(segments, servers);
-  const locale = await getLocale();
+export default async function Page() {
+  const { servers, server, slug, locale } = await getRouteContext();
   const source = await getPage(server, slug);
 
   if (!source) {
@@ -86,12 +81,8 @@ export default async function Page(props: PageProps<'/[[...slug]]'>) {
   );
 }
 
-export async function generateMetadata(props: PageProps<'/[[...slug]]'>): Promise<Metadata> {
-  const params = await props.params;
-  const segments = params.slug ?? [];
-  const servers = await getServers();
-  const { server, slug } = resolveRoute(segments, servers);
-  const locale = await getLocale();
+export async function generateMetadata(): Promise<Metadata> {
+  const { servers, server, slug, locale } = await getRouteContext();
   const page = (await getLocalizedPage(server, slug, locale)) ?? (await getPage(server, slug));
 
   if (!page) {

@@ -1,5 +1,8 @@
 import { and, asc, eq } from 'drizzle-orm';
 import type { Folder, Node, Root } from 'fumadocs-core/page-tree';
+import { unstable_cache } from 'next/cache';
+import { cache } from 'react';
+import { CACHE_TAGS } from '@/lib/cache/tags';
 import { sanitizeContent, stripHtml, withHeadingIds } from '@/lib/content/html';
 import { DEFAULT_SERVER, type Server } from '@/lib/content/default-server';
 import { SERVER_SECTIONS } from '@/lib/content/sections';
@@ -16,7 +19,22 @@ import { serverIcon } from '@/shared/ui/page-icons';
 
 export type PageRow = WikiPage;
 
-export async function listPages(server: string = DEFAULT_SERVER): Promise<WikiPage[]> {
+/**
+ * `unstable_cache` stores JSON, so a cached row comes back with an ISO string
+ * instead of a `Date`. Revive it at the cache boundary.
+ */
+type CachedPage = Omit<WikiPage, 'updatedAt'> & { updatedAt: Date | string };
+
+function revivePage(page: CachedPage | null): WikiPage | null {
+  if (!page) return null;
+  return { ...page, updatedAt: new Date(page.updatedAt) };
+}
+
+function revivePages(pages: CachedPage[]): WikiPage[] {
+  return pages.map((page) => revivePage(page) as WikiPage);
+}
+
+async function listPagesUncached(server: string = DEFAULT_SERVER): Promise<WikiPage[]> {
   const db = await database();
   return db
     .select()
@@ -25,7 +43,17 @@ export async function listPages(server: string = DEFAULT_SERVER): Promise<WikiPa
     .orderBy(asc(wikiPages.position), asc(wikiPages.slug));
 }
 
-export async function getPage(
+const cachedListPages = unstable_cache(listPagesUncached, ['wiki:pages:list'], {
+  tags: [CACHE_TAGS.pages, CACHE_TAGS.tree],
+  revalidate: 60 * 60,
+});
+
+/** One list per request: page, metadata and the search route share it. */
+export const listPages = cache(async (server: string = DEFAULT_SERVER) =>
+  revivePages(await cachedListPages(server)),
+);
+
+async function getPageUncached(
   server: string = DEFAULT_SERVER,
   slug: string,
 ): Promise<WikiPage | null> {
@@ -38,16 +66,25 @@ export async function getPage(
   return row ?? null;
 }
 
+const cachedGetPage = unstable_cache(getPageUncached, ['wiki:page'], {
+  tags: [CACHE_TAGS.pages],
+  revalidate: 60 * 60,
+});
+
+export const getPage = cache(async (server: string = DEFAULT_SERVER, slug: string) =>
+  revivePage(await cachedGetPage(server, slug)),
+);
+
 /**
  * Page in the requested locale: the stored translation when it is still up to date,
  * the Russian original otherwise.
  */
-export async function getLocalizedPage(
+async function getLocalizedPageImpl(
   server: string = DEFAULT_SERVER,
   slug: string,
   locale?: string,
 ): Promise<WikiPage | null> {
-  const page = await getPage(server, slug);
+  const page = await getPageUncached(server, slug);
   if (!page || !locale || !isTranslationLocale(locale)) return page;
 
   const translation = await getTranslation(server, page.slug, locale);
@@ -61,15 +98,25 @@ export async function getLocalizedPage(
   };
 }
 
+const cachedLocalizedPage = unstable_cache(getLocalizedPageImpl, ['wiki:localized-page'], {
+  tags: [CACHE_TAGS.pages],
+  revalidate: 60 * 60,
+});
+
+export const getLocalizedPage = cache(
+  async (server: string = DEFAULT_SERVER, slug: string, locale?: string) =>
+    revivePage(await cachedLocalizedPage(server, slug, locale)),
+);
+
 /**
  * Every page in the requested locale: the same freshness rule as `getLocalizedPage`,
  * but one query for all translations, so the search index does not go page by page.
  */
-export async function listLocalizedPages(
+async function listLocalizedPagesImpl(
   server: string = DEFAULT_SERVER,
   locale?: string,
 ): Promise<WikiPage[]> {
-  const pages = await listPages(server);
+  const pages = await listPagesUncached(server);
   if (!locale || !isTranslationLocale(locale)) return pages;
 
   const db = await database();
@@ -93,6 +140,16 @@ export async function listLocalizedPages(
     };
   });
 }
+
+const cachedLocalizedPages = unstable_cache(listLocalizedPagesImpl, ['wiki:localized-pages'], {
+  tags: [CACHE_TAGS.pages],
+  revalidate: 60 * 60,
+});
+
+export const listLocalizedPages = cache(
+  async (server: string = DEFAULT_SERVER, locale?: string) =>
+    revivePages(await cachedLocalizedPages(server, locale)),
+);
 
 /** Public URL for the page on its server, the default server has no prefix. */
 function treeUrl(server: string, url: string) {
@@ -150,17 +207,19 @@ function groupSections(nodes: Node[]): Node[] {
 }
 
 /** The sidebar tree comes from the fumadocs source, which reads the same rows. */
-async function getPageTree(
+async function getPageTreeImpl(
   server: string = DEFAULT_SERVER,
   locale?: string,
 ): Promise<Root> {
   const tree = (await getSource(server).get()).pageTree as Root;
-  const localized = locale && locale !== 'ru' ? await localizedNames(server, locale) : null;
+  const localized = locale && locale !== 'ru' ? await getLocalizedNames(server, locale) : null;
+  const titles = localized ? new Map(localized.titles) : null;
+  const sections = localized ? new Map(localized.sections) : null;
 
   const children = tree.children.map((node) => {
     if (node.type === 'page') {
       const slug = node.url === '/' ? '' : node.url.replace(/^\//, '');
-      const translated = localized?.titles.get(slug);
+      const translated = titles?.get(slug);
       return {
         ...node,
         name: translated ?? node.name,
@@ -185,12 +244,14 @@ async function getPageTree(
     const folder = sectionOf(node);
     if (!folder) return node;
 
-    const translated = localized?.sections.get(folder.sectionName ?? '');
+    const translated = sections?.get(folder.sectionName ?? '');
     return translated ? { ...folder, name: translated } : node;
   });
 
   return { ...tree, children: grouped };
 }
+
+const getPageTree = cache(getPageTreeImpl);
 
 /**
  * Sidebar for the whole wiki. Wiki-wide sections ("С чего начать", "Аккаунт") come once,
@@ -264,7 +325,7 @@ export async function getServerTree(
 }
 
 /** Sidebar titles of the reading locale, pages and group separators. */
-async function localizedNames(server: string, locale: string) {
+async function loadLocalizedNames(server: string, locale: string) {
   const db = await database();
   const [titles, sections] = await Promise.all([
     db
@@ -287,11 +348,17 @@ async function localizedNames(server: string, locale: string) {
       ),
   ]);
 
+  // tuples instead of Maps: the result is cached as plain JSON
   return {
-    titles: new Map(titles.map((row) => [row.slug, row.title.trim()])),
-    sections: new Map(sections.map((row) => [row.section, row.title.trim()])),
+    titles: titles.map((row) => [row.slug, row.title.trim()] as const),
+    sections: sections.map((row) => [row.section, row.title.trim()] as const),
   };
 }
+
+const getLocalizedNames = unstable_cache(loadLocalizedNames, ['wiki:localized-names'], {
+  tags: [CACHE_TAGS.pages, CACHE_TAGS.tree],
+  revalidate: 60 * 60,
+});
 
 export function renderPageHtml(page: PageRow) {
   return withHeadingIds(page.html);
