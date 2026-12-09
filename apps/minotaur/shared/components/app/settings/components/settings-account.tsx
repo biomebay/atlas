@@ -3,6 +3,7 @@ import { Button } from "@/shared/ui/button"
 import { Typography } from "@/shared/ui/typography"
 import { type SettingsSectionItem } from "../models/settings.model"
 import { SettingsContentWrapper, SettingsSection } from "./ui"
+import { SettingsAccountAge } from "./settings-account-age"
 import { Dialog, DialogPositioner } from "@ark-ui/react/dialog"
 import { Portal } from "@ark-ui/react/portal"
 import { DialogClose,dialogVariant } from "@/shared/ui/dialog"
@@ -278,6 +279,11 @@ const ACCOUNT_SECTIONS: SettingsSectionItem[] = [
     title: translate["settings.account.sections.information.title"](),
     description: translate["settings.account.sections.information.description"](),
     children: <SettingsMainInfo />
+  },
+  {
+    title: translate["settings.account.sections.age.title"](),
+    description: translate["settings.account.sections.age.description"](),
+    children: <SettingsAccountAge />
   },
   {
     title: translate["settings.account.sections.password-and-authentication.title"](),

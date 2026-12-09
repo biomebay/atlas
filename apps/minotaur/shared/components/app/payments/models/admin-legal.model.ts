@@ -1,5 +1,5 @@
 import {
-  action, atom, reatomAsync, withAbort, withAssign, withErrorAtom,
+  action, atom, reatomAsync, sleep, withAbort, withAssign, withErrorAtom,
   withReset, withStatusesAtom,
 } from "@reatom/framework"
 import { toast } from "sonner"
@@ -15,9 +15,13 @@ export type AdminConsent = AdminLegalPayload["consents"][number]
 export type AdminOffer = ExtractApiData<"getPrivatedPaymentsOffers">["data"][number]
 export type AdminProvider = ExtractApiData<"getPrivatedPaymentsProviders">["data"][number]
 export type CurrentOffer = NonNullable<ExtractApiData<"getPaymentsOffersCurrent">["data"]>
-export type AgeBand = "<14" | "14-17" | "18+"
+export type AgeBand = "<18" | "18+"
 
-export const AGE_BANDS: AgeBand[] = ["<14", "14-17", "18+"]
+export const AGE_BANDS: AgeBand[] = ["<18", "18+"]
+
+export type AdminLegalTab = "orders" | "player" | "offers" | "providers"
+
+type PlayerSearchHit = ExtractApiData<"getServerPlayersSearch">["data"]["data"][number]
 
 const fetchLegal = (nickname: string, signal?: AbortSignal) =>
   client.get("/privated/accounts/{nickname}/legal", {
@@ -50,6 +54,8 @@ const rubInputToMinor = (value: string) => {
 export const adminLegalState = atom(null, "adminLegalState").pipe(
   withAssign((_, name) => ({
     target: atom("", `${name}.target`),
+    tab: atom<AdminLegalTab>("orders", `${name}.tab`),
+    suggestions: atom<PlayerSearchHit[]>([], `${name}.suggestions`),
     legal: atom<AdminLegal | null>(null, `${name}.legal`),
     consents: atom<AdminConsent[]>([], `${name}.consents`),
     ageBand: atom<AgeBand | null>(null, `${name}.ageBand`),
@@ -63,6 +69,7 @@ export const adminLegalState = atom(null, "adminLegalState").pipe(
     consent: atom(null, `${name}.consent`).pipe(
       withAssign((_, form) => ({
         version: atom("", `${form}.version`).pipe(withReset()),
+        text: atom("", `${form}.text`).pipe(withReset()),
         textHash: atom("", `${form}.textHash`).pipe(withReset()),
         confirmedBy: atom("", `${form}.confirmedBy`).pipe(withReset()),
       })),
@@ -72,6 +79,7 @@ export const adminLegalState = atom(null, "adminLegalState").pipe(
     offerForm: atom(null, `${name}.offerForm`).pipe(
       withAssign((_, form) => ({
         version: atom("", `${form}.version`).pipe(withReset()),
+        text: atom("", `${form}.text`).pipe(withReset()),
         textHash: atom("", `${form}.textHash`).pipe(withReset()),
         textUrl: atom("", `${form}.textUrl`).pipe(withReset()),
         effectiveFrom: atom("", `${form}.effectiveFrom`).pipe(withReset()),
@@ -80,6 +88,13 @@ export const adminLegalState = atom(null, "adminLegalState").pipe(
     providers: atom<AdminProvider[]>([], `${name}.providers`),
   })),
 )
+
+async function sha256Hex(text: string): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text))
+  return Array.from(new Uint8Array(digest))
+    .map((byte) => byte.toString(16).padStart(2, "0"))
+    .join("")
+}
 
 const applyLegalPayload = action((ctx, payload: AdminLegalPayload) => {
   adminLegalState.legal(ctx, payload.legal)
@@ -92,12 +107,14 @@ const applyLegalPayload = action((ctx, payload: AdminLegalPayload) => {
 
 const resetConsentForm = action((ctx) => {
   adminLegalState.consent.version.reset(ctx)
+  adminLegalState.consent.text.reset(ctx)
   adminLegalState.consent.textHash.reset(ctx)
   adminLegalState.consent.confirmedBy.reset(ctx)
 }, "adminLegal.resetConsentForm")
 
 const resetOfferForm = action((ctx) => {
   adminLegalState.offerForm.version.reset(ctx)
+  adminLegalState.offerForm.text.reset(ctx)
   adminLegalState.offerForm.textHash.reset(ctx)
   adminLegalState.offerForm.textUrl.reset(ctx)
   adminLegalState.offerForm.effectiveFrom.reset(ctx)
@@ -153,6 +170,49 @@ export const adminLegal = atom(null, "adminLegal").pipe(
       withErrorAtom(),
       withAbort(),
     ),
+    suggest: reatomAsync(async (ctx, value: string) => {
+      const query = value.trim()
+      if (query.length < 2) return null
+
+      await ctx.schedule(() => sleep(250))
+      return await client.get("/server/players/search", {
+        params: { query: { q: query, limit: "6" } },
+        signal: ctx.controller.signal,
+      })
+    }, {
+      name: `${name}.suggest`,
+      onFulfill: (ctx, page) => {
+        adminLegalState.suggestions(ctx, page?.data ?? [])
+      },
+      onReject: (ctx) => {
+        adminLegalState.suggestions(ctx, [])
+      },
+    }).pipe(
+      withAbort(),
+      withStatusesAtom(),
+    ),
+    hashConsentText: reatomAsync(async (ctx) => {
+      const text = ctx.get(adminLegalState.consent.text).trim()
+      if (!text) return null
+
+      return await sha256Hex(text)
+    }, {
+      name: `${name}.hashConsentText`,
+      onFulfill: (ctx, hash) => {
+        if (hash) adminLegalState.consent.textHash(ctx, hash)
+      },
+    }).pipe(withStatusesAtom()),
+    hashOfferText: reatomAsync(async (ctx) => {
+      const text = ctx.get(adminLegalState.offerForm.text).trim()
+      if (!text) return null
+
+      return await sha256Hex(text)
+    }, {
+      name: `${name}.hashOfferText`,
+      onFulfill: (ctx, hash) => {
+        if (hash) adminLegalState.offerForm.textHash(ctx, hash)
+      },
+    }).pipe(withStatusesAtom()),
     refresh: action((ctx) => {
       const nickname = ctx.get(adminLegalState.legal)?.nickname
       if (nickname) adminLegal.search(ctx, nickname)
@@ -162,7 +222,8 @@ export const adminLegal = atom(null, "adminLegal").pipe(
       const ageBand = ctx.get(adminLegalState.ageBand)
       if (!nickname || !ageBand) return null
 
-      await ctx.schedule(() => client.put("/privated/accounts/{nickname}/age-band", {
+      // `raw` until the OpenAPI contract is regenerated with binary bands.
+      await ctx.schedule(() => client.raw.put("/privated/accounts/{nickname}/age-band", {
         params: { path: { nickname } },
         json: { ageBand },
         signal: ctx.controller.signal,

@@ -1,6 +1,6 @@
 import { reatomComponent } from "@reatom/npm-react"
 import type { ReactNode } from "react"
-import { spawn } from "@reatom/framework"
+import { spawn, type Ctx } from "@reatom/framework"
 import { clsx } from "cnfast"
 import { toast } from "sonner"
 import { locales, type Locale } from "@/paraglide/runtime"
@@ -12,7 +12,7 @@ import { Icon, type IconName } from "@/shared/ui/icon"
 import { Typography } from "@/shared/ui/typography"
 import { CardWithBorder } from "@/shared/ui/card-with-border"
 import { SettingsContentWrapper } from "./ui"
-import { settings } from "../models/settings.model"
+import { settingsState } from "../models/settings.model"
 import { languagePreview } from "../models/settings-language.model"
 
 const LOCALE_FLAGS: Record<Locale, IconName> = {
@@ -21,6 +21,16 @@ const LOCALE_FLAGS: Record<Locale, IconName> = {
 }
 
 const PREVIEW_DATE = new Date(2026, 10, 17, 14, 30)
+
+/** The locale switch remounts the layout; reopen the dialog on the same page. */
+const reopenLanguageSettings = (ctx: Ctx) => {
+  ctx.schedule(() => {
+    window.setTimeout(() => {
+      settingsState.target(ctx, { parent: "app", child: "language" })
+      settingsState.isOpen(ctx, true)
+    }, 60)
+  })
+}
 
 const optionClass = (active: boolean) => clsx(
   "flex w-full cursor-pointer items-center gap-3 rounded-xl border px-3 py-3 text-left duration-150",
@@ -57,7 +67,7 @@ const AutoOption = reatomComponent(({ ctx }) => {
     spawn(ctx, async (spawnCtx) => {
       await locale.auto(spawnCtx)
       toast.success(translate["settings.language.applied"]({ language: autoLanguage }))
-      settings.close(spawnCtx)
+      reopenLanguageSettings(spawnCtx)
     })
   }
 
@@ -108,7 +118,7 @@ const LocaleOption = reatomComponent<{ value: Locale }>(({ ctx, value }) => {
       toast.success(translate["settings.language.applied"]({
         language: LOCALES_NATIVE_MAP[value],
       }))
-      settings.close(ctx)
+      reopenLanguageSettings(ctx)
     })
   }
 

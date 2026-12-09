@@ -4,9 +4,8 @@ import {
 } from "@reatom/framework"
 import { client } from "@/shared/lib/client-wrapper"
 import { translate } from "@/shared/locales/helpers"
+import { settingsState } from "@/shared/components/app/settings/models/settings.model"
 import { toast } from "sonner"
-
-export type AgeBand = "<14" | "14-17" | "18+"
 
 export type AccountLegal = ExtractApiData<"getAccountLegal">["data"]
 export type PaymentOffer = NonNullable<ExtractApiData<"getPaymentsOffersCurrent">["data"]>
@@ -16,11 +15,11 @@ export type PaymentQuote = ExtractApiData<"getPaymentsQuote">["data"]
 
 export type TopupGate =
   | "loading"
+  | "unavailable"
   | "age"
   | "blocked"
   | "consent"
   | "limit"
-  | "offer"
   | "ready"
 
 const PRESET_AMOUNTS = [100, 300, 500, 1000, 2000] as const
@@ -41,7 +40,6 @@ export const topupState = atom(null, "topupState").pipe(
     contact: atom("", `${name}.contact`),
     provider: atom("", `${name}.provider`),
     offerAccepted: atom(false, `${name}.offerAccepted`),
-    ageBand: atom<AgeBand | null>(null, `${name}.ageBand`),
     lastOrder: atom<PaymentOrder | null>(null, `${name}.lastOrder`),
   })),
 )
@@ -72,17 +70,19 @@ export const topupGateAtom = atom((ctx): TopupGate => {
   const legal = ctx.spy(topupState.legal)
   if (!legal) return "loading"
 
+  const offer = ctx.spy(topupState.offer)
+  const providers = ctx.spy(topupConfiguredProvidersAtom)
+  if (!offer || providers.length === 0) return "unavailable"
+
   if (!legal.ageBand) return "age"
   if (legal.purchasesBlocked) return "blocked"
 
-  const isMinor = legal.ageBand !== "18+"
+  const isMinor = Boolean(legal.ageBand && legal.ageBand !== "18+")
 
   if (isMinor && !legal.consentActive) return "consent"
   if (isMinor && !(hasLimit(legal.dailyLimitMinor) && hasLimit(legal.monthlyLimitMinor))) {
     return "limit"
   }
-
-  if (!ctx.spy(topupState.offer)) return "offer"
 
   return "ready"
 }, "topupGate")
@@ -193,7 +193,6 @@ export const topup = atom(null, "topup").pipe(
       name: `${name}.loadLegal`,
       onFulfill: (ctx, legal) => {
         topupState.legal(ctx, legal)
-        topupState.ageBand(ctx, legal.ageBand as AgeBand | null)
       },
     }).pipe(
       withStatusesAtom(),
@@ -272,30 +271,6 @@ export const topup = atom(null, "topup").pipe(
       topupState.amount(ctx, amount.replace(/\D/g, "").slice(0, 6))
       topup.loadQuote(ctx)
     }, `${name}.setAmount`),
-    setAgeBand: action((ctx, ageBand: AgeBand) => {
-      topupState.ageBand(ctx, ageBand)
-    }, `${name}.setAgeBand`),
-    saveAgeBand: reatomAsync(async (ctx) => {
-      const ageBand = ctx.get(topupState.ageBand)
-      if (!ageBand) return null
-
-      return await ctx.schedule(() => client.put("/account/legal/age-band", {
-        json: { ageBand },
-        signal: ctx.controller.signal,
-      }))
-    }, {
-      name: `${name}.saveAgeBand`,
-      onFulfill: (ctx, legal) => {
-        if (!legal) return
-
-        topupState.legal(ctx, legal)
-        topupState.ageBand(ctx, legal.ageBand as AgeBand | null)
-        toast.success(translate["payments.admin.saved"]())
-      },
-    }).pipe(
-      withStatusesAtom(),
-      withErrorAtom(),
-    ),
     submit: reatomAsync(async (ctx) => {
       const validation = ctx.get(topupValidationAtom)
       const offer = ctx.get(topupState.offer)
@@ -341,9 +316,25 @@ export const topup = atom(null, "topup").pipe(
 
         toast.success(translate["payments.topup.invoice.created"]())
       },
+      onReject: (ctx, error) => {
+        const code = error instanceof Error ? error.message : ""
+        const isLegalGate = [
+          "AGE_BAND_REQUIRED",
+          "PURCHASES_BLOCKED",
+          "PARENTAL_CONSENT_REQUIRED",
+          "PURCHASE_LIMIT_EXCEEDED",
+        ].includes(code)
+
+        if (isLegalGate) topup.loadLegal(ctx)
+      },
     }).pipe(
       withStatusesAtom(),
       withErrorAtom(),
     ),
   })),
 )
+
+/** Settings is where the age band lives; refresh the gate when it closes. */
+settingsState.isOpen.onChange((ctx, open) => {
+  if (!open && ctx.get(topupState.legal)) topup.loadLegal(ctx)
+})

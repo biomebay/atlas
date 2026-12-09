@@ -81,6 +81,7 @@ export const settingsState = atom(null, "settingsState").pipe(
   withAssign((_, name) => ({
     data: atom(getSettings(), `${name}.data`),
     isOpen: atom(false, `${name}.isOpen`),
+    agePrompt: atom(false, `${name}.agePrompt`),
     direction: atom<"forward" | "back" | null>(null, `${name}.direction`).pipe(withReset()),
     historyDepth: atom(0, `${name}.historyDepth`).pipe(withReset()),
     suppressHistory: atom(false, `${name}.suppressHistory`).pipe(withReset()),
@@ -135,6 +136,16 @@ export const settings = atom(null, "settings").pipe(
         cb: () => window.removeEventListener("popstate", handler),
       });
     }, `${name}.open`),
+    openAt: action((ctx, parent: string, child: string) => {
+      settingsState.agePrompt(ctx, false)
+      settingsState.target(ctx, { parent, child })
+      settings.open(ctx)
+    }, `${name}.openAt`),
+    openAgeSettings: action((ctx) => {
+      settingsState.agePrompt(ctx, true)
+      settingsState.target(ctx, { parent: "main", child: "account" })
+      settings.open(ctx)
+    }, `${name}.openAgeSettings`),
     close: reatomAsync(async (ctx) => {
       settingsState.isOpen(ctx, false);
 
@@ -153,6 +164,7 @@ export const settings = atom(null, "settings").pipe(
         const cleanup = ctx.get(settingsState.cleanup)?.cb;
 
         cleanup?.();
+        settingsState.agePrompt(ctx, false);
         settingsState.target.reset(ctx);
         settingsState.direction.reset(ctx);
         settingsState.suppressHistory.reset(ctx);

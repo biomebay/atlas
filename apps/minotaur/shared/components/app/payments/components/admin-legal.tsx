@@ -1,6 +1,7 @@
 import { reatomComponent, useUpdate } from "@reatom/npm-react"
 import type { ReactNode } from "react"
 import { Checkbox } from "@ark-ui/react/checkbox"
+import { Avatar } from "@/shared/ui/avatar"
 import { Button } from "@/shared/ui/button"
 import { CheckboxIndicatorIcon, checkboxVariant } from "@/shared/ui/checkbox"
 import { ErrorBlock } from "@/shared/ui/error-block"
@@ -14,10 +15,12 @@ import { Typography } from "@/shared/ui/typography"
 import { dayjs } from "@/shared/lib/dayjs"
 import { translate } from "@/shared/locales/helpers"
 import { SectionWrapper } from "../../private/components/ui"
+import { FakePaymentSection, OrdersSection } from "../../private/components/economy"
+import { economy } from "../../private/models/economy.model"
 import {
   AGE_BANDS, adminConsentValidAtom, adminLegal, adminLegalErrorMessage,
   adminLegalState, adminLimitsValidAtom, adminOfferValidAtom,
-  type AdminConsent, type AdminOffer, type AdminProvider, type AgeBand,
+  type AdminConsent, type AdminLegalTab, type AdminOffer, type AdminProvider, type AgeBand,
 } from "../models/admin-legal.model"
 import { formatRub } from "../models/labels"
 
@@ -30,16 +33,17 @@ const formatDate = (value: string | null | undefined) => {
 
 const ageBandLabel = (value: string | null | undefined) => {
   switch (value) {
-    case "<14":
-      return translate["payments.topup.age.under14"]()
-    case "14-17":
-      return translate["payments.topup.age.teen"]()
+    case "<18":
+      return translate["payments.topup.age.under18"]()
     case "18+":
       return translate["payments.topup.age.adult"]()
     default:
       return translate["payments.admin.player.age-not-set"]()
   }
 }
+
+const TEXTAREA_CLASS = `min-h-20 w-full resize-y rounded-xl border border-neutral-800 bg-neutral-900
+  px-3 py-2 text-sm text-neutral-100 outline-none focus:border-neutral-600`
 
 const Badge = ({ positive, children }: { positive: boolean, children: ReactNode }) => (
   <span className={positive
@@ -73,8 +77,15 @@ const StatCell = ({ label, value }: { label: string, value: string }) => (
 
 const PlayerSearch = reatomComponent(({ ctx }) => {
   const target = ctx.spy(adminLegalState.target)
+  const suggestions = ctx.spy(adminLegalState.suggestions)
   const pending = ctx.spy(adminLegal.search.statusesAtom).isPending
   const error = ctx.spy(adminLegal.search.errorAtom)
+
+  const choose = (nickname: string) => {
+    adminLegalState.target(ctx, nickname)
+    adminLegalState.suggestions(ctx, [])
+    adminLegal.search(ctx, nickname)
+  }
 
   return (
     <SectionWrapper className="flex flex-col gap-2">
@@ -85,16 +96,43 @@ const PlayerSearch = reatomComponent(({ ctx }) => {
         className="flex flex-col gap-2 sm:flex-row sm:items-center"
         onSubmit={(event) => {
           event.preventDefault()
+          adminLegalState.suggestions(ctx, [])
           adminLegal.search(ctx)
         }}
       >
-        <Input
-          value={target}
-          onChange={(event) => adminLegalState.target(ctx, event.target.value)}
-          placeholder={translate["payments.admin.player.nickname"]()}
-          maxLength={32}
-          className="h-9 flex-1"
-        />
+        <div className="relative flex-1">
+          <Input
+            value={target}
+            onChange={(event) => {
+              const value = event.target.value
+              adminLegalState.target(ctx, value)
+
+              if (value.trim().length >= 2) adminLegal.suggest(ctx, value)
+              else adminLegalState.suggestions(ctx, [])
+            }}
+            placeholder={translate["payments.admin.player.nickname"]()}
+            maxLength={32}
+            className="h-9 w-full"
+          />
+          {suggestions.length > 0 && (
+            <div className="absolute inset-x-0 top-full z-10 mt-1 overflow-hidden rounded-xl
+              border border-neutral-800 bg-neutral-900 shadow-xl">
+              {suggestions.map((hit) => (
+                <button
+                  key={hit.uuid}
+                  type="button"
+                  onMouseDown={(event) => event.preventDefault()}
+                  onClick={() => choose(hit.nickname)}
+                  className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm
+                    text-neutral-200 duration-150 hover:bg-neutral-800"
+                >
+                  <Avatar nickname={hit.nickname} url={hit.avatar ?? ""} className="size-6" />
+                  <span className="truncate">{hit.nickname}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
         <Button
           background="white"
           className="h-9 px-4 text-xs font-semibold"
@@ -271,10 +309,12 @@ const ConsentHistory = ({ consents, activeVersion }: {
 const ConsentForm = reatomComponent(({ ctx }) => {
   const legal = ctx.spy(adminLegalState.legal)
   const version = ctx.spy(adminLegalState.consent.version)
+  const text = ctx.spy(adminLegalState.consent.text)
   const textHash = ctx.spy(adminLegalState.consent.textHash)
   const confirmedBy = ctx.spy(adminLegalState.consent.confirmedBy)
   const valid = ctx.spy(adminConsentValidAtom)
   const pending = ctx.spy(adminLegal.recordConsent.statusesAtom).isPending
+  const hashing = ctx.spy(adminLegal.hashConsentText.statusesAtom).isPending
   const revoking = ctx.spy(adminLegal.revokeConsent.statusesAtom).isPending
 
   if (!legal) return null
@@ -311,6 +351,25 @@ const ConsentForm = reatomComponent(({ ctx }) => {
           </Button>
         )}
       </div>
+      <Field label={translate["payments.admin.consent.text"]()}>
+        <textarea
+          value={text}
+          onChange={(event) => adminLegalState.consent.text(ctx, event.target.value)}
+          placeholder={translate["payments.admin.consent.text-placeholder"]()}
+          className={TEXTAREA_CLASS}
+          maxLength={20000}
+        />
+      </Field>
+      <Button
+        background="default"
+        withSpinner
+        isLoading={hashing}
+        className="h-8 w-fit px-3 text-xs font-semibold"
+        disabled={!text.trim() || hashing}
+        onClick={() => adminLegal.hashConsentText(ctx)}
+      >
+        {translate["payments.admin.consent.hash-from-text"]()}
+      </Button>
       <div className="grid gap-2 sm:grid-cols-3">
         <Field label={translate["payments.admin.consent.version"]()}>
           <Input
@@ -427,11 +486,13 @@ const OffersSection = reatomComponent(({ ctx }) => {
   const offers = ctx.spy(adminLegalState.offers)
   const current = ctx.spy(adminLegalState.currentOffer)
   const version = ctx.spy(adminLegalState.offerForm.version)
+  const text = ctx.spy(adminLegalState.offerForm.text)
   const textHash = ctx.spy(adminLegalState.offerForm.textHash)
   const textUrl = ctx.spy(adminLegalState.offerForm.textUrl)
   const effectiveFrom = ctx.spy(adminLegalState.offerForm.effectiveFrom)
   const valid = ctx.spy(adminOfferValidAtom)
   const pending = ctx.spy(adminLegal.publishOffer.statusesAtom).isPending
+  const hashing = ctx.spy(adminLegal.hashOfferText.statusesAtom).isPending
   const loading = ctx.spy(adminLegal.loadOffers.statusesAtom).isPending
 
   return (
@@ -484,6 +545,25 @@ const OffersSection = reatomComponent(({ ctx }) => {
             {translate["payments.admin.offers.publish-hint"]()}
           </span>
         </div>
+        <Field label={translate["payments.admin.offers.text"]()}>
+          <textarea
+            value={text}
+            onChange={(event) => adminLegalState.offerForm.text(ctx, event.target.value)}
+            placeholder={translate["payments.admin.offers.text-placeholder"]()}
+            className={TEXTAREA_CLASS}
+            maxLength={50000}
+          />
+        </Field>
+        <Button
+          background="default"
+          withSpinner
+          isLoading={hashing}
+          className="h-8 w-fit px-3 text-xs font-semibold"
+          disabled={!text.trim() || hashing}
+          onClick={() => adminLegal.hashOfferText(ctx)}
+        >
+          {translate["payments.admin.offers.hash-from-text"]()}
+        </Button>
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
           <Field label={translate["payments.admin.offers.version"]()}>
             <Input
@@ -539,11 +619,18 @@ const OffersSection = reatomComponent(({ ctx }) => {
 const ProviderToggle = reatomComponent<{ provider: AdminProvider }>(({ ctx, provider }) => {
   const pending = ctx.spy(adminLegal.toggleProvider.statusesAtom).isPending
 
+  const disabled = !provider.configured || pending
+  const statusLabel = !provider.configured
+    ? translate["payments.admin.providers.not-configured"]()
+    : provider.enabled
+      ? translate["payments.admin.providers.enabled"]()
+      : translate["payments.admin.providers.disabled"]()
+
   return (
     <div className="flex items-center gap-2">
       <Switch
-        checked={provider.enabled}
-        disabled={!provider.configured || pending}
+        checked={provider.configured && provider.enabled}
+        disabled={disabled}
         aria-label={translate["payments.admin.providers.toggle"]({ name: provider.name })}
         onCheckedChange={({ checked }) => {
           if (typeof checked === "boolean") {
@@ -552,9 +639,11 @@ const ProviderToggle = reatomComponent<{ provider: AdminProvider }>(({ ctx, prov
         }}
       />
       <span className="text-xs text-neutral-400">
-        {provider.enabled
-          ? translate["payments.admin.providers.enabled"]()
-          : translate["payments.admin.providers.disabled"]()}
+        {!provider.configured
+          ? translate["payments.admin.providers.not-configured"]()
+          : provider.enabled
+            ? translate["payments.admin.providers.enabled"]()
+            : translate["payments.admin.providers.disabled"]()}
       </span>
     </div>
   )
@@ -610,7 +699,34 @@ const ProvidersSection = reatomComponent(({ ctx }) => {
   )
 }, "AdminProviders")
 
+const ORDERS_TAB: AdminLegalTab = "orders"
+const PLAYER_TAB: AdminLegalTab = "player"
+const OFFERS_TAB: AdminLegalTab = "offers"
+const PROVIDERS_TAB: AdminLegalTab = "providers"
+
+const TABS: { value: AdminLegalTab, label: () => string }[] = [
+  { value: ORDERS_TAB, label: () => translate["payments.admin.tabs.orders"]() },
+  { value: PLAYER_TAB, label: () => translate["payments.admin.tabs.player"]() },
+  { value: OFFERS_TAB, label: () => translate["payments.admin.tabs.offers"]() },
+  { value: PROVIDERS_TAB, label: () => translate["payments.admin.tabs.providers"]() },
+]
+
+const OrdersTab = reatomComponent(({ ctx }) => {
+  useUpdate((ctx) => {
+    economy.loadOrders(ctx)
+  }, [])
+
+  return (
+    <div className="flex w-full min-w-0 flex-col gap-3">
+      <FakePaymentSection />
+      <OrdersSection />
+    </div>
+  )
+}, "AdminPaymentsOrdersTab")
+
 export const PrivateLegal = reatomComponent(({ ctx }) => {
+  const tab = ctx.spy(adminLegalState.tab)
+
   useUpdate((ctx) => {
     adminLegal.loadOffers(ctx)
     adminLegal.loadProviders(ctx)
@@ -618,10 +734,27 @@ export const PrivateLegal = reatomComponent(({ ctx }) => {
 
   return (
     <div className="flex w-full min-w-0 flex-col gap-3">
-      <PlayerSearch />
-      <PlayerLegal />
-      <OffersSection />
-      <ProvidersSection />
+      <div className="flex w-full flex-wrap gap-1 rounded-xl bg-neutral-900 p-1">
+        {TABS.map((item) => (
+          <Button
+            key={item.value}
+            background={tab === item.value ? "white" : "default"}
+            className="h-8 flex-1 px-3 text-xs sm:flex-none"
+            onClick={() => adminLegalState.tab(ctx, item.value)}
+          >
+            {item.label()}
+          </Button>
+        ))}
+      </div>
+      {tab === ORDERS_TAB && <OrdersTab />}
+      {tab === PLAYER_TAB && (
+        <>
+          <PlayerSearch />
+          <PlayerLegal />
+        </>
+      )}
+      {tab === OFFERS_TAB && <OffersSection />}
+      {tab === PROVIDERS_TAB && <ProvidersSection />}
     </div>
   )
 }, "PrivateLegal")

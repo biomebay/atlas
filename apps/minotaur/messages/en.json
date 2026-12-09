@@ -1055,6 +1055,15 @@
           "title": "Information",
           "description": "Basic account information"
         },
+        "age": {
+          "title": "Age group",
+          "description": "Required for store rules and purchase limits.",
+          "minor": "Under 18",
+          "adult": "Over 18",
+          "minor-note": "Players under 18 need parental consent and purchase limits.",
+          "saved": "Age saved",
+          "error": "Could not save the age."
+        },
         "password-and-authentication": {
           "title": "Password and authentication",
           "description": "Change your account password",
@@ -2175,13 +2184,13 @@
         "error": "Could not load the history."
       },
       "age": {
-        "title": "How old are you?",
-        "description": "The age band is required for store rules and purchase limits.",
-        "required": "Select an age group.",
-        "under14": "Under 14",
-        "teen": "14-17 years old",
-        "adult": "18 or older",
-        "save": "Save"
+        "gate-title": "Confirm your age",
+        "gate-description": "To top up your wallet, confirm in settings that you are 18 or older.",
+        "open-settings": "Open settings",
+        "recheck": "Check again",
+        "minor-support": "If you are under 18, purchases require parental consent - contact support.",
+        "under18": "Under 18",
+        "adult": "Over 18"
       },
       "blocked": {
         "title": "Purchases are blocked",
@@ -2268,9 +2277,15 @@
     },
     "admin": {
       "page": {
-        "title": "Legal and payments"
+        "title": "Payments"
       },
-      "nav": "Legal and payments",
+      "nav": "Payments",
+      "tabs": {
+        "orders": "Orders",
+        "player": "Player",
+        "offers": "Offers",
+        "providers": "Providers"
+      },
       "saved": "Saved",
       "player": {
         "title": "Player legal",
@@ -2300,6 +2315,9 @@
         "empty": "No consents yet.",
         "version": "Version",
         "version-placeholder": "Consent version",
+        "text": "Consent text",
+        "text-placeholder": "Paste the consent text",
+        "hash-from-text": "Fill the hash from the text",
         "text-hash": "Text hash",
         "text-hash-placeholder": "SHA-256 of the consent text",
         "confirmed-by": "Confirmed by",
@@ -2318,6 +2336,9 @@
         "empty": "No offers published yet.",
         "current": "Current",
         "version": "Version",
+        "text": "Offer text",
+        "text-placeholder": "Paste the offer text",
+        "hash-from-text": "Fill the hash from the text",
         "text-hash": "Text hash",
         "text-url": "Text URL",
         "text-url-placeholder": "https://...",

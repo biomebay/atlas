@@ -41,6 +41,7 @@ export const economyState = atom(null, "economyState").pipe(
   withAssign((_, name) => ({
     target: atom("", `${name}.target`),
     tab: atom<string>("player", `${name}.tab`),
+    orderActions: atom<AdminOrder | null>(null, `${name}.orderActions`),
     refundTarget: atom<LedgerItem | null>(null, `${name}.refundTarget`),
     wallet: atom<EconomyWallet | null>(null, `${name}.wallet`),
     ledger: atom<LedgerItem[]>([], `${name}.ledger`),

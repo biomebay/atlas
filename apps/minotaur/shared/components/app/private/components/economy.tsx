@@ -726,7 +726,7 @@ const RatesSection = reatomComponent(({ ctx }) => {
   );
 }, "EconomyRates");
 
-const FakePaymentSection = reatomComponent(({ ctx }) => {
+export const FakePaymentSection = reatomComponent(({ ctx }) => {
   const canWrite = ctx.spy(currentUserState.perms).includes(ECONOMY_WRITE_PERMISSION);
   if (!canWrite) return null;
 
@@ -957,7 +957,91 @@ const ORDER_PROVIDERS = [
 const FILTER_CONTROL_CLASS = `h-8 rounded-lg border border-neutral-800
   bg-neutral-900 px-2 text-xs text-neutral-200 outline-none focus:ring-1 focus:ring-green-500`;
 
-const OrdersSection = reatomComponent(({ ctx }) => {
+const OrderActionsDialog = reatomComponent(({ ctx }) => {
+  const order = ctx.spy(economyState.orderActions)
+  const chargebackBusy = ctx.spy(economy.chargeback.statusesAtom).isPending
+  const refundBusy = ctx.spy(economy.refundOrder.statusesAtom).isPending
+
+  if (!order) return null
+
+  const close = () => economyState.orderActions(ctx, null)
+
+  return (
+    <Dialog.Root open onOpenChange={({ open }) => { if (!open) close() }}>
+      <Portal>
+        <Dialog.Backdrop className={dialogVariant.backdrop()} />
+        <Dialog.Positioner className={dialogVariant.positioner()}>
+          <Dialog.Content className={dialogVariant.content("items-start! justify-start! max-w-lg!")}>
+            <div className="flex flex-col gap-1 pr-8 w-full">
+              <Dialog.Title className={dialogVariant.title("text-left!")}>
+                {translate["panel.order"]()}: {order.orderId}
+              </Dialog.Title>
+              <Typography color="gray" className="text-sm">
+                {order.nickname} · {order.provider} · {formatMinor(order.amountMinor, order.currency)} {order.currency}
+              </Typography>
+            </div>
+            <div className="flex w-full flex-col gap-2 rounded-xl border border-neutral-800 bg-neutral-800/40 p-3">
+              <div className="flex items-center justify-between gap-2 text-sm">
+                <span className="text-neutral-400">{translate["panel.status"]()}</span>
+                <span className="font-semibold text-neutral-50">
+                  {ORDER_STATUS_LABEL[order.status] ?? order.status}
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-2 text-sm">
+                <span className="text-neutral-400">{translate["payments.admin.orders.refund"]()}</span>
+                {order.refundStatus && order.refundStatus !== "none"
+                  ? <RefundStatusBadge status={order.refundStatus} />
+                  : <span className="text-neutral-500">—</span>}
+              </div>
+              <label className="flex flex-col gap-1 text-xs text-neutral-400">
+                {translate["payments.admin.orders.chargeback"]()}
+                <select
+                  value={order.chargebackStatus ?? "none"}
+                  disabled={chargebackBusy}
+                  onChange={(event) => {
+                    economy.chargeback(ctx, {
+                      orderId: order.orderId,
+                      status: event.target.value as ChargebackStatus,
+                    })
+                    close()
+                  }}
+                  className={FILTER_CONTROL_CLASS}
+                  aria-label={translate["payments.admin.orders.chargeback-label"]({ id: order.orderId })}
+                >
+                  {CHARGEBACK_STATUSES.map((status) => (
+                    <option key={status} value={status}>{chargebackStatusLabel(status)}</option>
+                  ))}
+                </select>
+              </label>
+            </div>
+            <div className="flex w-full items-center justify-end gap-2">
+              {order.status === "succeeded" && (
+                <Button
+                  background="white"
+                  withSpinner
+                  isLoading={refundBusy}
+                  disabled={refundBusy || chargebackBusy}
+                  onClick={() => {
+                    close()
+                    economy.confirmRefundOrder(ctx, order)
+                  }}
+                >
+                  {translate["payments.admin.orders.refund"]()}
+                </Button>
+              )}
+              <Button background="default" onClick={close}>
+                {translate["panel.cancel"]()}
+              </Button>
+            </div>
+            <DialogClose />
+          </Dialog.Content>
+        </Dialog.Positioner>
+      </Portal>
+    </Dialog.Root>
+  )
+}, "EconomyOrderActionsDialog")
+
+export const OrdersSection = reatomComponent(({ ctx }) => {
   const orders = ctx.spy(economyState.orders);
   const meta = ctx.spy(economyState.ordersMeta);
   const nickname = ctx.spy(economyState.ordersFilter.nickname);
@@ -968,8 +1052,6 @@ const OrdersSection = reatomComponent(({ ctx }) => {
   const order = ctx.spy(economyState.ordersFilter.order);
   const loading = ctx.spy(economy.loadOrders.statusesAtom).isPending;
   const loadingMore = ctx.spy(economy.loadMoreOrders.statusesAtom).isPending;
-  const busy = ctx.spy(economy.refundOrder.statusesAtom).isPending;
-  const chargebackBusy = ctx.spy(economy.chargeback.statusesAtom).isPending;
   const error = ctx.spy(economy.loadOrders.errorAtom) ?? ctx.spy(economy.refundOrder.errorAtom);
 
   const hasFilters = Boolean(
@@ -1150,42 +1232,31 @@ const OrdersSection = reatomComponent(({ ctx }) => {
                   </span>
                 </TableCell>
                 <TableCell>
-                  {order.refundStatus
+                  {order.refundStatus && order.refundStatus !== "none"
                     ? <RefundStatusBadge status={order.refundStatus} />
                     : <span className="text-xs text-neutral-500">—</span>}
                 </TableCell>
                 <TableCell>
-                  <select
-                    value={order.chargebackStatus ?? "none"}
-                    disabled={chargebackBusy}
-                    onChange={(event) => economy.chargeback(ctx, {
-                      orderId: order.orderId,
-                      status: event.target.value as ChargebackStatus,
-                    })}
-                    className={FILTER_CONTROL_CLASS}
-                    aria-label={translate["payments.admin.orders.chargeback-label"]({ id: order.orderId })}
-                  >
-                    {CHARGEBACK_STATUSES.map((status) => (
-                      <option key={status} value={status}>
-                        {chargebackStatusLabel(status)}
-                      </option>
-                    ))}
-                  </select>
+                  {order.chargebackStatus && order.chargebackStatus !== "none"
+                    ? (
+                      <span className="rounded-sm border border-neutral-700 bg-neutral-800 px-2 py-0.5 text-xs text-neutral-300">
+                        {chargebackStatusLabel(order.chargebackStatus)}
+                      </span>
+                    )
+                    : <span className="text-xs text-neutral-500">—</span>}
                 </TableCell>
                 <TableCell className="whitespace-nowrap">
                   {formatMinor(order.amountMinor, order.currency)} {order.currency}
                 </TableCell>
                 <TableCell>{number.format(order.belkoin)}</TableCell>
                 <TableCell className="text-right">
-                  {order.status === "succeeded" && (
-                    <Button
-                      size="small"
-                      background="default"
-                      disabled={busy}
-                      onClick={() => economy.confirmRefundOrder(ctx, order)}
-                    >
-                      {translate["panel.revert"]()}</Button>
-                  )}
+                  <Button
+                    size="small"
+                    background="default"
+                    onClick={() => economyState.orderActions(ctx, order)}
+                  >
+                    {translate["panel.edit"]()}
+                  </Button>
                 </TableCell>
               </TableRow>
             ))}
@@ -1202,6 +1273,7 @@ const OrdersSection = reatomComponent(({ ctx }) => {
           {loadingMore ? translate["panel.loading"]() : translate["panel.show-more"]()}
         </Button>
       )}
+      <OrderActionsDialog />
     </SectionWrapper>
   );
 }, "EconomyOrders");
@@ -1209,7 +1281,6 @@ const OrdersSection = reatomComponent(({ ctx }) => {
 const PANEL_TABS = [
   { value: "player", label: translate["panel.player"]() },
   { value: "rates", label: translate["panel.rates"]() },
-  { value: "payments", label: translate["panel.payments"]() },
   { value: "reconciliation", label: translate["panel.reconciliation"]() },
 ] as const;
 
@@ -1223,10 +1294,6 @@ export const EconomyPanel = reatomComponent(({ ctx }) => {
   useUpdate((ctx) => {
     economy.loadRates(ctx);
   }, []);
-
-  useUpdate((ctx) => {
-    if (tab === "payments") economy.loadOrders(ctx);
-  }, [tab]);
 
   return (
     <div className="flex flex-col gap-3 w-full min-w-0">
@@ -1261,12 +1328,6 @@ export const EconomyPanel = reatomComponent(({ ctx }) => {
         </>
       )}
       {tab === "rates" && <RatesSection />}
-      {tab === "payments" && (
-        <>
-          <FakePaymentSection />
-          <OrdersSection />
-        </>
-      )}
       {tab === "reconciliation" && (
         <>
           <ReconciliationSection />

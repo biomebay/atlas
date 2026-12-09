@@ -6,7 +6,7 @@ import { dayjs } from "@/shared/lib/dayjs"
 import { translate } from "@/shared/locales/helpers"
 import { formatRub } from "../models/labels"
 import { type PaymentOrder } from "../models/payment-order.model"
-import { ChargebackStatusBadge, PaymentStatusBadge, RefundStatusBadge } from "./status-badge"
+import { PaymentStatusBadge, RefundStatusBadge } from "./status-badge"
 
 const formatDate = (value: string) => {
   const date = dayjs(value)
@@ -61,14 +61,9 @@ export const PaymentOrderView = ({ order }: { order: PaymentOrder }) => (
       <InfoRow label={translate["payments.order.expires"]()}>
         {formatDate(order.expiresAt)}
       </InfoRow>
-      {order.refundStatus && (
+      {order.refundStatus && order.refundStatus !== "none" && (
         <InfoRow label={translate["payments.order.refund"]()}>
           <RefundStatusBadge status={order.refundStatus} />
-        </InfoRow>
-      )}
-      {order.chargebackStatus && (
-        <InfoRow label={translate["payments.order.chargeback"]()}>
-          <ChargebackStatusBadge status={order.chargebackStatus} />
         </InfoRow>
       )}
       {typeof order.refundedBelkoin === "number" && (

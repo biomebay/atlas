@@ -20,23 +20,16 @@ import {
 } from "@/shared/ui/table"
 import { Typography } from "@/shared/ui/typography"
 import { translate } from "@/shared/locales/helpers"
+import { settings } from "@/shared/components/app/settings/models/settings.model"
 import {
   MAX_AMOUNT_RUB, MIN_AMOUNT_RUB, PRESET_AMOUNTS,
-  type AgeBand, type PaymentOrder,
+  type PaymentOrder,
   paymentErrorMessage, topup, topupBootErrorAtom, topupBootLoadingAtom,
-  topupConfiguredProvidersAtom, topupGateAtom, topupProvidersAtom,
+  topupGateAtom, topupProvidersAtom,
   topupState, topupValidationAtom,
 } from "../models/topup.model"
 import { formatBelkoin, formatNumber, formatRub } from "../models/labels"
-import { PaymentStatusBadge, RefundStatusBadge, ChargebackStatusBadge } from "./status-badge"
-
-const AGE_BANDS: AgeBand[] = ["<14", "14-17", "18+"]
-
-const AGE_LABEL: Record<AgeBand, () => string> = {
-  "<14": () => translate["payments.topup.age.under14"](),
-  "14-17": () => translate["payments.topup.age.teen"](),
-  "18+": () => translate["payments.topup.age.adult"](),
-}
+import { PaymentStatusBadge, RefundStatusBadge } from "./status-badge"
 
 const TopupNotice = ({ title, description, children }: {
   title: string
@@ -49,54 +42,6 @@ const TopupNotice = ({ title, description, children }: {
     {children}
   </section>
 )
-
-const TopupAgeForm = reatomComponent(({ ctx }) => {
-  const selected = ctx.spy(topupState.ageBand)
-  const pending = ctx.spy(topup.saveAgeBand.statusesAtom).isPending
-  const error = ctx.spy(topup.saveAgeBand.errorAtom)
-
-  return (
-    <TopupNotice
-      title={translate["payments.topup.age.title"]()}
-      description={translate["payments.topup.age.description"]()}
-    >
-      <div className="grid gap-2 sm:grid-cols-3">
-        {AGE_BANDS.map((band) => (
-          <button
-            key={band}
-            type="button"
-            data-state={selected === band}
-            onClick={() => topup.setAgeBand(ctx, band)}
-            className="flex items-center justify-center rounded-xl border border-neutral-800
-              bg-neutral-800/50 px-3 py-2 text-sm font-semibold text-neutral-300 duration-150
-              hover:border-neutral-700 data-[state=true]:border-green-700
-              data-[state=true]:bg-green-500/10 data-[state=true]:text-neutral-50"
-          >
-            {AGE_LABEL[band]()}
-          </button>
-        ))}
-      </div>
-      <div className="flex flex-wrap items-center gap-2">
-        <Button
-          background="white"
-          withSpinner
-          isLoading={pending}
-          className="h-10 px-4 text-sm font-semibold"
-          disabled={!selected || pending}
-          onClick={() => topup.saveAgeBand(ctx)}
-        >
-          {translate["payments.topup.age.save"]()}
-        </Button>
-        {!selected && (
-          <span className="text-xs text-neutral-500">
-            {translate["payments.topup.age.required"]()}
-          </span>
-        )}
-      </div>
-      {error && <ErrorBlock title={error.message} />}
-    </TopupNotice>
-  )
-}, "TopupAgeForm")
 
 const ProviderSelect = reatomComponent(({ ctx }) => {
   const providers = ctx.spy(topupProvidersAtom)
@@ -254,7 +199,6 @@ const TopupForm = reatomComponent(({ ctx }) => {
   const contact = ctx.spy(topupState.contact)
   const offer = ctx.spy(topupState.offer)
   const legal = ctx.spy(topupState.legal)
-  const configured = ctx.spy(topupConfiguredProvidersAtom)
   const validation = ctx.spy(topupValidationAtom)
   const pending = ctx.spy(topup.submit.statusesAtom).isPending
   const error = ctx.spy(topup.submit.errorAtom)
@@ -263,7 +207,6 @@ const TopupForm = reatomComponent(({ ctx }) => {
   if (!offer) return null
 
   const isMinor = Boolean(legal?.ageBand && legal.ageBand !== "18+")
-  const noProviders = configured.length === 0
 
   return (
     <CardWithBorder contentClassName="flex flex-col gap-4 p-3 sm:p-4">
@@ -279,16 +222,6 @@ const TopupForm = reatomComponent(({ ctx }) => {
         <span className="text-xs font-medium text-green-400">
           {translate["payments.topup.consent.active"]({ version: legal.consentVersion })}
         </span>
-      )}
-      {noProviders && (
-        <div className="flex flex-col gap-1 rounded-xl border border-amber-500/20 bg-amber-500/10 p-3">
-          <span className="text-sm font-semibold text-amber-300">
-            {translate["payments.topup.provider.soon"]()}
-          </span>
-          <span className="text-xs text-neutral-300">
-            {translate["payments.topup.provider.soon-description"]()}
-          </span>
-        </div>
       )}
       <div className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -420,13 +353,8 @@ const TopupHistoryRow = ({ order }: { order: PaymentOrder }) => (
     <TableCell className="whitespace-nowrap">{formatRub(order.amountMinor)}</TableCell>
     <TableCell>{formatBelkoin(order.belkoin)}</TableCell>
     <TableCell>
-      {order.refundStatus
+      {order.refundStatus && order.refundStatus !== "none"
         ? <RefundStatusBadge status={order.refundStatus} />
-        : <span className="text-neutral-500">—</span>}
-    </TableCell>
-    <TableCell>
-      {order.chargebackStatus
-        ? <ChargebackStatusBadge status={order.chargebackStatus} />
         : <span className="text-neutral-500">—</span>}
     </TableCell>
     <TableCell className="text-right">
@@ -438,6 +366,33 @@ const TopupHistoryRow = ({ order }: { order: PaymentOrder }) => (
       </Link>
     </TableCell>
   </TableRow>
+)
+
+const TopupHistoryCard = ({ order }: { order: PaymentOrder }) => (
+  <div className="flex flex-col gap-2 rounded-xl border border-neutral-800 bg-neutral-800/30 p-3 sm:hidden">
+    <div className="flex items-center justify-between gap-2">
+      <span className="truncate font-mono text-xs text-neutral-400">{order.orderId}</span>
+      <PaymentStatusBadge status={order.status} />
+    </div>
+    <div className="flex items-center justify-between gap-2 text-sm">
+      <span className="font-semibold text-neutral-50">{formatRub(order.amountMinor)}</span>
+      <span className="text-neutral-400">{formatBelkoin(order.belkoin)} BELKOIN</span>
+    </div>
+    <div className="flex items-center justify-between gap-2">
+      <span className="flex flex-wrap items-center gap-2 text-xs text-neutral-500">
+        {order.provider}
+        {order.refundStatus && order.refundStatus !== "none" && (
+          <RefundStatusBadge status={order.refundStatus} />
+        )}
+      </span>
+      <Link
+        href={`/store/order/${order.orderId}`}
+        className="text-xs font-semibold text-green-400 hover:text-green-300"
+      >
+        {translate["payments.topup.history.open"]()}
+      </Link>
+    </div>
+  </div>
 )
 
 const TopupHistory = reatomComponent(({ ctx }) => {
@@ -469,25 +424,31 @@ const TopupHistory = reatomComponent(({ ctx }) => {
         <Noop title={translate["payments.topup.history.empty"]()} />
       )}
       {orders.length > 0 && (
-        <Table>
-          <TableHeader>
-            <TableRow className="*:font-semibold *:text-sm">
-              <TableHead>{translate["payments.topup.history.order"]()}</TableHead>
-              <TableHead>{translate["payments.topup.history.provider"]()}</TableHead>
-              <TableHead>{translate["payments.topup.history.status"]()}</TableHead>
-              <TableHead>{translate["payments.topup.history.amount"]()}</TableHead>
-              <TableHead>{translate["payments.topup.history.belkoin"]()}</TableHead>
-              <TableHead>{translate["payments.topup.history.refund"]()}</TableHead>
-              <TableHead>{translate["payments.topup.history.chargeback"]()}</TableHead>
-              <TableHead className="text-right">
-                {translate["payments.topup.history.open"]()}
-              </TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {orders.map((order) => <TopupHistoryRow key={order.orderId} order={order} />)}
-          </TableBody>
-        </Table>
+        <>
+          <div className="flex flex-col gap-2 sm:hidden">
+            {orders.map((order) => <TopupHistoryCard key={order.orderId} order={order} />)}
+          </div>
+          <div className="hidden overflow-x-auto sm:block">
+            <Table>
+              <TableHeader>
+                <TableRow className="*:font-semibold *:text-sm">
+                  <TableHead>{translate["payments.topup.history.order"]()}</TableHead>
+                  <TableHead>{translate["payments.topup.history.provider"]()}</TableHead>
+                  <TableHead>{translate["payments.topup.history.status"]()}</TableHead>
+                  <TableHead>{translate["payments.topup.history.amount"]()}</TableHead>
+                  <TableHead>{translate["payments.topup.history.belkoin"]()}</TableHead>
+                  <TableHead>{translate["payments.topup.history.refund"]()}</TableHead>
+                  <TableHead className="text-right">
+                    {translate["payments.topup.history.open"]()}
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {orders.map((order) => <TopupHistoryRow key={order.orderId} order={order} />)}
+              </TableBody>
+            </Table>
+          </div>
+        </>
       )}
     </section>
   )
@@ -495,6 +456,54 @@ const TopupHistory = reatomComponent(({ ctx }) => {
 
 const GateNotice = reatomComponent(({ ctx }) => {
   const gate = ctx.spy(topupGateAtom)
+  const offer = ctx.spy(topupState.offer)
+
+  if (gate === "unavailable") {
+    if (!offer) {
+      return (
+        <TopupNotice
+          title={translate["payments.topup.offer.missing"]()}
+          description={translate["payments.topup.offer.missing-description"]()}
+        />
+      )
+    }
+
+    return (
+      <TopupNotice
+        title={translate["payments.topup.provider.soon"]()}
+        description={translate["payments.topup.provider.soon-description"]()}
+      />
+    )
+  }
+
+  if (gate === "age") {
+    return (
+      <TopupNotice
+        title={translate["payments.topup.age.gate-title"]()}
+        description={translate["payments.topup.age.gate-description"]()}
+      >
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            background="white"
+            className="h-9 px-3 text-xs font-semibold"
+            onClick={() => settings.openAgeSettings(ctx)}
+          >
+            {translate["payments.topup.age.open-settings"]()}
+          </Button>
+          <Button
+            background="default"
+            className="h-9 px-3 text-xs font-semibold"
+            onClick={() => topup.loadLegal(ctx)}
+          >
+            {translate["payments.topup.age.recheck"]()}
+          </Button>
+        </div>
+        <span className="text-xs text-neutral-500">
+          {translate["payments.topup.age.minor-support"]()}
+        </span>
+      </TopupNotice>
+    )
+  }
 
   if (gate === "blocked") {
     return (
@@ -545,15 +554,6 @@ const GateNotice = reatomComponent(({ ctx }) => {
     )
   }
 
-  if (gate === "offer") {
-    return (
-      <TopupNotice
-        title={translate["payments.topup.offer.missing"]()}
-        description={translate["payments.topup.offer.missing-description"]()}
-      />
-    )
-  }
-
   return null
 }, "TopupGateNotice")
 
@@ -583,8 +583,7 @@ export const Topup = reatomComponent(({ ctx }) => {
       </div>
       <WalletStrip />
       {bootError && <ErrorBlock title={bootError.message} />}
-      {gate === "age" && <TopupAgeForm />}
-      {gate !== "age" && <GateNotice />}
+      <GateNotice />
       {gate === "ready" && <TopupForm />}
       <TopupHistory />
     </div>
