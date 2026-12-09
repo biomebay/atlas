@@ -96,14 +96,8 @@ html > body[data-scroll-locked] {
 
 #nd-subnav [data-header-body] {
   height: 5rem;
-  /* same gutters as the minotaur header: px-2, sm:px-6 */
+  /* same gutters as minotaur: px-2 */
   padding-inline: 0.5rem;
-}
-
-@media (min-width: 40rem) {
-  #nd-subnav [data-header-body] {
-    padding-inline: 1.5rem;
-  }
 }
 
 /*
@@ -113,13 +107,6 @@ html > body[data-scroll-locked] {
 #nd-sidebar > div:first-child,
 #nd-sidebar > div > div.p-4 {
   padding-inline: 0.5rem;
-}
-
-@media (min-width: 40rem) {
-  #nd-sidebar > div:first-child,
-  #nd-sidebar > div > div.p-4 {
-    padding-inline: 1.5rem;
-  }
 }
 
 /*
