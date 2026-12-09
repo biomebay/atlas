@@ -26,8 +26,7 @@ export const accountAge = atom(null, "accountAge").pipe(
       withErrorAtom(),
     ),
     confirm: reatomAsync(async (_ctx, ageBand: SelfAgeBand) => {
-      // `raw` until the OpenAPI contract includes the `<18` bucket.
-      return await client.raw.put<AccountLegal>("/account/legal/age-band", {
+      return await client.put("/account/legal/age-band", {
         json: { ageBand },
       })
     }, {

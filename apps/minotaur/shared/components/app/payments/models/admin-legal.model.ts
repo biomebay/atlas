@@ -222,8 +222,7 @@ export const adminLegal = atom(null, "adminLegal").pipe(
       const ageBand = ctx.get(adminLegalState.ageBand)
       if (!nickname || !ageBand) return null
 
-      // `raw` until the OpenAPI contract is regenerated with binary bands.
-      await ctx.schedule(() => client.raw.put("/privated/accounts/{nickname}/age-band", {
+      await ctx.schedule(() => client.put("/privated/accounts/{nickname}/age-band", {
         params: { path: { nickname } },
         json: { ageBand },
         signal: ctx.controller.signal,

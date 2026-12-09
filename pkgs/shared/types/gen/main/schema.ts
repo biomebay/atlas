@@ -4261,7 +4261,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Set account age band */
+        /** Confirm the account is an adult */
         put: operations["putAccountLegalAge-band"];
         post?: never;
         delete?: never;
@@ -7572,24 +7572,24 @@ export interface operations {
             content: {
                 "application/json": {
                     /**
-                     * @default <14
+                     * @default <18
                      * @enum {string}
                      */
-                    ageBand: "<14" | "14-17" | "18+";
+                    ageBand: "<18" | "18+";
                 };
                 "application/x-www-form-urlencoded": {
                     /**
-                     * @default <14
+                     * @default <18
                      * @enum {string}
                      */
-                    ageBand: "<14" | "14-17" | "18+";
+                    ageBand: "<18" | "18+";
                 };
                 "multipart/form-data": {
                     /**
-                     * @default <14
+                     * @default <18
                      * @enum {string}
                      */
-                    ageBand: "<14" | "14-17" | "18+";
+                    ageBand: "<18" | "18+";
                 };
             };
         };
@@ -16216,24 +16216,24 @@ export interface operations {
             content: {
                 "application/json": {
                     /**
-                     * @default <14
+                     * @default <18
                      * @enum {string}
                      */
-                    ageBand: "<14" | "14-17" | "18+";
+                    ageBand: "<18" | "18+";
                 };
                 "application/x-www-form-urlencoded": {
                     /**
-                     * @default <14
+                     * @default <18
                      * @enum {string}
                      */
-                    ageBand: "<14" | "14-17" | "18+";
+                    ageBand: "<18" | "18+";
                 };
                 "multipart/form-data": {
                     /**
-                     * @default <14
+                     * @default <18
                      * @enum {string}
                      */
-                    ageBand: "<14" | "14-17" | "18+";
+                    ageBand: "<18" | "18+";
                 };
             };
         };
