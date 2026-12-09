@@ -89,8 +89,41 @@ html > body[data-scroll-locked] {
   --fd-header-height: 5rem;
 }
 
+/* Same canvas width as minotaur (1200px): sidebar, article and toc sit inside it. */
+#nd-notebook-layout {
+  --fd-layout-width: 1200px;
+}
+
 #nd-subnav [data-header-body] {
   height: 5rem;
+  /* same gutters as the minotaur header: px-2, sm:px-6 */
+  padding-inline: 0.5rem;
+}
+
+@media (min-width: 40rem) {
+  #nd-subnav [data-header-body] {
+    padding-inline: 1.5rem;
+  }
+}
+
+/*
+ * Article width and gutters follow minotaur's `.responsive`:
+ * w-full px-2 sm:px-0 max-w-[clamp(420px,80vw,1200px)].
+ */
+#nd-page {
+  padding-inline: 0.5rem;
+}
+
+#nd-page > * {
+  width: 100%;
+  max-width: clamp(420px, 80vw, 1200px);
+  margin-inline: auto;
+}
+
+@media (min-width: 40rem) {
+  #nd-page {
+    padding-inline: 0;
+  }
 }
 
 /* The header is a layer above the article and every sticky block inside it. */
