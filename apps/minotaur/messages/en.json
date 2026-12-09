@@ -1235,14 +1235,20 @@
     },
     "language": {
       "title": "Language",
-      "description": "Interface language. News and the wiki are Russian-only for now.",
+      "heading": "Interface language",
+      "description": "Choose the site language. Changes apply immediately.",
       "auto": {
         "title": "Auto",
-        "description": "Follow the browser language"
+        "description": "Follow the browser language",
+        "browser": "Browser: {language}"
       },
-      "preview": "Format preview",
+      "manual": "Or pick manually",
+      "preview.title": "Preview",
+      "preview.note": "This is how the interface will look",
       "preview.date": "Date",
-      "preview.number": "Number"
+      "preview.number": "Number",
+      "footnote": "News and the wiki are Russian-only for now.",
+      "applied": "Language changed: {language}"
     },
     "logout": {
       "title": "Log out"

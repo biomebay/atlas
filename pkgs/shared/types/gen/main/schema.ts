@@ -1078,6 +1078,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/privated/accounts/{nickname}/legal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get account legal details */
+        get: operations["getPrivatedAccountsByNicknameLegal"];
+        /** Set purchase limits */
+        put: operations["putPrivatedAccountsByNicknameLegal"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/privated/accounts/{nickname}/age-band": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set a player age band */
+        put: operations["putPrivatedAccountsByNicknameAge-band"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/privated/accounts/{nickname}/parental-consent": {
         parameters: {
             query?: never;
@@ -1096,23 +1131,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/privated/accounts/{nickname}/legal": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Set purchase limits */
-        put: operations["putPrivatedAccountsByNicknameLegal"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/privated/payments/offers": {
         parameters: {
             query?: never;
@@ -1120,10 +1138,28 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** List store offers */
+        get: operations["getPrivatedPaymentsOffers"];
         put?: never;
         /** Publish a store offer */
         post: operations["postPrivatedPaymentsOffers"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/privated/payments/providers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List payment providers for the panel */
+        get: operations["getPrivatedPaymentsProviders"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1140,6 +1176,23 @@ export interface paths {
         get?: never;
         /** Toggle a payment provider */
         put: operations["putPrivatedPaymentsProvidersByProvider"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/privated/payments/orders/{orderId}/chargeback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set a manual chargeback state */
+        put: operations["putPrivatedPaymentsOrdersByOrderIdChargeback"];
         post?: never;
         delete?: never;
         options?: never;
@@ -3948,6 +4001,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/payments/quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Quote a top-up amount */
+        get: operations["getPaymentsQuote"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/payments/offers/current": {
         parameters: {
             query?: never;
@@ -4025,6 +4095,23 @@ export interface paths {
         };
         /** List my payment orders */
         get: operations["getPaymentsOrders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payments/orders/{orderId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get one of my payment orders */
+        get: operations["getPaymentsOrdersByOrderId"];
         put?: never;
         post?: never;
         delete?: never;
@@ -7251,6 +7338,7 @@ export interface operations {
                                 paidAt: (string | null) | null;
                                 refundedAt: (string | null) | null;
                                 refundStatus?: string;
+                                chargebackStatus?: string;
                             }[];
                             meta: {
                                 hasNextPage: boolean;
@@ -7360,6 +7448,178 @@ export interface operations {
             };
         };
     };
+    getPrivatedAccountsByNicknameLegal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                nickname: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Response for status 200 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            legal: {
+                                accountId: number;
+                                nickname: string;
+                                ageBand: (string | null) | null;
+                                purchasesBlocked: boolean;
+                                dailyLimitMinor: (number | null) | null;
+                                monthlyLimitMinor: (number | null) | null;
+                                consentActive: boolean;
+                                consentVersion: (string | null) | null;
+                            };
+                            consents: {
+                                id: string;
+                                version: string;
+                                textHash: string;
+                                confirmedBy: string;
+                                confirmedAt: string;
+                                revokedAt: (string | null) | null;
+                                metadata: unknown;
+                            }[];
+                        };
+                    };
+                };
+            };
+            /** @description Response for status 404 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        error: "ACCOUNT_NOT_FOUND";
+                    };
+                };
+            };
+        };
+    };
+    putPrivatedAccountsByNicknameLegal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                nickname: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    purchasesBlocked: boolean;
+                    dailyLimitMinor: ((string | number) | null) | null;
+                    monthlyLimitMinor: ((string | number) | null) | null;
+                };
+                "application/x-www-form-urlencoded": {
+                    purchasesBlocked: boolean;
+                    dailyLimitMinor: ((string | number) | null) | null;
+                    monthlyLimitMinor: ((string | number) | null) | null;
+                };
+                "multipart/form-data": {
+                    purchasesBlocked: boolean;
+                    dailyLimitMinor: ((string | number) | null) | null;
+                    monthlyLimitMinor: ((string | number) | null) | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Response for status 200 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        data: "OK";
+                    };
+                };
+            };
+            /** @description Response for status 400 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        error: "ACCOUNT_NOT_FOUND" | "AGE_BAND_REQUIRED";
+                    };
+                };
+            };
+        };
+    };
+    "putPrivatedAccountsByNicknameAge-band": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                nickname: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * @default <14
+                     * @enum {string}
+                     */
+                    ageBand: "<14" | "14-17" | "18+";
+                };
+                "application/x-www-form-urlencoded": {
+                    /**
+                     * @default <14
+                     * @enum {string}
+                     */
+                    ageBand: "<14" | "14-17" | "18+";
+                };
+                "multipart/form-data": {
+                    /**
+                     * @default <14
+                     * @enum {string}
+                     */
+                    ageBand: "<14" | "14-17" | "18+";
+                };
+            };
+        };
+        responses: {
+            /** @description Response for status 200 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        data: "OK";
+                    };
+                };
+            };
+            /** @description Response for status 400 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        error: "ACCOUNT_NOT_FOUND" | "INVALID_AGE_BAND";
+                    };
+                };
+            };
+        };
+    };
     "postPrivatedAccountsByNicknameParental-consent": {
         parameters: {
             query?: never;
@@ -7452,34 +7712,14 @@ export interface operations {
             };
         };
     };
-    putPrivatedAccountsByNicknameLegal: {
+    getPrivatedPaymentsOffers: {
         parameters: {
             query?: never;
             header?: never;
-            path: {
-                nickname: string;
-            };
+            path?: never;
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": {
-                    purchasesBlocked: boolean;
-                    dailyLimitMinor: ((string | number) | null) | null;
-                    monthlyLimitMinor: ((string | number) | null) | null;
-                };
-                "application/x-www-form-urlencoded": {
-                    purchasesBlocked: boolean;
-                    dailyLimitMinor: ((string | number) | null) | null;
-                    monthlyLimitMinor: ((string | number) | null) | null;
-                };
-                "multipart/form-data": {
-                    purchasesBlocked: boolean;
-                    dailyLimitMinor: ((string | number) | null) | null;
-                    monthlyLimitMinor: ((string | number) | null) | null;
-                };
-            };
-        };
+        requestBody?: never;
         responses: {
             /** @description Response for status 200 */
             200: {
@@ -7488,20 +7728,13 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @constant */
-                        data: "OK";
-                    };
-                };
-            };
-            /** @description Response for status 400 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @enum {string} */
-                        error: "ACCOUNT_NOT_FOUND" | "AGE_BAND_REQUIRED";
+                        data: {
+                            version: string;
+                            textHash: string;
+                            textUrl: (string | null) | null;
+                            effectiveFrom: string;
+                            createdAt: string;
+                        }[];
                     };
                 };
             };
@@ -7519,16 +7752,19 @@ export interface operations {
                 "application/json": {
                     version: string;
                     textHash: string;
+                    textUrl?: string;
                     effectiveFrom: string;
                 };
                 "application/x-www-form-urlencoded": {
                     version: string;
                     textHash: string;
+                    textUrl?: string;
                     effectiveFrom: string;
                 };
                 "multipart/form-data": {
                     version: string;
                     textHash: string;
+                    textUrl?: string;
                     effectiveFrom: string;
                 };
             };
@@ -7555,6 +7791,34 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         error: "INVALID_EFFECTIVE_FROM";
+                    };
+                };
+            };
+        };
+    };
+    getPrivatedPaymentsProviders: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Response for status 200 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            name: string;
+                            currencies: string[];
+                            configured: boolean;
+                            enabled: boolean;
+                            updatedAt: (string | null) | null;
+                        }[];
                     };
                 };
             };
@@ -7604,6 +7868,69 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         error: "UNKNOWN_PROVIDER";
+                    };
+                };
+            };
+        };
+    };
+    putPrivatedPaymentsOrdersByOrderIdChargeback: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * @default none
+                     * @enum {string}
+                     */
+                    status: "none" | "pending" | "won" | "lost";
+                };
+                "application/x-www-form-urlencoded": {
+                    /**
+                     * @default none
+                     * @enum {string}
+                     */
+                    status: "none" | "pending" | "won" | "lost";
+                };
+                "multipart/form-data": {
+                    /**
+                     * @default none
+                     * @enum {string}
+                     */
+                    status: "none" | "pending" | "won" | "lost";
+                };
+            };
+        };
+        responses: {
+            /** @description Response for status 200 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            orderId: string;
+                            chargebackStatus?: string;
+                        };
+                    };
+                };
+            };
+            /** @description Response for status 404 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        error: "ORDER_NOT_FOUND";
                     };
                 };
             };
@@ -15345,6 +15672,48 @@ export interface operations {
             };
         };
     };
+    getPaymentsQuote: {
+        parameters: {
+            query: {
+                amountMinor: string | number;
+                currency: "RUB";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Response for status 200 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            amountMinor: number;
+                            currency: string;
+                            belkoin: number;
+                            rate: number;
+                        };
+                    };
+                };
+            };
+            /** @description Response for status 400 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        error: "RATE_NOT_FOUND";
+                    };
+                };
+            };
+        };
+    };
     getPaymentsOffersCurrent: {
         parameters: {
             query?: never;
@@ -15364,6 +15733,7 @@ export interface operations {
                         data: ({
                             version: string;
                             effectiveFrom: string;
+                            textUrl: (string | null) | null;
                         } | null) | null;
                     };
                 };
@@ -15501,6 +15871,7 @@ export interface operations {
                             expiresAt: string;
                             refundedBelkoin?: number;
                             refundStatus?: string;
+                            chargebackStatus?: string;
                         };
                     };
                 };
@@ -15545,7 +15916,56 @@ export interface operations {
                             expiresAt: string;
                             refundedBelkoin?: number;
                             refundStatus?: string;
+                            chargebackStatus?: string;
                         }[];
+                    };
+                };
+            };
+        };
+    };
+    getPaymentsOrdersByOrderId: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Response for status 200 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            orderId: string;
+                            provider: string;
+                            status: string;
+                            amountMinor: number;
+                            currency: string;
+                            belkoin: number;
+                            payUrl: (string | null) | null;
+                            expiresAt: string;
+                            refundedBelkoin?: number;
+                            refundStatus?: string;
+                            chargebackStatus?: string;
+                        };
+                    };
+                };
+            };
+            /** @description Response for status 404 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        error: "ORDER_NOT_FOUND";
                     };
                 };
             };
@@ -15592,6 +16012,7 @@ export interface operations {
                             expiresAt: string;
                             refundedBelkoin?: number;
                             refundStatus?: string;
+                            chargebackStatus?: string;
                         };
                     };
                 };

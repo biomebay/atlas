@@ -6,6 +6,7 @@ import { menuVariant } from "@/shared/ui/menu";
 import { Icon, type IconName } from "@/shared/ui/icon";
 import { action } from "@reatom/framework";
 import { currentUserState } from "@/shared/models/current-user/index.model";
+import { pageState } from "@/shared/models/page-context.model";
 import { createLink } from "@/shared/components/config/link/link.model";
 import { Link } from "@/shared/components/config/link/link";
 import { Avatar } from "@/shared/ui/avatar";
@@ -86,7 +87,7 @@ const UserMenuDropdown = reatomComponent(({ ctx }) => {
             <Menu.ArrowTip className={menuVariant.arrowTip()} />
           </Menu.Arrow>
           <Suspense>
-            <UserMenuContent variant="menu" />
+            {ctx.spy(pageState.isClientside) && <UserMenuContent variant="menu" />}
           </Suspense>
         </Menu.Content>
       </Menu.Positioner>
