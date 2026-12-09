@@ -107,6 +107,22 @@ html > body[data-scroll-locked] {
 }
 
 /*
+ * The fumadocs sidebar has its own p-4 gutter. Keep it equal to the header's
+ * so the first sidebar item lines up with the logo instead of sitting 8px left.
+ */
+#nd-sidebar > div:first-child,
+#nd-sidebar > div > div.p-4 {
+  padding-inline: 0.5rem;
+}
+
+@media (min-width: 40rem) {
+  #nd-sidebar > div:first-child,
+  #nd-sidebar > div > div.p-4 {
+    padding-inline: 1.5rem;
+  }
+}
+
+/*
  * Article width and gutters follow minotaur's `.responsive`:
  * w-full px-2 sm:px-0 max-w-[clamp(420px,80vw,1200px)].
  */
