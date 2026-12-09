@@ -34,8 +34,8 @@ Markdown is not stored: the `.md` versions and the llms endpoints convert the sa
 with `toMarkdown` on read (`lib/content/html.ts`).
 
 `wiki_page_translations` has the same `(server, slug)` pair in its primary key, so a translation
-never leaks to another server. `wiki_section_translations` stays global: the sidebar group names
-are shared by all servers.
+never leaks to another server. `wiki_section_translations` is keyed by `(server, section, locale)`
+as well: two servers can have a group with the same name and different translations.
 
 ### `wiki_images`
 
@@ -86,7 +86,7 @@ because `process.env.NEXT_PUBLIC_*` has to be read literally to be inlined.
 | `WIKI_DB_POOL_MAX` | server | pool size, `8` by default |
 | `WIKI_EDITOR_OPEN` | server | `1` opens the editor to everyone (locally, preview) |
 | `WIKI_AUTH_CHECK_URL` | server | endpoint that answers from the cookie whether editing is allowed |
-| `WIKI_API_URL` | server | public api for the server switcher, `https://api.fasberry.fun` by default |
+| `WIKI_API_URL` | server | public api for the server folders in the sidebar, `https://api.fasberry.fun` by default |
 | `NEXT_PUBLIC_SITE_URL` | build | base URL for metadata, defaults to `https://wiki.fasberry.fun` |
 | `WIKI_API_URL` | `sync:wiki` | content source |
 | `PORT` | standalone | server port |

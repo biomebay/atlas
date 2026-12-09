@@ -30,7 +30,7 @@ function Flag({ locale, className }: { locale: Locale; className?: string }) {
   );
 }
 
-export const LanguageMenu = reatomComponent(({ ctx }) => {
+export const LanguageMenu = reatomComponent<{ inline?: boolean }>(({ ctx, inline }) => {
   const locale = ctx.spy($locale);
 
   const choose = (value: Locale) => {
@@ -39,6 +39,45 @@ export const LanguageMenu = reatomComponent(({ ctx }) => {
     setLocale(ctx, value);
     window.location.reload();
   };
+
+  const content = (
+    <Menu.Positioner>
+      <Menu.Content
+        className="
+          z-60 min-w-40 rounded-lg border border-fd-border bg-fd-popover p-1
+          text-fd-popover-foreground shadow-lg outline-none
+          data-[state=open]:animate-in data-[state=open]:fade-in
+          data-[state=closed]:animate-out data-[state=closed]:fade-out
+        "
+      >
+        {LOCALES.map((item) => {
+          const selected = item.value === locale;
+
+          return (
+            <Menu.Item key={item.value} value={item.value} asChild>
+              <button
+                type="button"
+                onClick={() => choose(item.value)}
+                className="
+                  flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm outline-none
+                  transition-colors hover:bg-fd-accent hover:text-fd-accent-foreground
+                "
+              >
+                <Flag locale={item.value} />
+                <span className="flex-1 text-start">{item.label}</span>
+                <IconCheck
+                  size={14}
+                  stroke={2}
+                  className={selected ? 'text-fd-primary opacity-100' : 'opacity-0'}
+                  aria-hidden
+                />
+              </button>
+            </Menu.Item>
+          );
+        })}
+      </Menu.Content>
+    </Menu.Positioner>
+  );
 
   return (
     <Menu.Root>
@@ -53,44 +92,8 @@ export const LanguageMenu = reatomComponent(({ ctx }) => {
       >
         <Flag locale={locale} />
       </Menu.Trigger>
-      <Portal>
-        <Menu.Positioner>
-          <Menu.Content
-            className="
-              z-60 min-w-40 rounded-lg border border-fd-border bg-fd-popover p-1
-              text-fd-popover-foreground shadow-lg outline-none
-              data-[state=open]:animate-in data-[state=open]:fade-in
-              data-[state=closed]:animate-out data-[state=closed]:fade-out
-            "
-          >
-            {LOCALES.map((item) => {
-              const selected = item.value === locale;
-
-              return (
-                <Menu.Item key={item.value} value={item.value} asChild>
-                  <button
-                    type="button"
-                    onClick={() => choose(item.value)}
-                    className="
-                      flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm outline-none
-                      transition-colors hover:bg-fd-accent hover:text-fd-accent-foreground
-                    "
-                  >
-                    <Flag locale={item.value} />
-                    <span className="flex-1 text-start">{item.label}</span>
-                    <IconCheck
-                      size={14}
-                      stroke={2}
-                      className={selected ? 'text-fd-primary opacity-100' : 'opacity-0'}
-                      aria-hidden
-                    />
-                  </button>
-                </Menu.Item>
-              );
-            })}
-          </Menu.Content>
-        </Menu.Positioner>
-      </Portal>
+      {/* A portal would land outside the modal sheet, where the dialog inerts it. */}
+      {inline ? content : <Portal>{content}</Portal>}
     </Menu.Root>
   );
 }, 'LanguageMenu');

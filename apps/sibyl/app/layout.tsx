@@ -3,7 +3,6 @@ import { DocsLayout } from 'fumadocs-ui/layouts/notebook';
 import {
   SidebarCollapseTrigger,
   SidebarProvider,
-  SidebarTrigger,
   useSidebar,
 } from 'fumadocs-ui/layouts/notebook/slots/sidebar';
 import { RootProvider } from 'fumadocs-ui/provider/next';
@@ -11,7 +10,7 @@ import { Golos_Text } from 'next/font/google';
 import { headers } from 'next/headers';
 import Script from 'next/script';
 import { getViewer } from '@/lib/auth';
-import { getPageTree, listServerSlugs } from '@/lib/content/pages';
+import { getServerTree } from '@/lib/content/pages';
 import { resolveRoute } from '@/lib/content/default-server';
 import { getServers } from '@/lib/content/servers';
 import { getLocale } from '@/lib/i18n/locale';
@@ -19,16 +18,13 @@ import { buildRootMetadata } from '@/lib/seo/metadata';
 import { getServerTheme } from '@/lib/theme';
 import { baseOptions, defaultTranslations, translations } from '@/lib/ui/layout';
 import { cn } from '@/lib/utils/cn';
-import { m } from '@/paraglide/messages';
 import { Footer } from '@/shared/components/app/footer';
 import { LocaleSync } from '@/shared/components/app/locale-sync';
 import { ReatomProvider } from '@/shared/components/app/reatom-provider';
-import { ServersSync } from '@/shared/components/app/servers-sync';
 import { ThemeSync } from '@/shared/components/app/theme-sync';
 import { ViewerSync } from '@/shared/components/app/viewer-sync';
-import { SidebarLinks } from '@/shared/ui/sidebar-links';
-import { SidebarSection } from '@/shared/ui/sidebar-section';
 import { WikiSidebar } from '@/shared/ui/wiki-sidebar';
+import { WikiSidebarTrigger } from '@/shared/ui/wiki-sidebar-trigger';
 import './global.css';
 
 /** Same family as minotaur: Golos Text, self-hosted by next/font. */
@@ -49,7 +45,6 @@ export default async function Layout({ children }: LayoutProps<'/'>) {
   const theme = await getServerTheme();
   const viewer = await getViewer();
   const servers = await getServers();
-  const slugs = await listServerSlugs();
 
   // root layouts get no route params, the proxy passes the pathname along
   const pathname = (await headers()).get('x-wiki-path') ?? '/';
@@ -93,9 +88,8 @@ export default async function Layout({ children }: LayoutProps<'/'>) {
             <LocaleSync locale={locale} />
             <ViewerSync viewer={viewer} />
             <ThemeSync theme={theme} />
-            <ServersSync servers={servers} slugs={slugs} />
             <DocsLayout
-              tree={await getPageTree(server, locale)}
+              tree={await getServerTree(servers, server, locale)}
               {...options}
               nav={{ ...options.nav, mode: 'top' }}
               slots={{
@@ -103,20 +97,13 @@ export default async function Layout({ children }: LayoutProps<'/'>) {
                 sidebar: {
                   provider: SidebarProvider,
                   root: WikiSidebar,
-                  trigger: SidebarTrigger,
+                  trigger: WikiSidebarTrigger,
                   collapseTrigger: SidebarCollapseTrigger,
                   useSidebar,
                 },
               }}
               sidebar={{
                 collapsible: false,
-                components: { Separator: SidebarSection },
-                banner: (
-                  <SidebarLinks
-                    back={m['sidebar.back']({}, { locale })}
-                    account={m['sidebar.account']({}, { locale })}
-                  />
-                ),
               }}
             >
               {children}

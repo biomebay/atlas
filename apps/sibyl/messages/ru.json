@@ -1,8 +1,6 @@
 {
   "$schema": "https://inlang.com/schema/inlang-message-format",
   "sidebar": {
-    "back": "На главный сайт",
-    "account": "К аккаунту",
     "close": "Закрыть"
   },
   "layout": {
@@ -17,7 +15,9 @@
     "toggle": "Сменить язык"
   },
   "user": {
-    "menu": "Меню профиля"
+    "menu": "Меню профиля",
+    "role-player": "Игрок",
+    "open-app": "Открыть приложение"
   },
   "editor": {
     "edit": "Редактировать",
@@ -73,23 +73,6 @@
       "contacts": "Контакты",
       "privacy": "Конфиденциальность"
     },
-    "about": {
-      "title": "О проекте",
-      "news": "Новости",
-      "status": "Статус",
-      "team": "Команда",
-      "report": "Репорт"
-    },
-    "info": {
-      "title": "Информация",
-      "contacts": "Контакты",
-      "privacy": "Конфиденциальность"
-    },
-    "resources": {
-      "title": "Ресурсы",
-      "status": "Статус серверов",
-      "faq": "FAQ"
-    },
     "warning": "НЕ ЯВЛЯЕТСЯ ОФИЦИАЛЬНЫМ СЕРВИСОМ MINECRAFT. НЕ ОДОБРЕНО И НЕ СВЯЗАНО С MOJANG ИЛИ MICROSOFT.",
     "social": {
       "telegram": "Telegram",
@@ -97,9 +80,7 @@
     }
   },
   "server": {
-    "switch": "Сменить сервер",
     "empty": {
-      "badge": "пусто",
       "description": "Для сервера {name} статьи пока не добавлены."
     }
   }

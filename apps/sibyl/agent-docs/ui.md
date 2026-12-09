@@ -27,16 +27,14 @@ The header is `z-index: 30`: the sidebar is `20`, fumadocs drawers are `40`, pop
 shared bottom sheet are `50`. The editor
 toolbar sticks at `top-20` (80px), exactly below the header, never under it.
 
-The right side of the header is `shared/ui/header-controls.tsx`: the server switcher
-(`shared/ui/server-switcher.tsx`), the language flag menu (`shared/ui/language-menu.tsx`), the
-morphing theme icon (`shared/components/theme/theme-toggle.tsx`) and, for a signed-in user, the
-skin-head badge (`shared/components/app/user-menu.tsx`) whose dropdown holds the "Editor" chip.
+The right side of the header is `shared/ui/header-controls.tsx`: the language flag menu
+(`shared/ui/language-menu.tsx`), the morphing theme icon
+(`shared/components/theme/theme-toggle.tsx`) and, for a signed-in user, the skin-head badge
+(`shared/components/app/user-menu.tsx`) with the nickname, the role and a link to the app.
 
 The theme icon is `Classic` from `@theme-toggles/react`: the sun collapses into a crescent and
 back, the click still starts the circle reveal from its coordinates. The language is just a flag;
-the menu lists the languages natively and writes the same `locale` cookie. The server switcher
-reads `$servers` / `$serverSlugs` from Reatom, seeded by the layout through `ServersSync`, and
-derives the current server from `usePathname`, so no props cross the fumadocs client boundary.
+the menu lists the languages natively and writes the same `locale` cookie.
 
 `lib/ui/layout.tsx` defines `nav.title`: the `/favicon.svg` image at 40x40, the name
 `Biomebay` in PIXY and a small `wiki` under it (`subscript`), like on the main site. The same

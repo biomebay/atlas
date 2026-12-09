@@ -149,11 +149,12 @@ async function main() {
   }
 
   const { rows: sections } = await client.query(
-    'select distinct section from wiki_pages where section is not null order by section',
+    'select distinct section from wiki_pages where server = $1 and section is not null order by section',
+    [server],
   );
   const { rows: sectionRows } = await client.query(
-    'select section from wiki_section_translations where locale = $1',
-    [LOCALE],
+    'select section from wiki_section_translations where server = $1 and locale = $2',
+    [server, LOCALE],
   );
   const knownSections = new Set(sectionRows.map((row) => row.section));
 
@@ -164,10 +165,10 @@ async function main() {
     process.stdout.write(`· [section] ${section} ... `);
     const title = await request(section);
     await client.query(
-      `insert into wiki_section_translations (section, locale, title, translated_at)
-       values ($1, $2, $3, now())
-       on conflict (section, locale) do update set title = excluded.title, translated_at = now()`,
-      [section, LOCALE, title],
+      `insert into wiki_section_translations (server, section, locale, title, translated_at)
+       values ($1, $2, $3, $4, now())
+       on conflict (server, section, locale) do update set title = excluded.title, translated_at = now()`,
+      [server, section, LOCALE, title],
     );
     translatedSections += 1;
     console.log('ok');

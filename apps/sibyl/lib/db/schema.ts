@@ -76,14 +76,15 @@ export const wikiPageTranslations = pgTable(
 
 export type WikiPageTranslation = typeof wikiPageTranslations.$inferSelect;
 
-/** Sidebar group names translated once per locale. */
+/** Sidebar group names translated once per server and locale. */
 export const wikiSectionTranslations = pgTable(
   'wiki_section_translations',
   {
+    server: text('server').notNull().default('bisquite'),
     section: text('section').notNull(),
     locale: text('locale').notNull(),
     title: text('title').notNull(),
     translatedAt: timestamp('translated_at', { withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [primaryKey({ columns: [table.section, table.locale] })],
+  (table) => [primaryKey({ columns: [table.server, table.section, table.locale] })],
 );

@@ -24,6 +24,7 @@ import {
   IconUser,
   IconUserShield,
   IconUsersGroup,
+  IconWorld,
 } from '@tabler/icons-react';
 
 const PAGE_ICONS: Record<string, Icon> = {
@@ -65,4 +66,21 @@ export function pageIcon(slug: string) {
 
 export function sectionIcon(name?: string) {
   return render((name && SECTION_ICONS[name]) || IconFolder, 14);
+}
+
+/** Server folder: the api image when it has one, otherwise a globe. */
+export function serverIcon(image: string | null) {
+  if (image) {
+    return (
+      <img
+        src={image}
+        alt=""
+        width={16}
+        height={16}
+        className="size-4 shrink-0 rounded-sm object-cover"
+      />
+    );
+  }
+
+  return render(IconWorld, 16);
 }

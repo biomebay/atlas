@@ -104,9 +104,9 @@ try {
   );
 
   await client.query(
-    `insert into wiki_section_translations (section, locale, title, translated_at)
-     values ('Аспекты игры', 'en', 'Game aspects', now())
-     on conflict (section, locale) do update set title = excluded.title, translated_at = now()`,
+    `insert into wiki_section_translations (server, section, locale, title, translated_at)
+     values ('bisquite', 'Аспекты игры', 'en', 'Game aspects', now())
+     on conflict (server, section, locale) do update set title = excluded.title, translated_at = now()`,
   );
 
   console.log(`seeded ${PAGES.length} pages`);

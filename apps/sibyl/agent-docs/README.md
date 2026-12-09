@@ -20,8 +20,8 @@ This directory is the entry point. Read in order:
 
 - Content is not MDX: articles live in PostgreSQL and are rendered on every request, so an edit
   shows up immediately and `dynamic = 'force-dynamic'` is deliberate.
-- Pages, translations and revisions are keyed by `(server, slug)`; the switcher list comes from
-  the public `/servers-with-map` api and is cached for five minutes.
+- Pages and translations are keyed by `(server, slug)`; the list of servers for the
+  sidebar folders comes from the public `/servers-with-map` api and is cached for five minutes.
 - `lib/` is server code grouped by domain (content, db, env, i18n, seo, ui config, utils);
   `shared/` is what reaches the browser - Reatom models plus components. A file that imports
   `lib/` from a client component is a mistake.

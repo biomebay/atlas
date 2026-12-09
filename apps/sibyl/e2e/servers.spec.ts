@@ -3,30 +3,33 @@ import { expect, test } from '@playwright/test';
 test.describe('servers', () => {
   test.use({ viewport: { width: 1280, height: 900 } });
 
-  test('opens on the default server and switches from the header', async ({ page }) => {
+  test('groups the wiki by server in the sidebar', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('h1')).toContainText('E2E Обзор');
 
-    const switcher = page.getByTestId('server-switcher').first();
-    await expect(switcher).toBeVisible();
-    await expect(switcher).toContainText('Bisquite');
+    const sidebar = page.locator('#nd-sidebar');
+    await expect(sidebar).toContainText('Bisquite');
+    await expect(sidebar).toContainText('Muffin');
+    await expect(sidebar).toContainText('E2E Броня');
+    await expect(sidebar.getByRole('link', { name: 'E2E Броня Маффина' })).toHaveCount(0);
 
-    await switcher.click();
-    await page.getByRole('menuitem', { name: /Muffin/ }).click();
+    await sidebar.getByRole('button', { name: /Muffin/ }).click();
+    await expect(sidebar.getByRole('link', { name: 'E2E Броня Маффина' })).toBeVisible();
 
-    await expect(page).toHaveURL(/\/muffin$/);
-    await expect(page.locator('h1')).toContainText('E2E Маффин');
+    await sidebar.getByRole('link', { name: 'E2E Броня Маффина' }).click();
+    await expect(page).toHaveURL(/\/muffin\/armor$/);
+    await expect(page.locator('h1')).toContainText('E2E Броня Маффина');
   });
 
-  test('keeps the article on the server that has it', async ({ page }) => {
+  test('opens an article from another server folder', async ({ page }) => {
     await page.goto('/armor');
-    await page.getByTestId('server-switcher').first().click();
-    await page.getByRole('menuitem', { name: /Muffin/ }).click();
+    const sidebar = page.locator('#nd-sidebar');
+
+    await sidebar.getByRole('button', { name: /Muffin/ }).click();
+    await sidebar.getByRole('link', { name: 'E2E Броня Маффина' }).click();
 
     await expect(page).toHaveURL(/\/muffin\/armor$/);
     await expect(page.locator('h1')).toContainText('E2E Броня Маффина');
-    await expect(page.locator('#nd-sidebar')).toContainText('E2E Броня Маффина');
-    await expect(page.locator('#nd-sidebar')).not.toContainText('E2E Мобы');
   });
 
   test('redirects the explicit default prefix to the short url', async ({ request }) => {
@@ -63,7 +66,7 @@ test.describe('servers', () => {
     await footer.scrollIntoViewIfNeeded();
     await expect(footer).toContainText('Biomebay');
     await expect(footer).toContainText('wiki');
-    await expect(footer).toContainText('О проекте');
+    await expect(footer).toContainText('Проект');
   });
 });
 
@@ -83,7 +86,7 @@ test.describe('mobile navigation', () => {
     expect((box?.y ?? 0) + (box?.height ?? 0)).toBeGreaterThan(800);
 
     await expect(page.locator('#nd-sidebar-mobile')).toBeHidden();
-    await expect(sheet.getByTestId('server-switcher')).toBeVisible();
+    await expect(sheet.getByRole('button', { name: /Bisquite/ })).toBeVisible();
     await expect(sheet.getByTestId('theme-toggle')).toBeVisible();
     await expect(sheet.getByTestId('language-menu')).toBeVisible();
   });

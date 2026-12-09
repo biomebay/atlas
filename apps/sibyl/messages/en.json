@@ -1,8 +1,6 @@
 {
   "$schema": "https://inlang.com/schema/inlang-message-format",
   "sidebar": {
-    "back": "Back to the website",
-    "account": "Go to account",
     "close": "Close"
   },
   "layout": {
@@ -17,7 +15,9 @@
     "toggle": "Switch language"
   },
   "user": {
-    "menu": "Profile menu"
+    "menu": "Profile menu",
+    "role-player": "Player",
+    "open-app": "Open the app"
   },
   "editor": {
     "edit": "Edit",
@@ -73,23 +73,6 @@
       "contacts": "Contacts",
       "privacy": "Privacy"
     },
-    "about": {
-      "title": "About the project",
-      "news": "News",
-      "status": "Status",
-      "team": "Team",
-      "report": "Report"
-    },
-    "info": {
-      "title": "Information",
-      "contacts": "Contacts",
-      "privacy": "Privacy"
-    },
-    "resources": {
-      "title": "Resources",
-      "status": "Server status",
-      "faq": "FAQ"
-    },
     "warning": "NOT AN OFFICIAL MINECRAFT SERVICE. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.",
     "social": {
       "telegram": "Telegram",
@@ -97,9 +80,7 @@
     }
   },
   "server": {
-    "switch": "Switch server",
     "empty": {
-      "badge": "empty",
       "description": "No articles for {name} yet."
     }
   }

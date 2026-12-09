@@ -89,29 +89,52 @@ html > body[data-scroll-locked] {
   --fd-header-height: 5rem;
 }
 
-/* Same canvas width as minotaur (1200px): sidebar, article and toc sit inside it. */
+/*
+ * Same content width as the shared footer and minotaur's `.responsive`:
+ * clamp(420px, 80vw, 1200px). At any viewport the sidebar column starts on the
+ * footer's left edge, so a hovered item cannot stick out of it.
+ */
 #nd-notebook-layout {
-  --fd-layout-width: 1200px;
+  --fd-layout-width: clamp(420px, 80vw, 1200px);
 }
 
 #nd-subnav [data-header-body] {
   height: 5rem;
-  /* same gutters as minotaur: px-2 */
+  /* same gutters as the minotaur header: px-2, sm:px-6 */
   padding-inline: 0.5rem;
 }
 
+@media (min-width: 40rem) {
+  #nd-subnav [data-header-body] {
+    padding-inline: 1.5rem;
+  }
+}
+
 /*
- * The fumadocs sidebar has its own p-4 gutter. Keep it equal to the header's
- * so the first sidebar item lines up with the logo instead of sitting 8px left.
+ * Full-bleed header like minotaur's, not confined to the 1200px canvas.
+ * `contain` keeps the spanning header from resizing the grid tracks.
+ */
+#nd-subnav {
+  grid-column: 1 / -1;
+  contain: inline-size;
+  z-index: 30;
+}
+
+/*
+ * The item's own p-2 is the gutter on the left: the container adds none, so a
+ * hovered item starts exactly on the layout edge (the footer's left edge).
+ * The right keeps 8px so the highlight does not run under the scrollbar.
  */
 #nd-sidebar > div:first-child,
 #nd-sidebar > div > div.p-4 {
-  padding-inline: 0.5rem;
+  padding-left: 0;
+  padding-right: 0.5rem;
 }
 
 /*
  * Article width and gutters follow minotaur's `.responsive`:
  * w-full px-2 sm:px-0 max-w-[clamp(420px,80vw,1200px)].
+ * The side padding is the breathing room between the sidebar and the text.
  */
 #nd-page {
   padding-inline: 0.5rem;
@@ -125,18 +148,45 @@ html > body[data-scroll-locked] {
 
 @media (min-width: 40rem) {
   #nd-page {
-    padding-inline: 0;
+    padding-inline: 1.5rem;
   }
 }
 
-/* The header is a layer above the article and every sticky block inside it. */
-#nd-subnav {
-  z-index: 30;
+/*
+ * A page without h2/h3 renders an empty #nd-toc-placeholder, but fumadocs still
+ * reserves the 268px toc column at xl. Drop it so the article keeps the width.
+ */
+#nd-notebook-layout:has(#nd-toc-placeholder) {
+  --fd-toc-width: 0px;
 }
 
 /* Sidebar: soft rounding and a visible active item */
 #nd-sidebar a {
   border-radius: 0.5rem;
+}
+
+/* Tree guides: one vertical line per nesting level plus a tick on every row. */
+.wiki-tree-content {
+  position: relative;
+}
+
+.wiki-tree-content::before {
+  content: '';
+  position: absolute;
+  inset-block: 4px;
+  left: calc(var(--tree-depth) * 3 * var(--spacing) - 2px);
+  width: 1px;
+  background: var(--color-fd-border);
+}
+
+.wiki-tree-item::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: calc(var(--tree-depth) * 3 * var(--spacing) - 2px);
+  width: calc(var(--spacing) * 2.5);
+  height: 1px;
+  background: var(--color-fd-border);
 }
 
 #nd-sidebar a[data-active="true"] {

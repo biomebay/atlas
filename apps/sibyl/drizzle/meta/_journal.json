@@ -36,6 +36,13 @@
       "when": 1796810922671,
       "tag": "0004_drop_revisions_markdown",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796853099569,
+      "tag": "0005_section_translations_per_server",
+      "breakpoints": true
     }
   ]
 }
