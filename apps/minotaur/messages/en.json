@@ -2118,6 +2118,8 @@
   },
   "payments": {
     "topup": {
+      "load-error": "Could not load the top-up data.",
+      "retry": "Try again",
       "page": {
         "title": "Top up",
         "description": "Top up your wallet in rubles to buy items in the store."

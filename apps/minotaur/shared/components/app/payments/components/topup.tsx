@@ -568,7 +568,14 @@ export const Topup = reatomComponent(({ ctx }) => {
   if (loading) return <PageLoader />
 
   if (!legal) {
-    return <ErrorBlock title={bootError?.message ?? translate["payments.topup.errors.unknown"]()} />
+    return (
+      <div className="flex w-full flex-col items-start gap-3">
+        <ErrorBlock title={translate["payments.topup.load-error"]()} />
+        <Button background="default" onClick={() => topup.init(ctx)}>
+          {translate["payments.topup.retry"]()}
+        </Button>
+      </div>
+    )
   }
 
   return (
