@@ -33,4 +33,5 @@ next-env.d.ts
 /e2e/.artifacts/
 
 # generated from pkgs/assets/svg
-/public/flags/
+/public/sprites/
+/shared/types/gen/icon/

@@ -7,6 +7,12 @@ import { IconCheck } from '@tabler/icons-react';
 import type { Locale } from '@/paraglide/runtime';
 import { m } from '@/paraglide/messages';
 import { $locale, setLocale, writeLocaleCookie } from '@/shared/models/locale.model';
+import { Icon, type IconName } from '@/shared/ui/sprite-icon';
+
+const FLAG_ICON: Record<Locale, IconName> = {
+  ru: 'sprite:flag-ru',
+  en: 'sprite:flag-en',
+};
 
 const LOCALES: { value: Locale; label: string }[] = [
   { value: 'ru', label: 'Русский' },
@@ -19,7 +25,7 @@ function Flag({ locale, className }: { locale: Locale; className?: string }) {
       aria-hidden
       className={`inline-flex size-4 shrink-0 overflow-hidden rounded-full ring-1 ring-black/10 ${className ?? ''}`}
     >
-      <img src={`/flags/${locale}.svg`} alt="" className="size-full" />
+      <Icon name={FLAG_ICON[locale]} className="size-full" />
     </span>
   );
 }
