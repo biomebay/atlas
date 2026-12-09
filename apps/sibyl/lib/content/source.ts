@@ -120,3 +120,12 @@ export function getSource(server: string = DEFAULT_SERVER) {
   }
   return source;
 }
+
+/**
+ * The fumadocs loader keeps its own short-lived tree in memory. After an edit or
+ * a sync the caller drops it, so the next render reads the revalidated file list
+ * instead of waiting for the one-second `staleTime`.
+ */
+export function resetSources() {
+  globalSources.__wikiSources = new Map();
+}

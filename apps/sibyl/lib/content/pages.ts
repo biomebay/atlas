@@ -304,7 +304,8 @@ export async function getServerTree(
       }))
       .filter((item): item is { server: Server; folder: TreeFolder } => Boolean(item.folder));
 
-    if (perServer.length <= 1 && perServer[0]) return perServer[0].folder;
+    // every server keeps its own folder, even when it is the only one with pages:
+    // the sidebar should show where the section comes from
     if (perServer.length === 0 && fallback) return fallback;
 
     return {

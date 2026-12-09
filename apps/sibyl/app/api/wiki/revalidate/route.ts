@@ -2,6 +2,7 @@ import { timingSafeEqual } from 'node:crypto';
 import { revalidateTag } from 'next/cache';
 import { NextResponse } from 'next/server';
 import { CACHE_TAGS } from '@/lib/cache/tags';
+import { resetSources } from '@/lib/content/source';
 import { getServerEnv } from '@/lib/env/server';
 
 export const dynamic = 'force-dynamic';
@@ -28,6 +29,7 @@ export async function POST(request: Request) {
   revalidateTag(CACHE_TAGS.pages, { expire: 0 });
   revalidateTag(CACHE_TAGS.tree, { expire: 0 });
   revalidateTag(CACHE_TAGS.servers, { expire: 0 });
+  resetSources();
 
   return NextResponse.json({ ok: true });
 }

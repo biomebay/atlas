@@ -91,8 +91,8 @@ Writes (`PUT /api/wiki/pages`, `POST /api/wiki/upload`) check `Origin` / `Sec-Fe
 `wiki_pages.server` is part of the primary key, so the same slug can exist on several servers.
 Sections are wiki-wide by default: "С чего начать" and "Аккаунт" are shown once, taken from the
 default server. Only the sections listed in `SERVER_SECTIONS` (`lib/content/sections.ts`,
-currently "Аспекты игры") are grouped by server: when more than one server has such pages, the
-section gets one folder per server, the current one open. The overview page is moved into the
+currently "Аспекты игры") are grouped by server: the section always gets one folder per server
+that has such pages, the current one open. The overview page is moved into the
 first wiki-wide section ("С чего начать"), so it is not a separate root item.
 
 ## Sidebar tree

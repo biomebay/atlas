@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import pg from 'pg';
 
 test.describe('servers', () => {
   test.use({ viewport: { width: 1280, height: 900 } });
@@ -58,6 +59,40 @@ test.describe('servers', () => {
 
     const sitemap = await request.get('/sitemap.xml');
     expect(await sitemap.text()).toContain('/muffin/armor');
+  });
+
+  test('keeps the server folder when one server owns the section', async ({ page, request }) => {
+    const databaseUrl = process.env.E2E_DATABASE_URL;
+    test.skip(!databaseUrl, 'needs the e2e database');
+
+    const client = new pg.Client({ connectionString: databaseUrl });
+    await client.connect();
+    const revalidate = () =>
+      request.post('/api/wiki/revalidate', {
+        headers: { authorization: 'Bearer e2e-revalidate-token' },
+      });
+
+    try {
+      // muffin loses its only server-scoped page, bisquite keeps the section
+      await client.query(
+        `update wiki_pages set section = null
+         where server = 'muffin' and slug = 'armor'`,
+      );
+      expect((await revalidate()).ok()).toBeTruthy();
+
+      await page.goto('/');
+      const sidebar = page.locator('#nd-sidebar');
+      await expect(sidebar.getByRole('button', { name: /Bisquite/ })).toBeVisible();
+      await expect(sidebar.getByRole('button', { name: /Muffin/ })).toHaveCount(0);
+      await expect(sidebar.getByRole('link', { name: 'E2E Броня' })).toBeVisible();
+    } finally {
+      await client.query(
+        `update wiki_pages set section = 'Аспекты игры'
+         where server = 'muffin' and slug = 'armor'`,
+      );
+      await revalidate();
+      await client.end();
+    }
   });
 
   test('renders the shared footer with the wiki logo', async ({ page }) => {

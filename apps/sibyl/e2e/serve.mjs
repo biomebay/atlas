@@ -1,4 +1,5 @@
 import { spawn, spawnSync } from 'node:child_process';
+import fs from 'node:fs';
 import process from 'node:process';
 
 /**
@@ -8,6 +9,9 @@ import process from 'node:process';
 const databaseUrl = process.env.E2E_DATABASE_URL;
 if (!databaseUrl) throw new Error('E2E_DATABASE_URL is required, for example postgres://postgres:postgres@127.0.0.1:55432/wiki_e2e');
 if (!/e2e/i.test(databaseUrl)) throw new Error('E2E_DATABASE_URL must point to a test database, not to a real one');
+
+// a fresh database must not be served from the data cache of a previous run
+fs.rmSync('.next/cache', { recursive: true, force: true });
 
 const port = process.env.E2E_PORT ?? '3100';
 const mockPort = process.env.MOCK_PORT ?? '4545';

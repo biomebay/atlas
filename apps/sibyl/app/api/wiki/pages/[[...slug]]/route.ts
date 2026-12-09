@@ -4,6 +4,7 @@ import { getAccess } from '@/lib/auth';
 import { CACHE_TAGS } from '@/lib/cache/tags';
 import { getPage, savePage } from '@/lib/content/pages';
 import { DEFAULT_SERVER } from '@/lib/content/default-server';
+import { resetSources } from '@/lib/content/source';
 import { isSameOrigin } from '@/lib/utils/request';
 
 export const dynamic = 'force-dynamic';
@@ -73,6 +74,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ slug
   // the page, its metadata and the sidebar title may all have changed
   revalidateTag(CACHE_TAGS.pages, { expire: 0 });
   revalidateTag(CACHE_TAGS.tree, { expire: 0 });
+  resetSources();
 
   return NextResponse.json({
     ok: true,
