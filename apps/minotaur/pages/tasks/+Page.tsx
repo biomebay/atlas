@@ -1,4 +1,4 @@
-import { Tasks } from "@/shared/components/app/tasks/components/tasks"
+import { TasksContent, TasksHeader, TasksLoadMore, TasksToolbar } from "@/shared/components/app/tasks/components/tasks"
 import { tasksFetch } from "@/shared/components/app/tasks/models/tasks.model"
 import { createPageModel } from "@/shared/lib/events"
 import { useAtom } from "@reatom/npm-react"
@@ -16,8 +16,11 @@ export default function Page() {
   useAtom(page.dataAtom);
 
   return (
-    <div className="w-full">
-      <Tasks />
+    <div className="flex flex-col gap-6 w-full">
+      <TasksHeader />
+      <TasksToolbar />
+      <TasksContent />
+      <TasksLoadMore />
     </div>
   )
 }

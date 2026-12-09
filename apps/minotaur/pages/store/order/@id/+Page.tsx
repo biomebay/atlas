@@ -1,5 +1,5 @@
-import { GameOrder } from "@/shared/components/app/shop/components/order/components/game-order";
+import { OrderPage } from "@/shared/components/app/shop/components/order/components/order-page";
 
 export default function Page() {
-  return <GameOrder />;
+  return <OrderPage />;
 }

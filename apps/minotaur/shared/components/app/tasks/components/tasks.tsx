@@ -168,7 +168,7 @@ const TasksFilteredEmpty = reatomComponent(({ ctx }) => (
   </div>
 ), "TasksFilteredEmpty")
 
-const TasksHeader = reatomComponent(({ ctx }) => {
+export const TasksHeader = reatomComponent(({ ctx }) => {
   const data = ctx.spy(tasksListAtom)
   const pending = ctx.spy(tasksFetch.statusesAtom).isPending
 
@@ -187,7 +187,7 @@ const TasksHeader = reatomComponent(({ ctx }) => {
   )
 }, "TasksHeader")
 
-const TasksToolbar = reatomComponent(({ ctx }) => {
+export const TasksToolbar = reatomComponent(({ ctx }) => {
   const query = ctx.spy(taskSearch)
   const currency = ctx.spy(taskCurrency)
   const sort = ctx.spy(taskSort)
@@ -249,7 +249,7 @@ const TasksToolbar = reatomComponent(({ ctx }) => {
   )
 }, "TasksToolbar")
 
-const TasksContent = reatomComponent(({ ctx }) => {
+export const TasksContent = reatomComponent(({ ctx }) => {
   const error = ctx.spy(tasksFetch.errorAtom)
   const fetching = ctx.spy(tasksFetch.statusesAtom)
   const firstLoading = ctx.spy(tasksFirstLoadingAtom)
@@ -265,7 +265,7 @@ const TasksContent = reatomComponent(({ ctx }) => {
   return data.length > 0 ? <TasksGrid tasks={data} /> : null
 }, "TasksContent")
 
-const TasksLoadMore = reatomComponent(({ ctx }) => {
+export const TasksLoadMore = reatomComponent(({ ctx }) => {
   const hasNextPage = ctx.spy(tasksFetch.dataAtom)?.meta.hasNextPage
   const pending = ctx.spy(tasksMore.statusesAtom).isPending
 
@@ -284,12 +284,3 @@ const TasksLoadMore = reatomComponent(({ ctx }) => {
     </Button>
   )
 }, "TasksLoadMore")
-
-export const Tasks = reatomComponent(() => (
-  <div className="flex flex-col gap-6 w-full">
-    <TasksHeader />
-    <TasksToolbar />
-    <TasksContent />
-    <TasksLoadMore />
-  </div>
-), "Tasks")

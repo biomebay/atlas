@@ -15,15 +15,16 @@ import {
 } from "@/shared/ui/table";
 import { SectionWrapper, WithHeader } from "./ui";
 import { currentUserState } from "@/shared/models/current-user/index.model";
+import { ECONOMY_WRITE_PERMISSION } from "@/shared/consts/permissions";
 import { belkoinImage, charismImage } from "@/shared/consts/images";
 import { dayjs } from "@/shared/lib/dayjs";
 import {
-  economy, economyBusyAtom, economyState,
-  type EconomyCurrency, type EconomyOperation, type LedgerItem,
+  CHARGEBACK_STATUSES, economy, economyBusyAtom, economyState,
+  type ChargebackStatus, type EconomyCurrency, type EconomyOperation, type LedgerItem,
 } from "../models/economy.model";
 import { translate } from "@/shared/locales/helpers"
-
-export const ECONOMY_WRITE_PERMISSION = "economy.write";
+import { chargebackStatusLabel } from "@/shared/components/app/payments/models/labels"
+import { RefundStatusBadge } from "@/shared/components/app/payments/components/status-badge"
 
 const CURRENCIES: EconomyCurrency[] = ["BELKOIN", "CHARISM"];
 
@@ -968,6 +969,7 @@ const OrdersSection = reatomComponent(({ ctx }) => {
   const loading = ctx.spy(economy.loadOrders.statusesAtom).isPending;
   const loadingMore = ctx.spy(economy.loadMoreOrders.statusesAtom).isPending;
   const busy = ctx.spy(economy.refundOrder.statusesAtom).isPending;
+  const chargebackBusy = ctx.spy(economy.chargeback.statusesAtom).isPending;
   const error = ctx.spy(economy.loadOrders.errorAtom) ?? ctx.spy(economy.refundOrder.errorAtom);
 
   const hasFilters = Boolean(
@@ -1117,6 +1119,8 @@ const OrdersSection = reatomComponent(({ ctx }) => {
               <TableHead>{translate["panel.player"]()}</TableHead>
               <TableHead>{translate["panel.provider"]()}</TableHead>
               <TableHead>{translate["panel.status"]()}</TableHead>
+              <TableHead>{translate["payments.admin.orders.refund"]()}</TableHead>
+              <TableHead>{translate["payments.admin.orders.chargeback"]()}</TableHead>
               <TableHead>{translate["panel.amount"]()}</TableHead>
               <TableHead>
                 <button
@@ -1144,6 +1148,29 @@ const OrdersSection = reatomComponent(({ ctx }) => {
                   )}>
                     {ORDER_STATUS_LABEL[order.status] ?? order.status}
                   </span>
+                </TableCell>
+                <TableCell>
+                  {order.refundStatus
+                    ? <RefundStatusBadge status={order.refundStatus} />
+                    : <span className="text-xs text-neutral-500">—</span>}
+                </TableCell>
+                <TableCell>
+                  <select
+                    value={order.chargebackStatus ?? "none"}
+                    disabled={chargebackBusy}
+                    onChange={(event) => economy.chargeback(ctx, {
+                      orderId: order.orderId,
+                      status: event.target.value as ChargebackStatus,
+                    })}
+                    className={FILTER_CONTROL_CLASS}
+                    aria-label={translate["payments.admin.orders.chargeback-label"]({ id: order.orderId })}
+                  >
+                    {CHARGEBACK_STATUSES.map((status) => (
+                      <option key={status} value={status}>
+                        {chargebackStatusLabel(status)}
+                      </option>
+                    ))}
+                  </select>
                 </TableCell>
                 <TableCell className="whitespace-nowrap">
                   {formatMinor(order.amountMinor, order.currency)} {order.currency}

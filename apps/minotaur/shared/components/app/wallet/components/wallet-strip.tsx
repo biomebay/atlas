@@ -21,6 +21,13 @@ const WalletStripContent = reatomComponent(({ ctx }) => {
       <div className="flex items-center gap-3">
         <WalletServerSelect />
         <Link
+          href="/store/topup"
+          className="text-xs font-semibold text-green-400
+            duration-150 hover:text-green-300"
+        >
+          {translate["payments.topup.link"]()}
+        </Link>
+        <Link
           href="/wallet"
           className="text-xs font-semibold text-green-400
             duration-150 hover:text-green-300"

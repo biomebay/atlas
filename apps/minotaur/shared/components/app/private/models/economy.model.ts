@@ -29,6 +29,9 @@ export type ReconciliationData = ExtractApiData<"getPrivatedEconomyReconciliatio
 export type AdminOrder = ExtractApiData<"getPrivatedEconomyOrders">["data"]["data"][number]
 export type OrdersPage = ExtractApiData<"getPrivatedEconomyOrders">["data"]
 
+export type ChargebackStatus = "none" | "pending" | "won" | "lost"
+export const CHARGEBACK_STATUSES: ChargebackStatus[] = ["none", "pending", "won", "lost"]
+
 export type EconomyReport = ExtractApiData<"getPrivatedEconomyReport">["data"]
 export type FlowRow = EconomyReport["flows"]["rows"][number]
 
@@ -453,6 +456,31 @@ export const economy = atom(null, "economy").pipe(
         economyState.orders(ctx, page.data);
         economyState.ordersMeta(ctx, page.meta);
         toast.success(translate["panel.payment-refund-completed"]());
+      },
+      onReject: (_, error) => notifyAboutRestrictRole(error),
+    }).pipe(
+      withStatusesAtom(),
+      withErrorAtom()
+    ),
+    chargeback: reatomAsync(async (ctx, params: { orderId: string, status: ChargebackStatus }) => {
+      await ctx.schedule(() =>
+        client.put("/privated/payments/orders/{orderId}/chargeback", {
+          params: { path: { orderId: params.orderId } },
+          json: { status: params.status },
+        })
+      )
+
+      return params
+    }, {
+      name: `${name}.chargeback`,
+      onFulfill: (ctx, params) => {
+        if (!params) return
+
+        economyState.orders(ctx, (orders) => orders.map((order) =>
+          order.orderId === params.orderId
+            ? { ...order, chargebackStatus: params.status }
+            : order))
+        toast.success(translate["payments.admin.saved"]())
       },
       onReject: (_, error) => notifyAboutRestrictRole(error),
     }).pipe(

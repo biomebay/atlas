@@ -1,4 +1,5 @@
 import { WithLoader } from "@/shared/components/app/layout/components/with-loader";
+import { CartPaymentReturn } from "@/shared/components/app/payments/components/cart-payment-return";
 import { CartListContent } from "@/shared/components/app/shop/components/cart/cart-list";
 import { CartActions } from "@/shared/components/app/shop/components/cart/cart-summary";
 import { CartSuggestions } from "@/shared/components/app/shop/components/cart/cart-suggestions";
@@ -13,6 +14,7 @@ export default function Page() {
         <Typography className="text-3xl font-semibold">
           {translate["cart.title"]()}
         </Typography>
+        <CartPaymentReturn />
         <div className="flex flex-col lg:flex-row items-start w-full gap-6 h-fit">
           <CartListContent />
           <CartActions />

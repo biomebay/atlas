@@ -6,6 +6,7 @@ import dayjs from "dayjs";
 import {
   CONFIG_PANEL_READ_PERMISSION,
   ECONOMY_READ_PERMISSION,
+  ECONOMY_WRITE_PERMISSION,
   HISTORY_READ_PERMISSION,
   CONTENT_READ_PERMISSION,
   RULES_READ_PERMISSION,
@@ -223,5 +224,6 @@ export const sidebarLinks: SidebarLink[] = [
   { title: translate["panel.analytics"](), value: "/private/analytics", permissions: [METRICS_READ_PERMISSION], icon: "sprite:aspect-ratio" },
   { title: translate["panel.socials"](), value: "/private/socials", permissions: [OPTIONS_READ_PERMISSION], icon: "sprite:language" },
   { title: translate["panel.economy"](), value: "/private/economy", permissions: [ECONOMY_READ_PERMISSION], icon: "sprite:credit-card-pay" },
+  { title: translate["payments.admin.nav"](), value: "/private/legal", permissions: [ECONOMY_WRITE_PERMISSION], icon: "sprite:shield-half" },
   { title: translate["panel.api-keys"](), value: "/private/api-keys", permissions: [API_KEYS_LIST_PERMISSION], icon: "sprite:lock" },
 ]

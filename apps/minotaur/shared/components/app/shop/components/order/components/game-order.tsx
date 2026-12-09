@@ -1,5 +1,4 @@
 import { Link } from "@/shared/components/config/link/link";
-import { reatomComponent } from "@reatom/npm-react";
 import { Typography } from "@/shared/ui/typography"
 import { dayjs } from "@/shared/lib/dayjs";
 import { useData } from "vike-react/useData";
@@ -24,9 +23,8 @@ const OrderStatus = ({ status, finishedAt }: { status: string, finishedAt?: Date
   return <span className="text-neutral-400">{translate["store.order.in-progress"]()}</span>
 }
 
-export const GameOrder = reatomComponent(({ ctx }) => {
+export const GameOrder = () => {
   const data = useData<Data>().data as OrderSingleGamePayload
-
   if (!data) return null;
 
   return (
@@ -94,4 +92,4 @@ export const GameOrder = reatomComponent(({ ctx }) => {
       </section>
     </div>
   )
-}, "Order")
+}

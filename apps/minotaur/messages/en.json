@@ -2101,6 +2101,247 @@
     "store-loaded": "Loaded: {count}",
     "back-to-store": "Back to list"
   },
+  "payments": {
+    "topup": {
+      "page": {
+        "title": "Top up",
+        "description": "Top up your wallet in rubles to buy items in the store."
+      },
+      "title": "Wallet top-up",
+      "description": "Choose an amount, enter a receipt contact and confirm the payment.",
+      "form-title": "Top-up details",
+      "form-description": "Check the amount and contact before paying.",
+      "link": "Top up",
+      "amount": {
+        "label": "Amount",
+        "custom": "Custom amount",
+        "placeholder": "From 100 to 15,000",
+        "min": "Minimum is 100 ₽",
+        "max": "Maximum is 15,000 ₽",
+        "hint": "You are charged once. There are no hidden fees."
+      },
+      "preset": "{amount} ₽",
+      "quote": "You will receive ~{belkoin} BELKOIN",
+      "quote-pending": "Calculating the rate…",
+      "quote-rate": "1 ₽ ≈ {rate} BELKOIN",
+      "contact": {
+        "label": "Receipt contact",
+        "email": "Email",
+        "phone": "Phone",
+        "email-placeholder": "you@example.com",
+        "phone-placeholder": "+7 900 000-00-00",
+        "hint": "A payment receipt will be sent here.",
+        "invalid": "Enter a valid contact."
+      },
+      "provider": {
+        "label": "Payment method",
+        "empty": "Payment method is unavailable",
+        "soon": "Payments coming soon",
+        "soon-description": "We are still connecting payment methods. Check back later.",
+        "not-configured": "This payment method is not configured. Choose another one."
+      },
+      "offer": {
+        "accept": "I accept offer v{version}",
+        "link": "Read the offer",
+        "missing": "The offer has not been published yet",
+        "missing-description": "Top-ups will become available after the offer is published.",
+        "required": "Accept the offer to continue."
+      },
+      "submit": "Proceed to payment",
+      "submit-pending": "Creating an invoice…",
+      "invoice": {
+        "created": "Invoice created",
+        "no-pay-url": "The invoice was created, but the payment link is not available yet.",
+        "open": "Open order"
+      },
+      "history": {
+        "title": "Top-up history",
+        "empty": "No top-ups yet",
+        "refresh": "Refresh",
+        "order": "Order",
+        "provider": "Provider",
+        "status": "Status",
+        "amount": "Amount",
+        "belkoin": "BELKOIN",
+        "refund": "Refund",
+        "chargeback": "Chargeback",
+        "open": "Open",
+        "error": "Could not load the history."
+      },
+      "age": {
+        "title": "How old are you?",
+        "description": "The age band is required for store rules and purchase limits.",
+        "required": "Select an age group.",
+        "under14": "Under 14",
+        "teen": "14-17 years old",
+        "adult": "18 or older",
+        "save": "Save"
+      },
+      "blocked": {
+        "title": "Purchases are blocked",
+        "description": "Top-ups are unavailable for this account. Contact support."
+      },
+      "consent": {
+        "title": "Parental consent required",
+        "description": "Players under 18 can make purchases only after a parent confirms. Contact support to arrange the consent.",
+        "support": "Contact support",
+        "active": "Parental consent is active (v{version})"
+      },
+      "limit": {
+        "title": "Limit is not set",
+        "description": "No purchase limit is configured for your age band. Contact support."
+      },
+      "errors": {
+        "unknown": "Could not create the invoice. Try again.",
+        "age-band-required": "Set your age group first.",
+        "parental-consent-required": "Parental consent is required.",
+        "purchases-blocked": "Purchases are blocked.",
+        "purchase-limit-exceeded": "The purchase limit is exceeded.",
+        "offer-not-found": "The offer was not found.",
+        "offer-not-accepted": "Accept the offer to continue.",
+        "receipt-contact-required": "Enter a receipt contact.",
+        "provider-not-configured": "This payment method is not configured.",
+        "provider-disabled": "This payment method is disabled.",
+        "amount-too-small": "The amount is below the minimum.",
+        "rate-not-found": "The rate is unavailable, try again later."
+      }
+    },
+    "status": {
+      "pending": "Pending",
+      "processing": "Processing",
+      "succeeded": "Paid",
+      "failed": "Failed",
+      "expired": "Expired",
+      "refunded": "Refunded",
+      "canceled": "Canceled",
+      "none": "None",
+      "won": "Won",
+      "lost": "Lost",
+      "unknown": "Unknown"
+    },
+    "cart": {
+      "success": {
+        "title": "Payment successful",
+        "description": "The payment is processed and BELKOIN is credited to your wallet."
+      },
+      "pending": {
+        "title": "Payment is processing",
+        "description": "The status will update after the provider confirms it."
+      },
+      "failed": {
+        "title": "Payment failed",
+        "description": "You were not charged. Try again."
+      },
+      "refunded": {
+        "title": "Payment refunded",
+        "description": "The funds were returned and BELKOIN for the order was deducted."
+      },
+      "order": "Order {id}",
+      "open-order": "Open order",
+      "topup": "Top up again"
+    },
+    "order": {
+      "page-title": "Order {id}",
+      "title": "Payment for order {id}",
+      "provider": "Payment method",
+      "status": "Status",
+      "amount": "Amount",
+      "belkoin": "BELKOIN",
+      "expires": "Expires at",
+      "refund": "Refund",
+      "chargeback": "Chargeback",
+      "refunded-belkoin": "Refunded BELKOIN",
+      "pay": "Proceed to payment",
+      "topup": "Top up",
+      "cart": "To cart",
+      "succeeded": "The payment succeeded and BELKOIN was credited to your wallet.",
+      "pending": "The payment is awaiting confirmation.",
+      "failed": "The payment failed.",
+      "expired": "The payment expired.",
+      "refunded": "The payment was refunded."
+    },
+    "admin": {
+      "page": {
+        "title": "Legal and payments"
+      },
+      "nav": "Legal and payments",
+      "saved": "Saved",
+      "player": {
+        "title": "Player legal",
+        "search-title": "Find a player",
+        "search": "Search",
+        "nickname": "Player nickname",
+        "empty": "Find a player to see their legal settings.",
+        "not-found": "Player not found.",
+        "age-band": "Age band",
+        "age-not-set": "Not set",
+        "blocked": "Purchases blocked",
+        "daily-limit": "Daily limit",
+        "monthly-limit": "Monthly limit",
+        "no-limit": "No limit",
+        "consent-active": "Consent active",
+        "consent-none": "No consent",
+        "consent-version": "Version: {version}",
+        "age-save": "Save age",
+        "limits-title": "Purchases and limits",
+        "limits-hint": "Limits are in rubles. An empty field means no limit.",
+        "limits-save": "Save limits",
+        "blocked-toggle": "Block purchases"
+      },
+      "consent": {
+        "title": "Parental consent",
+        "history": "Consent history",
+        "empty": "No consents yet.",
+        "version": "Version",
+        "version-placeholder": "Consent version",
+        "text-hash": "Text hash",
+        "text-hash-placeholder": "SHA-256 of the consent text",
+        "confirmed-by": "Confirmed by",
+        "confirmed-by-placeholder": "Who confirmed it",
+        "record": "Record consent",
+        "revoke": "Revoke consent",
+        "revoke-confirm": "Revoke the parental consent?",
+        "confirmed-at": "Confirmed at",
+        "revoked-at": "Revoked at",
+        "status": "Status",
+        "active": "Active",
+        "revoked": "Revoked"
+      },
+      "offers": {
+        "title": "Offers",
+        "empty": "No offers published yet.",
+        "current": "Current",
+        "version": "Version",
+        "text-hash": "Text hash",
+        "text-url": "Text URL",
+        "text-url-placeholder": "https://...",
+        "effective-from": "Effective from",
+        "created-at": "Created at",
+        "publish": "Publish offer",
+        "publish-hint": "Publish only the reviewed offer text.",
+        "version-placeholder": "Version",
+        "text-hash-placeholder": "SHA-256 of the offer text",
+        "date-required": "Set the effective date.",
+        "publish-error": "Could not publish the offer."
+      },
+      "providers": {
+        "title": "Payment providers",
+        "empty": "No providers registered.",
+        "name": "Provider",
+        "currencies": "Currencies",
+        "configured": "Configured",
+        "not-configured": "Not configured",
+        "enabled": "Enabled",
+        "disabled": "Disabled",
+        "toggle": "Toggle provider {name}"
+      },
+      "orders": {
+        "refund": "Refund",
+        "chargeback": "Chargeback",
+        "chargeback-label": "Chargeback for order {id}"
+      }
+    }
+  },
   "wallet": {
     "title": "Wallet",
     "description": "Belkoin and charism: what you have and on which server.",
