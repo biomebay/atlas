@@ -31,3 +31,6 @@ next-env.d.ts
 
 # playwright output
 /e2e/.artifacts/
+
+# generated from pkgs/assets/svg
+/public/flags/
