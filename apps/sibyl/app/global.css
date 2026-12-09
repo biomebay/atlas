@@ -135,7 +135,7 @@ html > body[data-scroll-locked] {
    --theme-reveal-size (radii inside gradient stops, no mask-size - that is what used
    to flicker).
    Firefox - a cover in the old colour with the circle cut out (in Gecko masks on
-   ::view-transition-* do not render), its radius is written by lib/models/theme.ts. */
+   ::view-transition-* do not render), its radius is written by shared/models/theme.model.ts. */
 :root {
   --theme-reveal-x: 50%;
   --theme-reveal-y: 50%;

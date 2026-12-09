@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { listPages } from '@/lib/content/pages';
-import { getServers, pageUrl } from '@/lib/content/servers';
+import { pageUrl } from '@/lib/content/default-server';
+import { getServers } from '@/lib/content/servers';
 import { publicEnv } from '@/lib/env/public';
 
 export const dynamic = 'force-dynamic';

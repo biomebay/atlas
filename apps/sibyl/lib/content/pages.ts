@@ -1,26 +1,18 @@
 import { and, asc, eq } from 'drizzle-orm';
 import type { Root } from 'fumadocs-core/page-tree';
-import { sanitizeContent, stripHtml, toMarkdown, withHeadingIds } from '@/lib/content/html';
-import {
-  DEFAULT_SERVER,
-  pageUrl as serverPageUrl,
-} from '@/lib/content/servers';
+import { sanitizeContent, stripHtml, withHeadingIds } from '@/lib/content/html';
+import { DEFAULT_SERVER } from '@/lib/content/default-server';
 import { getSource } from '@/lib/content/source';
 import { database } from '@/lib/db';
 import {
   type WikiPage,
   wikiPages,
   wikiPageTranslations,
-  wikiRevisions,
   wikiSectionTranslations,
 } from '@/lib/db/schema';
 import { getTranslation, isTranslationLocale, sourceHash } from '@/lib/i18n/translations';
 
 export type PageRow = WikiPage;
-
-export function pageUrl(server: string, slug: string) {
-  return serverPageUrl(server, slug);
-}
 
 export async function listPages(server: string = DEFAULT_SERVER): Promise<WikiPage[]> {
   const db = await database();
@@ -77,7 +69,6 @@ export async function getLocalizedPage(
     title: translation.title,
     description: translation.description,
     html: translation.html,
-    markdown: translation.markdown,
   };
 }
 
@@ -110,7 +101,6 @@ export async function listLocalizedPages(
       title: translation.title.trim(),
       description: translation.description.trim(),
       html: translation.html,
-      markdown: translation.markdown,
     };
   });
 }
@@ -198,10 +188,7 @@ export type PageInput = {
   html: string;
 };
 
-/**
- * Updates the page and appends a revision in one transaction, so a failed insert
- * never leaves the page changed without history.
- */
+/** Updates the page row, sanitizing the incoming HTML. */
 export async function savePage(
   server: string,
   slug: string,
@@ -209,39 +196,20 @@ export async function savePage(
   author: string,
 ): Promise<WikiPage | null> {
   const db = await database();
-  const html = sanitizeContent(input.html);
-  const markdown = toMarkdown(html);
-  const now = new Date();
-
-  return db.transaction(async (tx) => {
-    const [updated] = await tx
-      .update(wikiPages)
-      .set({
-        title: input.title,
-        description: input.description,
-        html,
-        markdown,
-        source: 'editor',
-        updatedAt: now,
-        updatedBy: author,
-      })
-      .where(and(eq(wikiPages.server, server), eq(wikiPages.slug, slug)))
-      .returning();
-
-    if (!updated) return null;
-
-    await tx.insert(wikiRevisions).values({
-      server,
-      slug,
+  const [updated] = await db
+    .update(wikiPages)
+    .set({
       title: input.title,
       description: input.description,
-      html,
-      createdAt: now,
-      author,
-    });
+      html: sanitizeContent(input.html),
+      source: 'editor',
+      updatedAt: new Date(),
+      updatedBy: author,
+    })
+    .where(and(eq(wikiPages.server, server), eq(wikiPages.slug, slug)))
+    .returning();
 
-    return updated;
-  });
+  return updated ?? null;
 }
 
 export function pagePlainText(page: PageRow) {

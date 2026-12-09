@@ -3,7 +3,8 @@ import path from 'node:path';
 import { notFound } from 'next/navigation';
 import { ImageResponse } from 'next/og';
 import { getPage, pageDescription } from '@/lib/content/pages';
-import { getServers, resolveRoute } from '@/lib/content/servers';
+import { resolveRoute } from '@/lib/content/default-server';
+import { getServers } from '@/lib/content/servers';
 
 export const dynamic = 'force-dynamic';
 
@@ -35,7 +36,7 @@ let hero: Promise<string | null> | null = null;
 const cards = new Map<string, { key: string; png: Buffer }>();
 const CARD_CACHE_LIMIT = 64;
 
-export const cardCacheKey = (page: { updatedAt: Date; title: string }) =>
+const cardCacheKey = (page: { updatedAt: Date; title: string }) =>
   `${page.updatedAt.toISOString()}|${page.title}`;
 
 async function loadHero() {

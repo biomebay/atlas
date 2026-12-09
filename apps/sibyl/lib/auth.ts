@@ -4,10 +4,6 @@ import { getServerEnv } from '@/lib/env/server';
 import { http } from '@/lib/utils/http';
 import { AVATAR_FALLBACK } from '@repo/ui';
 
-export type Editor = { id: string; name: string };
-
-
-/** Who is signed in by the session cookie, and whether that user may edit. */
 export type Viewer = { nickname: string; canEdit: boolean; avatar: string | null };
 
 type AccessPayload = {
@@ -59,14 +55,6 @@ export const getAccess = cache(async (): Promise<Access | null> => {
     return null;
   }
 });
-
-/** Who may edit. The hook above answers for every signed-in user, editors are a subset. */
-export async function getEditor(): Promise<Editor | null> {
-  const access = await getAccess();
-  if (!access?.canEdit) return null;
-
-  return { id: access.nickname, name: access.nickname };
-}
 
 /** Head of the player skin, served from the public volume; `null` when it cannot be read. */
 async function getAvatar(nickname: string): Promise<string | null> {

@@ -2,7 +2,7 @@
 
 ## Stack
 
-- Next.js 16.4 (App Router, `output: 'standalone'`), React 19.
+- Next.js 16.5.1 (App Router, `output: 'standalone'`), React 19.
 - Fumadocs: `fumadocs-ui` is aliased to `npm:@fumadocs/base-ui@16.17.9`; the layout is `DocsLayout`
   from `fumadocs-ui/layouts/notebook` (top header, sidebar, table of contents).
 - Content is not MDX: pages live in PostgreSQL (`wiki_*` tables, Drizzle ORM) and are read on
@@ -96,7 +96,7 @@ editor saves show up without a restart.
 ```
 Biomebay backend --pnpm sync:wiki [--server]--> PostgreSQL --> getPageTree(server) --> sidebar
 content/seed.json --pnpm db:import--> PostgreSQL --> getPage(server, slug) --> page
-editor --PUT /api/wiki/pages/<slug>?server=--> wiki_pages + wiki_revisions (one transaction) --> page
+editor --PUT /api/wiki/pages/<slug>?server=--> wiki_pages --> page
 ```
 
 `content/` is local only and ignored by git; `seed.json` is an exported snapshot of the pages

@@ -11,7 +11,6 @@ page: edits happen in place on the article, and the state lives in the Reatom mo
 - `$draft: PageDraft | null` - `null` means read mode; actions are `start`, `patch`, `cancel`,
   `fail`, `save`.
 - `$saveState` - `{ status: 'idle' | 'saving' | 'error', error }`.
-- `$isEditing` - a derived flag (`$draft !== null`).
 - `uploadImage(file)` - `POST /api/wiki/upload`, returns `/api/images/<id>`.
 
 `$draft.save` is a `reatomAsync`: it takes the HTML from TipTap, sends `PUT` to
@@ -48,8 +47,7 @@ Extensions: `StarterKit` (h2/h3 headings only, `link.openOnClick: false`),
 `PUT /api/wiki/pages/[[...slug]]`
 - no editor -> 403; no such page -> 404; no `html` -> 400;
 - `title` is required, up to 200 characters, `description` is trimmed to 500;
-- `savePage` sanitizes the HTML (`sanitize-html`), rebuilds markdown (turndown), writes
-  `pages` + `revisions`, then calls `revalidatePath`.
+- `savePage` sanitizes the HTML (`sanitize-html`) and updates the page row.
 
 `POST /api/wiki/upload`
 - the body is read with a hard cap (`content-length` fast path plus a counting stream) before the
@@ -69,6 +67,5 @@ External links get `target="_blank"` and `rel="noopener noreferrer"`.
 
 ## Limitations
 
-- There is no revision rollback in the UI, only the `revisions` table.
 - Pages cannot be created or deleted: the set of slugs is defined by the database (seed / sync).
 - Saving reloads the page - that is how the sidebar and the title get updated.

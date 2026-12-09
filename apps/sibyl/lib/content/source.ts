@@ -1,6 +1,6 @@
 import { asc, eq } from 'drizzle-orm';
 import { dynamicLoader } from 'fumadocs-core/source';
-import { DEFAULT_SERVER } from '@/lib/content/servers';
+import { DEFAULT_SERVER } from '@/lib/content/default-server';
 import { database } from '@/lib/db';
 import { wikiPages } from '@/lib/db/schema';
 import { pageIcon, sectionIcon } from '@/shared/ui/page-icons';

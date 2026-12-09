@@ -1,15 +1,4 @@
-import { sql } from 'drizzle-orm';
-import {
-  bigint,
-  customType,
-  foreignKey,
-  index,
-  integer,
-  pgTable,
-  primaryKey,
-  text,
-  timestamp,
-} from 'drizzle-orm/pg-core';
+import { customType, foreignKey, index, integer, pgTable, primaryKey, text, timestamp } from 'drizzle-orm/pg-core';
 
 /** PostgreSQL bytea: drizzle has no built-in column type for it. */
 const bytea = customType<{ data: Buffer; driverData: Buffer }>({
@@ -37,7 +26,6 @@ export const wikiPages = pgTable(
     title: text('title').notNull(),
     description: text('description').notNull().default(''),
     html: text('html').notNull().default(''),
-    markdown: text('markdown').notNull().default(''),
     section: text('section'),
     position: integer('position').notNull().default(0),
     source: text('source').notNull().default('editor'),
@@ -51,37 +39,14 @@ export const wikiPages = pgTable(
   ],
 );
 
-export const wikiRevisions = pgTable(
-  'wiki_revisions',
-  {
-    id: bigint('id', { mode: 'number' }).generatedAlwaysAsIdentity().primaryKey(),
-    server: text('server').notNull().default('bisquite'),
-    slug: text('slug').notNull(),
-    title: text('title').notNull(),
-    description: text('description').notNull().default(''),
-    html: text('html').notNull(),
-    createdAt: timestamp('created_at', { withTimezone: true }).notNull().default(sql`now()`),
-    author: text('author'),
-  },
-  (table) => [
-    index('wiki_revisions_slug_idx').on(table.server, table.slug, table.createdAt),
-    foreignKey({
-      columns: [table.server, table.slug],
-      foreignColumns: [wikiPages.server, wikiPages.slug],
-    }).onDelete('cascade'),
-  ],
-);
-
 export const wikiImages = pgTable('wiki_images', {
   id: text('id').primaryKey(),
   mime: text('mime').notNull(),
   data: bytea('data').notNull(),
-  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
 export type WikiPage = typeof wikiPages.$inferSelect;
 export type WikiPageInsert = typeof wikiPages.$inferInsert;
-export type WikiRevisionInsert = typeof wikiRevisions.$inferInsert;
 export type WikiImage = typeof wikiImages.$inferSelect;
 
 /**
@@ -97,9 +62,7 @@ export const wikiPageTranslations = pgTable(
     title: text('title').notNull(),
     description: text('description').notNull().default(''),
     html: text('html').notNull(),
-    markdown: text('markdown').notNull().default(''),
     sourceHash: text('source_hash').notNull(),
-    engine: text('engine').notNull().default('deepl'),
     translatedAt: timestamp('translated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [

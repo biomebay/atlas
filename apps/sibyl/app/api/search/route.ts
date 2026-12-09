@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
-import { listLocalizedPages, pagePlainText, pageUrl } from '@/lib/content/pages';
-import { getServers, resolveRoute } from '@/lib/content/servers';
+import { listLocalizedPages, pagePlainText } from '@/lib/content/pages';
+import { pageUrl, resolveRoute } from '@/lib/content/default-server';
+import { getServers } from '@/lib/content/servers';
 import { getLocale } from '@/lib/i18n/locale';
 
 export const dynamic = 'force-dynamic';

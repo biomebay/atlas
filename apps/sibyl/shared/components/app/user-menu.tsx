@@ -7,16 +7,15 @@ import { IconPencil } from '@tabler/icons-react';
 import { Avatar, Chip } from '@repo/ui';
 import { m } from '@/paraglide/messages';
 import { $locale } from '@/shared/models/locale.model';
-import { $userMenuOpen, $viewer, setUserMenuOpen } from '@/shared/models/viewer.model';
+import { $viewer } from '@/shared/models/viewer.model';
 
 export const UserMenu = reatomComponent(({ ctx }) => {
   const viewer = ctx.spy($viewer);
-  const open = ctx.spy($userMenuOpen);
   const locale = ctx.spy($locale);
   if (!viewer) return null;
 
   return (
-    <Menu.Root open={open} onOpenChange={({ open: next }) => setUserMenuOpen(ctx, next)}>
+    <Menu.Root>
       <Menu.Trigger
         data-testid="user-menu"
         aria-label={m['user.menu']({}, { locale })}

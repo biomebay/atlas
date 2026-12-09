@@ -1,17 +1,16 @@
 import { DocsPage } from 'fumadocs-ui/layouts/notebook/page';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { getEditor } from '@/lib/auth';
+import { getAccess } from '@/lib/auth';
 import {
   getLocalizedPage,
   getPage,
   pageDescription,
-  pageUrl,
   renderPageHtml,
 } from '@/lib/content/pages';
 import { getPageImageUrl, getPageMarkdownUrl } from '@/lib/content/routes';
-import { getServers, resolveRoute } from '@/lib/content/servers';
-import { DEFAULT_SERVER } from '@/lib/content/default-server';
+import { getServers } from '@/lib/content/servers';
+import { DEFAULT_SERVER, pageUrl, resolveRoute } from '@/lib/content/default-server';
 import { publicEnv } from '@/lib/env/public';
 import { getLocale } from '@/lib/i18n/locale';
 import { articleJsonLd, homeJsonLd, serializeJsonLd } from '@/lib/seo/jsonld';
@@ -50,7 +49,7 @@ export default async function Page(props: PageProps<'/[[...slug]]'>) {
   const page = (await getLocalizedPage(server, slug, locale)) ?? source;
   const { html, toc } = renderPageHtml(page);
   const markdownUrl = getPageMarkdownUrl(server, slug).url;
-  const editor = await getEditor();
+  const canEdit = Boolean((await getAccess())?.canEdit);
   const url = `${publicEnv.siteUrl}${pageUrl(server, slug)}`;
   const description = pageDescription(page);
   const image = `${publicEnv.siteUrl}${getPageImageUrl(server, slug).url}`;
@@ -80,7 +79,7 @@ export default async function Page(props: PageProps<'/[[...slug]]'>) {
         html={html}
         editSource={{ title: source.title, description: source.description, html: source.html }}
         markdownUrl={markdownUrl}
-        canEdit={Boolean(editor)}
+        canEdit={canEdit}
         icon={pageIcon(slug)}
       />
     </DocsPage>

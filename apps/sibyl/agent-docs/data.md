@@ -24,19 +24,14 @@ server (`bisquite`) is the one with short URLs.
 | `server` (PK) | server the page belongs to, `bisquite` by default |
 | `slug` (PK) | page key, `''` is the overview; a `/`-separated path |
 | `title`, `description` | heading and a short description |
-| `html` | sanitized HTML (source of truth for rendering) |
-| `markdown` | derived from `html` (turndown), served by the `.md` versions |
+| `html` | sanitized HTML (the only stored representation) |
 | `section` | sidebar group, `null` means no group |
 | `position` | order within the list |
 | `source` | `seed` / `sync` / `editor` / `mdx` |
 | `updated_at`, `updated_by` | time (`timestamptz`) and author of the last edit |
 
-### `wiki_revisions`
-
-Edit history written by the editor: `id` (identity), `server` + `slug` (composite FK to
-`wiki_pages`, `ON DELETE CASCADE`), `title`, `description`, `html`, `created_at`, `author`.
-Written in the same transaction as the page update (`savePage` in `lib/content/pages.ts`).
-There is no rollback UI yet - the data is there.
+Markdown is not stored: the `.md` versions and the llms endpoints convert the sanitized HTML
+with `toMarkdown` on read (`lib/content/html.ts`).
 
 `wiki_page_translations` has the same `(server, slug)` pair in its primary key, so a translation
 never leaks to another server. `wiki_section_translations` stays global: the sidebar group names
@@ -44,7 +39,7 @@ are shared by all servers.
 
 ### `wiki_images`
 
-`id` (`<uuid>.<ext>`), `mime`, `data` (`bytea`), `created_at`. Upload - `POST /api/wiki/upload`,
+`id` (`<uuid>.<ext>`), `mime`, `data` (`bytea`). Upload - `POST /api/wiki/upload`,
 serving - `GET /api/images/<id>` with a one-year immutable cache.
 
 The prefix keeps the wiki tables apart from the backend's own `wiki` and `wiki_groups` tables in
@@ -62,7 +57,7 @@ pnpm db:export                    # PostgreSQL -> content/seed.json
 ```
 
 - `sync-wiki.mjs` calls `WIKI_API_URL` (default `https://api.fasberry.fun`) for
-  `/wiki/categories` and `/wiki/category/{slug}`, converts TipTap JSON into HTML/markdown and
+  `/wiki/categories` and `/wiki/category/{slug}`, converts TipTap JSON into HTML and
   writes pages into PostgreSQL for `--server` (`bisquite` by default). The backend routes are not
   server-scoped yet, so only the default server is synced in practice; other servers are filled
   through the editor. Without `--force` it skips pages with `source = 'editor'`, like
@@ -96,7 +91,7 @@ because `process.env.NEXT_PUBLIC_*` has to be read literally to be inlined.
 | `WIKI_API_URL` | `sync:wiki` | content source |
 | `PORT` | standalone | server port |
 
-Access logic lives in `lib/auth.ts`, `getEditor()`:
+Access logic lives in `lib/auth.ts`, `getAccess()`:
 `WIKI_EDITOR_OPEN=1` -> the `{id:'local'}` stub; otherwise both `WIKI_AUTH_CHECK_URL` and the incoming
 `cookie` header are required, the request is a `ky` GET with a 5 s timeout and `canEdit` is read from the
 response (including nested `data`/`user`). The httpOnly cookie of the `.fasberry.fun` domain is

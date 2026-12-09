@@ -24,7 +24,6 @@ const PAGES = [
     section: null,
     position: 0,
     html: '<h2>E2E Обзор</h2><p>Стартовая страница для e2e.</p>',
-    markdown: '## E2E Обзор\n\nСтартовая страница для e2e.',
   },
   {
     server: 'bisquite',
@@ -34,7 +33,6 @@ const PAGES = [
     section: 'Аспекты игры',
     position: 1,
     html: '<h2>E2E Броня</h2><p>Есть пять новых видов брони.</p>',
-    markdown: '## E2E Броня\n\nЕсть пять новых видов брони.',
   },
   {
     server: 'bisquite',
@@ -44,7 +42,6 @@ const PAGES = [
     section: 'Аспекты игры',
     position: 2,
     html: '<h2>E2E Мобы</h2><p>Мобы встречаются в разных биомах.</p>',
-    markdown: '## E2E Мобы\n\nМобы встречаются в разных биомах.',
   },
   {
     server: 'muffin',
@@ -54,7 +51,6 @@ const PAGES = [
     section: null,
     position: 0,
     html: '<h2>E2E Маффин</h2><p>Стартовая страница Маффина.</p>',
-    markdown: '## E2E Маффин\n\nСтартовая страница Маффина.',
   },
   {
     server: 'muffin',
@@ -64,7 +60,6 @@ const PAGES = [
     section: 'Аспекты игры',
     position: 1,
     html: '<h2>E2E Броня Маффина</h2><p>Своя броня.</p>',
-    markdown: '## E2E Броня Маффина\n\nСвоя броня.',
   },
 ];
 
@@ -74,27 +69,26 @@ await client.connect();
 try {
   for (const page of PAGES) {
     await client.query(
-      `insert into wiki_pages (server, slug, title, description, html, markdown, section, position, source, updated_at, updated_by)
-       values ($1, $2, $3, $4, $5, $6, $7, $8, 'seed', now(), 'e2e')
+      `insert into wiki_pages (server, slug, title, description, html, section, position, source, updated_at, updated_by)
+       values ($1, $2, $3, $4, $5, $6, $7, 'seed', now(), 'e2e')
        on conflict (server, slug) do update set
          title = excluded.title,
          description = excluded.description,
          html = excluded.html,
-         markdown = excluded.markdown,
          section = excluded.section,
          position = excluded.position,
          source = excluded.source,
          updated_at = now(),
          updated_by = excluded.updated_by`,
-      [page.server, page.slug, page.title, page.description, page.html, page.markdown, page.section, page.position],
+      [page.server, page.slug, page.title, page.description, page.html, page.section, page.position],
     );
   }
 
   // the armor page has a fresh English translation, the rest stays Russian
   const armor = PAGES.find((page) => page.slug === 'armor');
   await client.query(
-    `insert into wiki_page_translations (server, slug, locale, title, description, html, markdown, source_hash, engine, translated_at)
-     values ('bisquite', 'armor', 'en', $1, $2, $3, '', $4, 'e2e', now())
+    `insert into wiki_page_translations (server, slug, locale, title, description, html, source_hash, translated_at)
+     values ('bisquite', 'armor', 'en', $1, $2, $3, $4, now())
      on conflict (server, slug, locale) do update set
        title = excluded.title,
        description = excluded.description,

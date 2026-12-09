@@ -6,8 +6,7 @@
     "close": "Close"
   },
   "layout": {
-    "editor-badge": "Editor",
-    "editor-badge-title": "Editing is allowed"
+    "editor-badge": "Editor"
   },
   "theme": {
     "toggle": "Switch theme",
@@ -48,8 +47,7 @@
     "table-remove": "Delete table",
     "upload-error": "Upload failed",
     "no-permission": "No permission to edit",
-    "save-error": "Could not save the page",
-    "image-error": "Could not upload the image"
+    "save-error": "Could not save the page"
   },
   "seo": {
     "description": "Biomebay wiki: server mechanics, economy, account - everything players and developers need."

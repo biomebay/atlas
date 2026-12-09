@@ -1,14 +1,13 @@
-import { revalidatePath } from 'next/cache';
 import { NextResponse } from 'next/server';
-import { getEditor } from '@/lib/auth';
-import { getPage, pageUrl, savePage } from '@/lib/content/pages';
-import { DEFAULT_SERVER } from '@/lib/content/servers';
+import { getAccess } from '@/lib/auth';
+import { getPage, savePage } from '@/lib/content/pages';
+import { DEFAULT_SERVER } from '@/lib/content/default-server';
 
 export const dynamic = 'force-dynamic';
 
 export async function PUT(request: Request, { params }: { params: Promise<{ slug?: string[] }> }) {
-  const editor = await getEditor();
-  if (!editor) {
+  const access = await getAccess();
+  if (!access?.canEdit) {
     return NextResponse.json({ error: 'forbidden' }, { status: 403 });
   }
 
@@ -48,14 +47,12 @@ export async function PUT(request: Request, { params }: { params: Promise<{ slug
       description: description.slice(0, 500),
       html: body.html,
     },
-    editor.name,
+    access.nickname,
   );
 
   if (!saved) {
     return NextResponse.json({ error: 'not found' }, { status: 404 });
   }
-
-  revalidatePath(pageUrl(server, key));
 
   return NextResponse.json({ ok: true, updatedAt: saved.updatedAt.toISOString() });
 }

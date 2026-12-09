@@ -24,7 +24,7 @@ test.describe('editor access', () => {
     await expect(page.getByTestId('edit-page')).toHaveCount(0);
   });
 
-  test('lets an editor change a page and keeps a revision', async ({ context, page }) => {
+  test('lets an editor change a page', async ({ context, page }) => {
     await actAs(context, 'editor');
     await page.goto('/armor');
 
@@ -45,10 +45,11 @@ test.describe('editor access', () => {
       const client = new pg.Client({ connectionString: databaseUrl });
       await client.connect();
       try {
-        const revisions = await client.query('select title from wiki_revisions where slug = $1', [
-          'armor',
-        ]);
-        expect(revisions.rows.map((row) => row.title)).toContain('E2E Броня (правка)');
+        const pages = await client.query(
+          'select title from wiki_pages where server = $1 and slug = $2',
+          ['bisquite', 'armor'],
+        );
+        expect(pages.rows.map((row) => row.title)).toContain('E2E Броня (правка)');
       } finally {
         await client.end();
       }
@@ -79,15 +80,6 @@ test.describe('editor access', () => {
       const client = new pg.Client({ connectionString: databaseUrl });
       await client.connect();
       try {
-        const revisions = await client.query(
-          'select server, title from wiki_revisions where slug = $1 order by id',
-          ['armor'],
-        );
-        expect(
-          revisions.rows.some(
-            (row) => row.server === 'muffin' && row.title === 'E2E Броня Маффина (правка)',
-          ),
-        ).toBe(true);
         const pages = await client.query(
           'select server, title from wiki_pages where slug = $1 order by server',
           ['armor'],

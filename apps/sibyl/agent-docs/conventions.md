@@ -44,7 +44,7 @@ refs for DOM only. Below are the wiki naming and model conventions.
 - The pool and the drizzle instance are cached on `globalThis`, one per process.
 - Pages are always read and written together with their server: `getPage(server, slug)`,
   `savePage(server, slug, ...)`. Never query `wiki_pages` by `slug` alone.
-- Writes that touch more than one row go through `db.transaction` (see `savePage`).
+- Writes that touch more than one row go through `db.transaction`.
 - `lib/db/schema.ts` is the source of truth. After changing it run `pnpm db:generate`, commit the new
   file in `drizzle/`; migrations are applied by the app on start (`public.wiki_migrations`).
 - `content/` is local only (`/content/` in `.gitignore`): `seed.json` is an export without
@@ -83,8 +83,8 @@ time; database and auth settings are read at runtime from the host env file.
 
 The app lives in the pnpm workspace, so the build context is the repository root and
 `next.config.mjs` sets `outputFileTracingRoot` to it. Dependencies come from the root
-`pnpm-lock.yaml`. Biome is switched off for this app for now: the root config excludes
-`apps/sibyl` and there is no local config, so `pnpm lint` here checks nothing.
+`pnpm-lock.yaml`. The root `biome.json` excludes `apps/sibyl` and there is no local config,
+so `pnpm lint` in the app runs Biome over zero files and reports nothing.
 
 Everything host-side - service and container names, ports, routes, rollout and
 rollback - is owned by the infrastructure repository (`biomebay/infra`).

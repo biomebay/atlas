@@ -1,6 +1,7 @@
 import { llms } from 'fumadocs-core/source';
+import { toMarkdown } from '@/lib/content/html';
 import { listLocalizedPages } from '@/lib/content/pages';
-import { DEFAULT_SERVER } from '@/lib/content/servers';
+import { DEFAULT_SERVER } from '@/lib/content/default-server';
 import { getSource } from '@/lib/content/source';
 import { getLocale } from '@/lib/i18n/locale';
 
@@ -15,7 +16,7 @@ export async function GET() {
   const body = await llms(() => getSource(DEFAULT_SERVER).get(), {
     renderPage: async (page) => {
       const translated = localized.get(page.slugs.join('/'));
-      return `# ${translated?.title ?? page.data.title} (${page.url})\n\n${translated?.markdown ?? ''}`;
+      return `# ${translated?.title ?? page.data.title} (${page.url})\n\n${toMarkdown(translated?.html ?? '')}`;
     },
   }).full();
 

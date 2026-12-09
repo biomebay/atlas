@@ -1,5 +1,5 @@
 import { llms } from 'fumadocs-core/source';
-import { DEFAULT_SERVER } from '@/lib/content/servers';
+import { DEFAULT_SERVER } from '@/lib/content/default-server';
 import { getSource } from '@/lib/content/source';
 
 export const dynamic = 'force-dynamic';

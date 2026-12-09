@@ -82,8 +82,6 @@ export const $draft = atom<PageDraft | null>(null, 'wikiPage.draft').pipe(
   })),
 );
 
-export const $isEditing = atom((ctx) => ctx.spy($draft) !== null, 'wikiPage.isEditing');
-
 export async function uploadImage(file: File) {
   const body = new FormData();
   body.append('file', file);

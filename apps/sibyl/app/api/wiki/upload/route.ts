@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { NextResponse } from 'next/server';
-import { getEditor } from '@/lib/auth';
+import { getAccess } from '@/lib/auth';
 import { database } from '@/lib/db';
 import { wikiImages } from '@/lib/db/schema';
 
@@ -57,8 +57,8 @@ async function readLimited(request: Request, limit: number): Promise<LimitedBody
 }
 
 export async function POST(request: Request) {
-  const editor = await getEditor();
-  if (!editor) {
+  const access = await getAccess();
+  if (!access?.canEdit) {
     return NextResponse.json({ error: 'forbidden' }, { status: 403 });
   }
 

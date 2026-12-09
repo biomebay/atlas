@@ -11,7 +11,6 @@
  */
 import crypto from 'node:crypto';
 import pg from 'pg';
-import Turndown from 'turndown';
 import { sanitizeContent } from '../lib/content/html.ts';
 import { DEFAULT_SERVER } from './lib/db.mjs';
 
@@ -23,14 +22,6 @@ const args = process.argv.slice(2);
 const force = args.includes('--force');
 const slugArg = args.includes('--slug') ? args[args.indexOf('--slug') + 1] : null;
 const server = args.includes('--server') ? args[args.indexOf('--server') + 1] : DEFAULT_SERVER;
-
-const turndown = new Turndown({
-  headingStyle: 'atx',
-  hr: '---',
-  bulletListMarker: '-',
-  codeBlockStyle: 'fenced',
-  emDelimiter: '*',
-});
 
 const hashOf = (page) =>
   crypto
@@ -139,21 +130,18 @@ async function main() {
     const title = await request(page.title);
     const description = page.description ? await request(page.description) : '';
     const html = sanitizeContent(await translateHtml(page.html));
-    const markdown = turndown.turndown(html).trim();
 
     await client.query(
       `insert into wiki_page_translations
-         (server, slug, locale, title, description, html, markdown, source_hash, engine, translated_at)
-       values ($1, $2, $3, $4, $5, $6, $7, $8, $9, now())
+         (server, slug, locale, title, description, html, source_hash, translated_at)
+       values ($1, $2, $3, $4, $5, $6, $7, now())
        on conflict (server, slug, locale) do update set
          title = excluded.title,
          description = excluded.description,
          html = excluded.html,
-         markdown = excluded.markdown,
          source_hash = excluded.source_hash,
-         engine = excluded.engine,
          translated_at = now()`,
-      [server, page.slug, LOCALE, title, description, html, markdown, hash, 'mymemory'],
+      [server, page.slug, LOCALE, title, description, html, hash],
     );
 
     done += 1;

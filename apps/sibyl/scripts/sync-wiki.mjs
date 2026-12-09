@@ -19,7 +19,7 @@ import { and, eq } from 'drizzle-orm';
 import ky from 'ky';
 import { marked } from 'marked';
 import { wikiPages } from '../lib/db/schema.ts';
-import { htmlToMarkdown, jsxToHtml } from './lib/content.mjs';
+import { jsxToHtml } from './lib/content.mjs';
 import { DEFAULT_SERVER, openDb, upsertPage } from './lib/db.mjs';
 
 const API = (process.env.WIKI_API_URL || 'https://api.fasberry.fun').replace(/\/$/, '');
@@ -435,7 +435,6 @@ async function main() {
       title,
       description,
       html,
-      markdown: htmlToMarkdown(html),
       section: pageMeta.get(slug)?.section ?? null,
       position: pageMeta.get(slug)?.position ?? 0,
       source: 'sync',

@@ -12,7 +12,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { marked } from 'marked';
 import { wikiPages } from '../lib/db/schema.ts';
-import { htmlToMarkdown, jsxToHtml } from './lib/content.mjs';
+import { jsxToHtml } from './lib/content.mjs';
 import { DEFAULT_SERVER, openDb, upsertPage } from './lib/db.mjs';
 
 const CONTENT = path.join(process.cwd(), 'content/docs');
@@ -140,7 +140,6 @@ async function main() {
       title: data.title || slug || 'Biomebay Wiki',
       description: data.description || '',
       html,
-      markdown: htmlToMarkdown(html),
       section: slug === '' ? null : item.section,
       position: slug === '' ? 0 : item.position,
       source: 'mdx',
