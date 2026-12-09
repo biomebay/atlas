@@ -103,8 +103,8 @@ function treeUrl(server: string, url: string) {
 /** A section folder keeps its source (untranslated) name for scope checks. */
 type TreeFolder = Folder & { sectionName?: string };
 
-const sectionOf = (node: Node): TreeFolder | null =>
-  node.type === 'folder' && (node as TreeFolder).sectionName
+const sectionOf = (node: Node | undefined): TreeFolder | null =>
+  node?.type === 'folder' && (node as TreeFolder).sectionName
     ? (node as TreeFolder)
     : null;
 
