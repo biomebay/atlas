@@ -1,11 +1,13 @@
 import { DocsPage } from 'fumadocs-ui/layouts/notebook/page';
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import { getAccess } from '@/lib/auth';
 import { getRouteContext } from '@/lib/content/context';
 import {
   getLocalizedPage,
   getPage,
+  getRedirect,
+  type LocalizedPage,
   pageDescription,
   renderPageHtml,
 } from '@/lib/content/pages';
@@ -27,7 +29,12 @@ export default async function Page() {
 
   if (!source) {
     // a server from the switcher may have no pages yet, its root is still reachable
-    if (slug !== '') notFound();
+    if (slug !== '') {
+      // a renamed page answers 308 from its old slug
+      const target = await getRedirect(server, slug);
+      if (target) permanentRedirect(pageUrl(server, target));
+      notFound();
+    }
 
     const name = servers.find((item) => item.id === server)?.name ?? server;
 
@@ -41,7 +48,7 @@ export default async function Page() {
     );
   }
 
-  const page = (await getLocalizedPage(server, slug, locale)) ?? source;
+  const page: LocalizedPage = (await getLocalizedPage(server, slug, locale)) ?? source;
   const { html, toc } = renderPageHtml(page);
   const markdownUrl = getPageMarkdownUrl(server, slug).url;
   const canEdit = Boolean((await getAccess())?.canEdit);
@@ -69,9 +76,11 @@ export default async function Page() {
       <WikiPage
         server={server}
         slug={slug}
+        version={source.version}
         title={page.title}
         description={page.description}
         html={html}
+        translationStale={page.translationStale}
         editSource={{ title: source.title, description: source.description, html: source.html }}
         markdownUrl={markdownUrl}
         canEdit={canEdit}
@@ -86,7 +95,11 @@ export async function generateMetadata(): Promise<Metadata> {
   const page = (await getLocalizedPage(server, slug, locale)) ?? (await getPage(server, slug));
 
   if (!page) {
-    if (slug !== '') notFound();
+    if (slug !== '') {
+      const target = await getRedirect(server, slug);
+      if (target) permanentRedirect(pageUrl(server, target));
+      notFound();
+    }
 
     const name = servers.find((item) => item.id === server)?.name ?? server;
 

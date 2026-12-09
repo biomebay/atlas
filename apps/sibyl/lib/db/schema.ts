@@ -1,5 +1,15 @@
 import { sql } from 'drizzle-orm';
-import { customType, foreignKey, index, integer, pgTable, primaryKey, text, timestamp } from 'drizzle-orm/pg-core';
+import {
+  customType,
+  foreignKey,
+  index,
+  integer,
+  pgTable,
+  primaryKey,
+  serial,
+  text,
+  timestamp,
+} from 'drizzle-orm/pg-core';
 
 /** PostgreSQL bytea: drizzle has no built-in column type for it. */
 const bytea = customType<{ data: Buffer; driverData: Buffer }>({
@@ -34,6 +44,11 @@ export const wikiPages = pgTable(
     title: text('title').notNull(),
     description: text('description').notNull().default(''),
     html: text('html').notNull().default(''),
+    markdown: text('markdown').notNull().default(''),
+    /** sha256 of title/description/html at write time, marks translations stale. */
+    contentHash: text('content_hash').notNull().default(''),
+    /** Optimistic concurrency: the editor sends the version it started from. */
+    version: integer('version').notNull().default(1),
     section: text('section'),
     position: integer('position').notNull().default(0),
     source: text('source').notNull().default('editor'),
@@ -57,8 +72,49 @@ export const wikiImages = pgTable('wiki_images', {
   data: bytea('data').notNull(),
 });
 
+/**
+ * Editor history: one snapshot per save, newest first. Sync and seed imports do
+ * not create revisions; the table is trimmed to the latest 50 rows per page.
+ */
+export const wikiPageRevisions = pgTable(
+  'wiki_page_revisions',
+  {
+    id: serial('id').primaryKey(),
+    server: text('server').notNull().default('bisquite'),
+    slug: text('slug').notNull(),
+    version: integer('version').notNull(),
+    title: text('title').notNull(),
+    description: text('description').notNull().default(''),
+    markdown: text('markdown').notNull().default(''),
+    html: text('html').notNull().default(''),
+    contentHash: text('content_hash').notNull().default(''),
+    author: text('author'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.server, table.slug],
+      foreignColumns: [wikiPages.server, wikiPages.slug],
+    }).onDelete('cascade'),
+    index('wiki_page_revisions_page_idx').on(table.server, table.slug, table.createdAt),
+  ],
+);
+
+/** Old slugs keep working after a rename: the page route answers with a 308. */
+export const wikiPageRedirects = pgTable(
+  'wiki_page_redirects',
+  {
+    server: text('server').notNull().default('bisquite'),
+    fromSlug: text('from_slug').notNull(),
+    toSlug: text('to_slug').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.server, table.fromSlug] })],
+);
+
 export type WikiPage = typeof wikiPages.$inferSelect;
 export type WikiPageInsert = typeof wikiPages.$inferInsert;
+export type WikiPageRevision = typeof wikiPageRevisions.$inferSelect;
 export type WikiImage = typeof wikiImages.$inferSelect;
 
 /**

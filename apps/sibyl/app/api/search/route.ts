@@ -48,6 +48,7 @@ export async function GET(request: Request) {
           join ${wikiPages} p on p.server = t.server and p.slug = t.slug
           where t.server = ${server}
             and t.locale = 'en'
+            and t.source_hash = p.content_hash
             and t.search_vector @@ websearch_to_tsquery('english', ${query})
           order by ts_rank(t.search_vector, websearch_to_tsquery('english', ${query})) desc, t.title
           limit ${LIMIT}

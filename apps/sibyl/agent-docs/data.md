@@ -24,15 +24,29 @@ server (`bisquite`) is the one with short URLs.
 | `server` (PK) | server the page belongs to, `bisquite` by default |
 | `slug` (PK) | page key, `''` is the overview; a `/`-separated path |
 | `title`, `description` | heading and a short description |
-| `html` | sanitized HTML (the only stored representation) |
+| `html` | sanitized HTML (the rendered representation) |
+| `markdown` | markdown source, generated from the HTML by the editor and imported by sync/seed |
+| `content_hash` | sha256 of title/description/html, copied into translations to detect staleness |
+| `version` | optimistic concurrency counter, bumped on every editor save |
 | `section` | sidebar group, `null` means no group |
 | `position` | order within the list |
 | `source` | `seed` / `sync` / `editor` / `mdx` |
 | `updated_at`, `updated_by` | time (`timestamptz`) and author of the last edit |
 | `search_vector` | generated `tsvector` over title, description and the tag-stripped HTML (GIN index) |
 
-Markdown is not stored: the `.md` versions and the llms endpoints convert the sanitized HTML
-with `toMarkdown` on read (`lib/content/html.ts`).
+Markdown is stored next to the HTML: the editor converts the saved HTML with `toMarkdown`,
+`sync:wiki` and `db:import` bring their own markdown. The `.md` versions and the llms
+endpoints still convert the sanitized HTML on read (`lib/content/html.ts`), so the read path
+does not depend on the markdown column.
+
+`wiki_page_revisions` keeps the last 50 editor saves per page (`server`, `slug`, `version`,
+title, description, markdown, html, `content_hash`, author, `created_at`), cascading with the
+page. `wiki_page_redirects` maps an old `(server, from_slug)` to `to_slug`; the page route
+answers 308 instead of 404.
+
+Rows written before `content_hash`/`markdown` existed are backfilled once on the first
+database access after a deploy (`lib/db/backfill.ts`). The hash uses the same input as the
+translator, so existing translations stay fresh.
 
 `wiki_page_translations` has the same `(server, slug)` pair in its primary key, so a translation
 never leaks to another server. It carries `source_hash` (the Russian page hash at translation
@@ -57,6 +71,7 @@ pnpm sync:wiki --server muffin    # write the same backend content into another 
 pnpm db:import                    # content/seed.json -> PostgreSQL
 pnpm db:import --force            # also overwrite pages edited in the editor
 pnpm db:export                    # PostgreSQL -> content/seed.json
+pnpm rename:page --from old --to new [--server muffin]  # move a page and keep the old URL
 ```
 
 - `sync-wiki.mjs` calls `WIKI_API_URL` (default `https://api.fasberry.fun`) for
@@ -73,6 +88,9 @@ pnpm db:export                    # PostgreSQL -> content/seed.json
   migration), it uses those. Without `--force` it does not overwrite pages with `source = 'editor'`.
 - `db-export.mjs` writes a snapshot of `wiki_pages` into `content/seed.json` (local, not in git). Images from
   `wiki_images` do not go into the snapshot - a full backup is a `pg_dump`.
+- `rename-page.mjs` copies the page to the new slug, moves translations and revisions with it,
+  records the old slug in `wiki_page_redirects` and revalidates the app cache when the URL and
+  token are set. It refuses to overwrite an existing page.
 - `drizzle-kit generate` (`pnpm db:generate`) writes a new migration from `lib/db/schema.ts`;
   `drizzle-kit migrate` (`pnpm db:migrate`) applies the pending ones by hand, which the app does
   on start anyway.

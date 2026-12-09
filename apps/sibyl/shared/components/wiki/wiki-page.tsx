@@ -11,6 +11,7 @@ import {
   IconDeviceFloppy,
   IconH2,
   IconH3,
+  IconHistory,
   IconItalic,
   IconLink,
   IconList,
@@ -32,19 +33,24 @@ import {
   DocsTitle,
   MarkdownCopyButton,
 } from 'fumadocs-ui/layouts/notebook/page';
+import { useRouter } from 'next/navigation';
 import { type ReactNode, useRef } from 'react';
 import { cn } from '@/lib/utils/cn';
 import { m } from '@/paraglide/messages';
 import { ArticleHtml } from '@/shared/components/wiki/article-html';
 import { $locale } from '@/shared/models/locale.model';
-import { $draft, $saveState, uploadImage } from '@/shared/models/wiki-page.model';
+import { $draft, $history, $saveState, uploadImage } from '@/shared/models/wiki-page.model';
 
 type Props = {
   server: string;
   slug: string;
+  /** Current page version for optimistic concurrency. */
+  version: number;
   title: string;
   description: string;
   html: string;
+  /** The English translation is missing or older than the Russian source. */
+  translationStale?: boolean;
   /** The Russian original: the editor always writes to it, never to a translation. */
   editSource: { title: string; description: string; html: string };
   markdownUrl: string;
@@ -67,6 +73,7 @@ const extensions = [
  */
 export const WikiPage = reatomComponent<Props>(({ ctx, ...props }) => {
   const locale = ctx.spy($locale);
+  const router = useRouter();
   const t = (
     translate: (inputs: Record<string, never>, options: { locale: typeof locale }) => string,
   ) => translate({}, { locale });
@@ -75,13 +82,16 @@ export const WikiPage = reatomComponent<Props>(({ ctx, ...props }) => {
     'no-permission': t(m['editor.no-permission']),
     'save-error': t(m['editor.save-error']),
     'upload-error': t(m['editor.upload-error']),
+    conflict: t(m['editor.conflict']),
   } as const;
-  const { server, slug, title, description, html, markdownUrl, canEdit, icon, editSource } = props;
+  const { server, slug, version, title, description, html, translationStale, markdownUrl, canEdit, icon, editSource } =
+    props;
 
   const stored = ctx.spy($draft);
   // the draft atom outlives navigation: ignore a draft that belongs to another page
   const draft = stored?.server === server && stored.slug === slug ? stored : null;
   const saveState = ctx.spy($saveState);
+  const history = ctx.spy($history);
   const editing = draft !== null;
   const fileInput = useRef<HTMLInputElement>(null);
 
@@ -98,12 +108,32 @@ export const WikiPage = reatomComponent<Props>(({ ctx, ...props }) => {
 
   function startEdit() {
     editor?.commands.setContent(editSource.html);
-    $draft.start(ctx, { server, slug, ...editSource });
+    $draft.start(ctx, { server, slug, version, ...editSource });
   }
 
   function cancelEdit() {
     editor?.commands.setContent(html);
     $draft.cancel(ctx);
+  }
+
+  function openHistory() {
+    void $history.open(ctx, { server, slug });
+  }
+
+  async function restoreRevision(id: number) {
+    const revision = await $history.load(ctx, { server, slug, id });
+    if (!revision) return;
+
+    editor?.commands.setContent(revision.html);
+    $draft.start(ctx, {
+      server,
+      slug,
+      version,
+      title: revision.title,
+      description: revision.description,
+      html: revision.html,
+    });
+    $history.close(ctx);
   }
 
   async function insertImage(file: File) {
@@ -132,6 +162,61 @@ export const WikiPage = reatomComponent<Props>(({ ctx, ...props }) => {
 
   return (
     <>
+      {history.open ? (
+        <div
+          className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 p-4 pt-24"
+          role="dialog"
+          aria-modal="true"
+          aria-label={t(m['history.title'])}
+        >
+          <div className="w-full max-w-lg rounded-xl border bg-fd-card p-4 shadow-xl">
+            <div className="mb-3 flex items-center justify-between gap-3">
+              <h2 className="text-sm font-semibold">{t(m['history.title'])}</h2>
+              <button
+                type="button"
+                onClick={() => $history.close(ctx)}
+                aria-label={t(m['history.close'])}
+                className="inline-flex size-7 items-center justify-center rounded-md text-fd-muted-foreground transition-colors hover:bg-fd-accent hover:text-fd-accent-foreground"
+              >
+                <IconX size={16} stroke={1.75} aria-hidden />
+              </button>
+            </div>
+            {history.loading ? (
+              <p className="text-sm text-fd-muted-foreground">{t(m['history.loading'])}</p>
+            ) : null}
+            {history.error ? (
+              <p className="text-sm text-red-500">{t(m['history.error'])}</p>
+            ) : null}
+            {!history.loading && !history.error && history.items.length === 0 ? (
+              <p className="text-sm text-fd-muted-foreground">{t(m['history.empty'])}</p>
+            ) : null}
+            <ul className="flex max-h-[55vh] flex-col gap-2 overflow-auto">
+              {history.items.map((item) => (
+                <li
+                  key={item.id}
+                  className="flex items-center justify-between gap-3 rounded-lg border px-3 py-2"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium">{item.title}</p>
+                    <p className="text-xs text-fd-muted-foreground">
+                      {new Date(item.createdAt).toLocaleString(locale)} · {item.author ?? '—'} ·
+                      v{item.version}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    data-testid={`history-load-${item.id}`}
+                    onClick={() => void restoreRevision(item.id)}
+                    className="shrink-0 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors hover:bg-fd-accent"
+                  >
+                    {t(m['history.load'])}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      ) : null}
       {editing ? (
         <input
           data-testid="page-title"
@@ -150,16 +235,28 @@ export const WikiPage = reatomComponent<Props>(({ ctx, ...props }) => {
             </span>
           </DocsTitle>
           {canEdit ? (
-            <button
-              type="button"
-              data-testid="edit-page"
-              onClick={startEdit}
+            <div className="flex shrink-0 items-center gap-1.5">
+              <button
+                type="button"
+                data-testid="history-page"
+                onClick={openHistory}
                 className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5
               py-1.5 text-xs font-medium text-fd-muted-foreground transition-colors hover:bg-fd-accent hover:text-fd-accent-foreground"
-            >
-              <IconPencil size={14} stroke={1.75} aria-hidden />
-              {t(m['editor.edit'])}
-            </button>
+              >
+                <IconHistory size={14} stroke={1.75} aria-hidden />
+                {t(m['editor.history'])}
+              </button>
+              <button
+                type="button"
+                data-testid="edit-page"
+                onClick={startEdit}
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5
+              py-1.5 text-xs font-medium text-fd-muted-foreground transition-colors hover:bg-fd-accent hover:text-fd-accent-foreground"
+              >
+                <IconPencil size={14} stroke={1.75} aria-hidden />
+                {t(m['editor.edit'])}
+              </button>
+            </div>
           ) : null}
         </div>
       )}
@@ -176,6 +273,14 @@ export const WikiPage = reatomComponent<Props>(({ ctx, ...props }) => {
       ) : description && (
         <DocsDescription className="mb-0">{description}</DocsDescription>
       )}
+      {!editing && translationStale && locale !== 'ru' ? (
+        <p
+          data-testid="translation-stale"
+          className="mt-4 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-600 dark:text-amber-400"
+        >
+          {t(m['translation.stale'])}
+        </p>
+      ) : null}
       {editing ? (
         <div className="mt-4 flex flex-col gap-3">
           {locale !== 'ru' && (
@@ -323,7 +428,9 @@ export const WikiPage = reatomComponent<Props>(({ ctx, ...props }) => {
             <button
               type="button"
               data-testid="save-page"
-              onClick={() => $draft.save(ctx, editor?.getHTML() ?? editSource.html)}
+              onClick={() =>
+                $draft.save(ctx, { html: editor?.getHTML() ?? editSource.html, onSaved: () => router.refresh() })
+              }
               disabled={saveState.status === 'saving'}
               className="inline-flex items-center gap-1.5 rounded-lg bg-fd-primary
               px-4 py-2 text-sm font-medium text-fd-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"

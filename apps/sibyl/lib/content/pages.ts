@@ -1,23 +1,30 @@
-import { and, asc, eq } from 'drizzle-orm';
+import { and, asc, desc, eq, sql } from 'drizzle-orm';
 import type { Folder, Node, Root } from 'fumadocs-core/page-tree';
 import { unstable_cache } from 'next/cache';
 import { cache } from 'react';
 import { CACHE_TAGS } from '@/lib/cache/tags';
-import { sanitizeContent, stripHtml, withHeadingIds } from '@/lib/content/html';
+import { sanitizeContent, stripHtml, toMarkdown, withHeadingIds } from '@/lib/content/html';
+import { sourceHash } from '@/lib/content/hash';
 import { DEFAULT_SERVER, type Server } from '@/lib/content/default-server';
 import { SERVER_SECTIONS } from '@/lib/content/sections';
 import { getSource } from '@/lib/content/source';
 import { database } from '@/lib/db';
 import {
   type WikiPage,
-  wikiPages,
+  type WikiPageRevision,
+  wikiPageRedirects,
+  wikiPageRevisions,
   wikiPageTranslations,
+  wikiPages,
   wikiSectionTranslations,
 } from '@/lib/db/schema';
-import { getTranslation, isTranslationLocale, sourceHash } from '@/lib/i18n/translations';
+import { getTranslation, isTranslationLocale } from '@/lib/i18n/translations';
 import { serverIcon } from '@/shared/ui/page-icons';
 
 export type PageRow = WikiPage;
+
+/** A page in a translation locale; stale means the Russian source changed. */
+export type LocalizedPage = WikiPage & { translationStale?: boolean };
 
 /**
  * `unstable_cache` stores JSON, so a cached row comes back with an ISO string
@@ -25,13 +32,13 @@ export type PageRow = WikiPage;
  */
 type CachedPage = Omit<WikiPage, 'updatedAt'> & { updatedAt: Date | string };
 
-function revivePage(page: CachedPage | null): WikiPage | null {
+function revivePage<T extends CachedPage>(page: T | null): T | null {
   if (!page) return null;
-  return { ...page, updatedAt: new Date(page.updatedAt) };
+  return { ...page, updatedAt: new Date(page.updatedAt) } as T;
 }
 
-function revivePages(pages: CachedPage[]): WikiPage[] {
-  return pages.map((page) => revivePage(page) as WikiPage);
+function revivePages<T extends CachedPage>(pages: T[]): T[] {
+  return pages.map((page) => revivePage(page) as T);
 }
 
 async function listPagesUncached(server: string = DEFAULT_SERVER): Promise<WikiPage[]> {
@@ -83,18 +90,22 @@ async function getLocalizedPageImpl(
   server: string = DEFAULT_SERVER,
   slug: string,
   locale?: string,
-): Promise<WikiPage | null> {
+): Promise<LocalizedPage | null> {
   const page = await getPageUncached(server, slug);
   if (!page || !locale || !isTranslationLocale(locale)) return page;
 
   const translation = await getTranslation(server, page.slug, locale);
-  if (!translation || translation.sourceHash !== sourceHash(page)) return page;
+  const hash = page.contentHash || sourceHash(page);
+  if (!translation || translation.sourceHash !== hash) {
+    return { ...page, translationStale: true };
+  }
 
   return {
     ...page,
     title: translation.title,
     description: translation.description,
     html: translation.html,
+    translationStale: false,
   };
 }
 
@@ -104,7 +115,11 @@ const cachedLocalizedPage = unstable_cache(getLocalizedPageImpl, ['wiki:localize
 });
 
 export const getLocalizedPage = cache(
-  async (server: string = DEFAULT_SERVER, slug: string, locale?: string) =>
+  async (
+    server: string = DEFAULT_SERVER,
+    slug: string,
+    locale?: string,
+  ): Promise<LocalizedPage | null> =>
     revivePage(await cachedLocalizedPage(server, slug, locale)),
 );
 
@@ -130,7 +145,8 @@ async function listLocalizedPagesImpl(
 
   return pages.map((page) => {
     const translation = bySlug.get(page.slug);
-    if (!translation || translation.sourceHash !== sourceHash(page)) return page;
+    const hash = page.contentHash || sourceHash(page);
+    if (!translation || translation.sourceHash !== hash) return page;
 
     return {
       ...page,
@@ -370,28 +386,151 @@ export type PageInput = {
   html: string;
 };
 
-/** Updates the page row, sanitizing the incoming HTML. */
+export type SaveResult =
+  | { ok: true; page: WikiPage }
+  | { ok: false; reason: 'not-found' | 'conflict' };
+
+const REVISIONS_KEPT = 50;
+
+/**
+ * Updates the page and writes a revision. The editor sends the version it
+ * started from, so a second editor saving at the same time gets a conflict
+ * instead of silently overwriting the first save.
+ */
 export async function savePage(
   server: string,
   slug: string,
   input: PageInput,
   author: string,
-): Promise<WikiPage | null> {
+  expectedVersion?: number,
+): Promise<SaveResult> {
   const db = await database();
-  const [updated] = await db
-    .update(wikiPages)
-    .set({
-      title: input.title,
-      description: input.description,
-      html: sanitizeContent(input.html),
-      source: 'editor',
-      updatedAt: new Date(),
-      updatedBy: author,
-    })
-    .where(and(eq(wikiPages.server, server), eq(wikiPages.slug, slug)))
-    .returning();
+  const html = sanitizeContent(input.html);
+  const markdown = toMarkdown(html);
+  const contentHash = sourceHash({ title: input.title, description: input.description, html });
 
-  return updated ?? null;
+  return db.transaction(async (tx) => {
+    const [existing] = await tx
+      .select({ version: wikiPages.version })
+      .from(wikiPages)
+      .where(and(eq(wikiPages.server, server), eq(wikiPages.slug, slug)))
+      .limit(1);
+
+    if (!existing) return { ok: false, reason: 'not-found' };
+    if (expectedVersion !== undefined && existing.version !== expectedVersion) {
+      return { ok: false, reason: 'conflict' };
+    }
+
+    const [updated] = await tx
+      .update(wikiPages)
+      .set({
+        title: input.title,
+        description: input.description,
+        html,
+        markdown,
+        contentHash,
+        version: existing.version + 1,
+        source: 'editor',
+        updatedAt: new Date(),
+        updatedBy: author,
+      })
+      .where(
+        and(
+          eq(wikiPages.server, server),
+          eq(wikiPages.slug, slug),
+          eq(wikiPages.version, existing.version),
+        ),
+      )
+      .returning();
+
+    if (!updated) return { ok: false, reason: 'conflict' };
+
+    await tx.insert(wikiPageRevisions).values({
+      server,
+      slug,
+      version: updated.version,
+      title: updated.title,
+      description: updated.description,
+      markdown,
+      html,
+      contentHash,
+      author,
+    });
+
+    // keep the history bounded, the newest snapshots win
+    await tx.execute(sql`
+      delete from ${wikiPageRevisions}
+      where ${wikiPageRevisions.server} = ${server}
+        and ${wikiPageRevisions.slug} = ${slug}
+        and ${wikiPageRevisions.id} not in (
+          select id from ${wikiPageRevisions}
+          where server = ${server} and slug = ${slug}
+          order by created_at desc
+          limit ${REVISIONS_KEPT}
+        )
+    `);
+
+    return { ok: true, page: updated };
+  });
+}
+
+export type RevisionSummary = Pick<
+  WikiPageRevision,
+  'id' | 'version' | 'title' | 'author' | 'createdAt'
+>;
+
+/** Newest editor saves first, without the article body. */
+export async function listRevisions(
+  server: string,
+  slug: string,
+  limit = REVISIONS_KEPT,
+): Promise<RevisionSummary[]> {
+  const db = await database();
+  return db
+    .select({
+      id: wikiPageRevisions.id,
+      version: wikiPageRevisions.version,
+      title: wikiPageRevisions.title,
+      author: wikiPageRevisions.author,
+      createdAt: wikiPageRevisions.createdAt,
+    })
+    .from(wikiPageRevisions)
+    .where(and(eq(wikiPageRevisions.server, server), eq(wikiPageRevisions.slug, slug)))
+    .orderBy(desc(wikiPageRevisions.createdAt))
+    .limit(limit);
+}
+
+export async function getRevision(
+  server: string,
+  slug: string,
+  id: number,
+): Promise<WikiPageRevision | null> {
+  const db = await database();
+  const [row] = await db
+    .select()
+    .from(wikiPageRevisions)
+    .where(
+      and(
+        eq(wikiPageRevisions.server, server),
+        eq(wikiPageRevisions.slug, slug),
+        eq(wikiPageRevisions.id, id),
+      ),
+    )
+    .limit(1);
+
+  return row ?? null;
+}
+
+/** Old slug of a renamed page, `null` when there is no redirect. */
+export async function getRedirect(server: string, slug: string): Promise<string | null> {
+  const db = await database();
+  const [row] = await db
+    .select({ toSlug: wikiPageRedirects.toSlug })
+    .from(wikiPageRedirects)
+    .where(and(eq(wikiPageRedirects.server, server), eq(wikiPageRedirects.fromSlug, slug)))
+    .limit(1);
+
+  return row?.toSlug ?? null;
 }
 
 export function pagePlainText(page: PageRow) {

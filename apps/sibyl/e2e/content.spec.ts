@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import pg from 'pg';
 
 test.describe('content and metadata', () => {
   test('renders the overview and an article from the database', async ({ page }) => {
@@ -14,6 +15,31 @@ test.describe('content and metadata', () => {
   test('answers 404 for an unknown slug', async ({ page }) => {
     const response = await page.goto('/no-such-page');
     expect(response?.status()).toBe(404);
+  });
+
+  test('redirects an old slug after a rename', async ({ request }) => {
+    const databaseUrl = process.env.E2E_DATABASE_URL;
+    test.skip(!databaseUrl, 'needs the e2e database');
+
+    const client = new pg.Client({ connectionString: databaseUrl });
+    await client.connect();
+
+    try {
+      await client.query(
+        `insert into wiki_page_redirects (server, from_slug, to_slug)
+         values ('bisquite', 'legacy-armor', 'armor')
+         on conflict (server, from_slug) do update set to_slug = excluded.to_slug`,
+      );
+
+      const response = await request.get('/legacy-armor', { maxRedirects: 0 });
+      expect(response.status()).toBe(308);
+      expect(response.headers().location).toBe('/armor');
+    } finally {
+      await client.query(
+        `delete from wiki_page_redirects where server = 'bisquite' and from_slug = 'legacy-armor'`,
+      );
+      await client.end();
+    }
   });
 
   test('sitemap and robots are generated from the database', async ({ request }) => {

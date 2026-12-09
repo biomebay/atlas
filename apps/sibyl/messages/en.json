@@ -47,7 +47,9 @@
     "table-remove": "Delete table",
     "upload-error": "Upload failed",
     "no-permission": "No permission to edit",
-    "save-error": "Could not save the page"
+    "save-error": "Could not save the page",
+    "history": "History",
+    "conflict": "Someone saved this page first. Reload it and try again."
   },
   "seo": {
     "description": "Biomebay wiki: server mechanics, economy, account - everything players and developers need."
@@ -96,5 +98,16 @@
   },
   "loading": {
     "label": "Loading the article"
+  },
+  "history": {
+    "title": "Edit history",
+    "loading": "Loading history...",
+    "error": "Could not load the history.",
+    "empty": "No saved revisions yet.",
+    "load": "Load",
+    "close": "Close history"
+  },
+  "translation": {
+    "stale": "The English translation is outdated or missing, so the Russian original is shown. The page will be translated again after the next update."
   }
 }

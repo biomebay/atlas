@@ -66,6 +66,47 @@ test.describe('editor access', () => {
     await expect(page.locator('h1')).toContainText('E2E Броня');
   });
 
+  test('rejects a stale version instead of overwriting', async ({ context }) => {
+    await actAs(context, 'editor');
+
+    const response = await context.request.put('/api/wiki/pages/armor?server=bisquite', {
+      data: { title: 'Stale editor', html: '<p>stale</p>', version: 999_999 },
+    });
+
+    expect(response.status()).toBe(409);
+  });
+
+  test('keeps editor history and loads a revision', async ({ context, page }) => {
+    await actAs(context, 'editor');
+    await page.goto('/armor');
+
+    await page.getByTestId('edit-page').click();
+    await page.getByTestId('page-title').fill('E2E Броня история');
+    await Promise.all([
+      page.waitForLoadState('networkidle'),
+      page.getByTestId('save-page').click(),
+    ]);
+    await expect(page.locator('h1')).toContainText('E2E Броня история');
+
+    await page.getByTestId('history-page').click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toContainText('E2E Броня история');
+
+    await page.locator('[data-testid^="history-load-"]').first().click();
+    await expect(page.getByTestId('page-title')).toHaveValue('E2E Броня история');
+    await page.getByTestId('cancel-edit').click();
+
+    // restore the fixture title for the following tests
+    await page.getByTestId('edit-page').click();
+    await page.getByTestId('page-title').fill('E2E Броня');
+    await Promise.all([
+      page.waitForLoadState('networkidle'),
+      page.getByTestId('save-page').click(),
+    ]);
+    await expect(page.locator('h1')).toContainText('E2E Броня');
+  });
+
   test('writes to the server of the page', async ({ context, page }) => {
     await actAs(context, 'editor');
     await page.goto('/muffin/armor');

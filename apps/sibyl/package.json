@@ -19,7 +19,8 @@
     "translate:content": "node scripts/translate-content.mjs",
     "test:e2e": "pnpm build && playwright test",
     "test:e2e:install": "playwright install chromium",
-    "gen:icons": "node ./scripts/generate-icons.mjs"
+    "gen:icons": "node ./scripts/generate-icons.mjs",
+    "rename:page": "node scripts/rename-page.mjs"
   },
   "dependencies": {
     "@ark-ui/react": "5.36.2",

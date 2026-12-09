@@ -17,6 +17,7 @@ const env = {
   DATABASE_URL: databaseUrl,
   WIKI_AUTH_CHECK_URL: `http://127.0.0.1:${mockPort}/wiki/access`,
   WIKI_API_URL: `http://127.0.0.1:${mockPort}`,
+  WIKI_REVALIDATE_TOKEN: 'e2e-revalidate-token',
   NEXT_PUBLIC_SITE_URL: `http://127.0.0.1:${port}`,
   PORT: port,
 };

@@ -21,7 +21,8 @@ live under a prefix.
 | `/` | overview of the default server (slug `''`) |
 | `/<slug>` | article on the default server, the slug may contain `/` - `app/[[...slug]]/page.tsx` |
 | `/<server>` / `/<server>/<slug>` | the same for another server, for example `/muffin/armor` |
-| `PUT /api/wiki/pages/<slug>?server=` | save an article, requires an editor |
+| `PUT /api/wiki/pages/<slug>?server=` | save an article, requires an editor, checks `version` |
+| `GET /api/wiki/history/<slug>?server=` | editor-only revision list, `?revision=` returns one snapshot |
 | `POST /api/wiki/upload` | upload an image (png/jpeg/webp/gif, up to 8 MB) |
 | `POST /api/wiki/revalidate` | drop the page/tree/server caches, bearer token from `WIKI_REVALIDATE_TOKEN` |
 | `GET /api/images/<id>` | image from the database, `immutable` cache |
@@ -59,7 +60,8 @@ Writes (`PUT /api/wiki/pages`, `POST /api/wiki/upload`) check `Origin` / `Sec-Fe
    muffin, `/armor` is armor on the default server); `getPage(server, slug)` reads PostgreSQL,
    otherwise a root of a server without pages renders the empty state and anything else is
    `notFound()`; `getLocalizedPage(server, slug, locale)` swaps in the translation when it is
-   still fresh, otherwise the Russian original is used.
+   still fresh, otherwise the Russian original is used and the page shows a stale-translation
+   warning. A missing page with a `wiki_page_redirects` row answers 308 to the new slug.
 2. `renderPageHtml(page)` -> `withHeadingIds` puts `id` on h2/h3 headings and builds the TOC.
 3. `getViewer()` - the signed-in user (session cookie, forwarded to the backend) becomes the
    skin-head badge in the header; its menu carries the "Editor" chip when editing is allowed,
@@ -146,6 +148,11 @@ write to PostgreSQL outside Next, so they call `POST /api/wiki/revalidate` with 
 token (`WIKI_REVALIDATE_TOKEN`) after a run; `WIKI_REVALIDATE_URL` and the same token enable
 that call in `sync-wiki.mjs`. Without them the caches expire by TTL.
 
+Saves are guarded by `wiki_pages.version` (optimistic concurrency, 409 on a stale editor) and
+write a `wiki_page_revisions` snapshot; the editor's history dialog lists the last 50 and can
+load one back into the draft. Renames move translations and revisions, record an old-slug
+redirect and revalidate the cache (`scripts/rename-page.mjs`).
+
 `unstable_cache` was chosen over `use cache` + Cache Components: the root layout reads cookies
 on every request, so the route cannot be prerendered as a static shell. Invalidation is local
 to one Next process; with more than one replica the app needs a shared cache handler.
@@ -155,5 +162,6 @@ to one Next process; with more than one replica the app needs a shared cache han
 `GET /api/search` is PostgreSQL full-text search, not a scan: `wiki_pages` and
 `wiki_page_translations` have generated `search_vector` columns (Russian for the source,
 `english` or `russian` per translation row) with GIN indexes. The route ranks with `ts_rank`
-and asks `websearch_to_tsquery` in the reading locale; English results come from translations,
-so a page that only exists in Russian is not found in the English locale.
+and asks `websearch_to_tsquery` in the reading locale; English results come from translations
+whose `source_hash` still matches `wiki_pages.content_hash`, so a stale translation is neither
+shown on the page nor found by search.

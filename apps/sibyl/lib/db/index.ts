@@ -3,6 +3,7 @@ import { drizzle, type NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import pg from 'pg';
 import * as schema from '@/lib/db/schema';
+import { backfillContent } from '@/lib/db/backfill';
 import { getServerEnv } from '@/lib/env/server';
 
 export type Database = NodePgDatabase<typeof schema>;
@@ -76,7 +77,17 @@ export async function database(): Promise<Database> {
   const db = getDb();
 
   if (!g.__wikiReady) {
-    g.__wikiReady = runMigrations(db).catch((error) => {
+    g.__wikiReady = (async () => {
+      await runMigrations(db);
+      try {
+        await backfillContent(db);
+      } catch (error) {
+        console.warn(
+          '[wiki] content backfill failed, pages keep the previous hash and markdown:',
+          error instanceof Error ? error.message : error,
+        );
+      }
+    })().catch((error) => {
       g.__wikiReady = undefined;
       throw error;
     });

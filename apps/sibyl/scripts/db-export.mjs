@@ -10,14 +10,16 @@
  */
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { asc } from 'drizzle-orm';
+import { asc, getTableColumns } from 'drizzle-orm';
 import { wikiPages } from '../lib/db/schema.ts';
 import { openDb } from './lib/db.mjs';
 
 async function main() {
   const { client, db } = await openDb();
+  // the generated tsvector is not a snapshot field
+  const { searchVector, ...columns } = getTableColumns(wikiPages);
   const pages = await db
-    .select()
+    .select(columns)
     .from(wikiPages)
     .orderBy(asc(wikiPages.server), asc(wikiPages.position), asc(wikiPages.slug));
   await client.end();

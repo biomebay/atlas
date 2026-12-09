@@ -32,11 +32,17 @@ export async function PUT(request: Request, { params }: { params: Promise<{ slug
     title?: unknown;
     description?: unknown;
     html?: unknown;
+    version?: unknown;
   } | null;
 
   if (!body || typeof body.html !== 'string') {
     return NextResponse.json({ error: 'bad request' }, { status: 400 });
   }
+
+  const version =
+    typeof body.version === 'number' && Number.isInteger(body.version) && body.version > 0
+      ? body.version
+      : undefined;
 
   const title = typeof body.title === 'string' ? body.title.trim() : '';
   const description =
@@ -55,15 +61,22 @@ export async function PUT(request: Request, { params }: { params: Promise<{ slug
       html: body.html,
     },
     access.nickname,
+    version,
   );
 
-  if (!saved) {
-    return NextResponse.json({ error: 'not found' }, { status: 404 });
+  if (!saved.ok) {
+    return saved.reason === 'conflict'
+      ? NextResponse.json({ error: 'conflict' }, { status: 409 })
+      : NextResponse.json({ error: 'not found' }, { status: 404 });
   }
 
   // the page, its metadata and the sidebar title may all have changed
   revalidateTag(CACHE_TAGS.pages, { expire: 0 });
   revalidateTag(CACHE_TAGS.tree, { expire: 0 });
 
-  return NextResponse.json({ ok: true, updatedAt: saved.updatedAt.toISOString() });
+  return NextResponse.json({
+    ok: true,
+    updatedAt: saved.page.updatedAt.toISOString(),
+    version: saved.page.version,
+  });
 }

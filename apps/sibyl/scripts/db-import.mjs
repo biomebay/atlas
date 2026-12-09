@@ -140,6 +140,7 @@ async function main() {
       title: data.title || slug || 'Biomebay Wiki',
       description: data.description || '',
       html,
+      markdown: body.trim(),
       section: slug === '' ? null : item.section,
       position: slug === '' ? 0 : item.position,
       source: 'mdx',

@@ -435,6 +435,7 @@ async function main() {
       title,
       description,
       html,
+      markdown: body.trim(),
       section: pageMeta.get(slug)?.section ?? null,
       position: pageMeta.get(slug)?.position ?? 0,
       source: 'sync',

@@ -1,9 +1,18 @@
+import { createHash } from 'node:crypto';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import pg from 'pg';
 import * as schema from '../../lib/db/schema.ts';
 
 /** Must match `lib/content/default-server.ts` and the schema default. */
 export const DEFAULT_SERVER = 'bisquite';
+
+/** Must match `lib/content/hash.ts`. */
+export function sourceHash({ title, description, html }) {
+  return createHash('sha256')
+    .update(`${title}\n${description}\n${html}`)
+    .digest('hex')
+    .slice(0, 32);
+}
 
 export const ROOT = process.cwd();
 
@@ -40,6 +49,12 @@ export async function upsertPage(db, page) {
     title: page.title,
     description: page.description ?? '',
     html: page.html ?? '',
+    markdown: page.markdown ?? '',
+    contentHash: sourceHash({
+      title: page.title,
+      description: page.description ?? '',
+      html: page.html ?? '',
+    }),
     section: page.section ?? null,
     position: page.position ?? 0,
     source: page.source ?? 'sync',
@@ -56,6 +71,8 @@ export async function upsertPage(db, page) {
         title: values.title,
         description: values.description,
         html: values.html,
+        markdown: values.markdown,
+        contentHash: values.contentHash,
         section: values.section,
         position: values.position,
         source: values.source,
