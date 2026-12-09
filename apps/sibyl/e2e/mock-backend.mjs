@@ -39,6 +39,8 @@ http
           data: [
             { name: 'Bisquite', value: 'bisquite', href: '', img: '' },
             { name: 'Muffin', value: 'muffin', href: '', img: '' },
+            // has pages but no sections: the tree builder must not crash on it
+            { name: 'Spruce', value: 'spruce', href: '', img: '' },
           ],
         }),
       );

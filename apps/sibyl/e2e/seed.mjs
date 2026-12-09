@@ -61,6 +61,15 @@ const PAGES = [
     position: 1,
     html: '<h2>E2E Броня Маффина</h2><p>Своя броня.</p>',
   },
+  {
+    server: 'spruce',
+    slug: '',
+    title: 'E2E Сосна',
+    description: 'Сервер без секций',
+    section: null,
+    position: 0,
+    html: '<h2>E2E Сосна</h2><p>У этого сервера нет секций.</p>',
+  },
 ];
 
 const client = new pg.Client({ connectionString });
