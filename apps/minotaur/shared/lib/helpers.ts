@@ -1,31 +1,9 @@
-import { apiBaseUrl, env } from "../env";
+import { env } from "../env";
 import { translate } from "@/shared/locales/helpers"
 
-export const getApiMiscRoute = (path: string) => `${env.VITE_API_URL}/misc/${path}`;
-export const getApiHost = () => new URL(env.VITE_API_URL).hostname;
 export const getIsMobile = (ua: string) => /Mobile|Android|iPhone|iPad/i.test(ua);
 
 export const wrapTitle = (i: string) => `Biomebay > ${i}`;
-
-type CreateWs = {
-  host: string;
-  port?: number | string;
-  path?: string;
-  isSecure?: boolean;
-};
-export const createWsUrl = ({
-  host, port, path = '', isSecure = true
-}: CreateWs): string => {
-  const protocol = isSecure ? 'wss' : 'ws';
-  const cleanPath = path.startsWith('/') ? path : `/${path}`;
-  const portSuffix = port ? `:${port}` : '';
-  const cleanHost = host.replace(/\/+$/, '');
-  return `${protocol}://${cleanHost}${portSuffix}${cleanPath}`;
-};
-
-export const createEs = (path: string, init: EventSourceInit) => {
-  return new EventSource(`${apiBaseUrl}/${path}`, init)
-};
 
 const softwareRenderers = [
   'swiftshader',
@@ -78,39 +56,6 @@ export function detectHardwareAcceleration(): boolean {
   }
 
   return true;
-}
-
-export function detectMobile(): boolean {
-  const nav = navigator as any;
-
-  if (nav.userAgentData?.mobile !== undefined) {
-    return nav.userAgentData.mobile;
-  }
-
-  const ua = nav.userAgent.toLowerCase();
-  const isMobileUA = /android|webos|iphone|ipad|ipod|blackberry|iemobile|opera mini/i.test(ua);
-  const isIPadOS = ua.includes("macintosh") && nav.maxTouchPoints > 1;
-
-  if (isMobileUA || isIPadOS) {
-    try {
-      const canvas = document.createElement("canvas");
-      const gl = (canvas.getContext("webgl") || canvas.getContext("experimental-webgl")) as WebGLRenderingContext;
-      if (gl) {
-        const debugInfo = gl.getExtension("WEBGL_debug_renderer_info");
-
-        if (debugInfo) {
-          const renderer = gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL).toLowerCase();
-
-          const isDesktopGPU = /nvidia|intel|amd|swiftshader|microsoft/i.test(renderer);
-          if (isDesktopGPU) return false;
-        }
-      }
-    } catch (e) { }
-
-    return true;
-  }
-
-  return nav.maxTouchPoints > 0 && !/win32|macintel/i.test(nav.platform || "");
 }
 
 const BOT_UA_PATTERNS = [
@@ -167,4 +112,3 @@ export const getNotExistType = (search: Record<string, string>): typeof NOT_EXIS
 }
 
 export const getStaticImage = (target: string) => `${env.VITE_VOLUME_URL}/static/${target}`
-export const getObjectUrl = (bucket: string, key: string) => `${env.VITE_VOLUME_URL}/${bucket}/${key}`

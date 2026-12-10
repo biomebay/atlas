@@ -1,5 +1,5 @@
 import { Icon, type IconProps } from "@/shared/ui/icon"
-import cn from "cnfast"
+import { cn } from "cnfast"
 
 export const IconLoader = ({ className, ...props }: Partial<IconProps>) => {
   return (

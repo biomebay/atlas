@@ -1,18 +1,15 @@
-import { clsx } from "cnfast"
+import { cn } from "cnfast"
 import { translate } from "../locales/helpers"
-import { Typography } from "./typography"
+import { EmptyState } from "./empty-state"
 
 type NoopProps = {
   title?: string,
   className?: string
 }
 
+/** Compact inline empty state for tables, dialogs and small panels. */
 export const Noop = ({
   title = translate["shared.empty"](), className
 }: NoopProps) => {
-  return (
-    <Typography className={clsx("text-sm leading-4", className)} color='gray'>
-      {title}
-    </Typography>
-  )
+  return <EmptyState variant="inline" title={title} className={cn(className)} />
 }

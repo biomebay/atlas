@@ -1,4 +1,4 @@
-import { clsx } from 'cnfast';
+import { cn } from 'cnfast';
 import { type ComponentProps, useMemo } from 'react';
 import { type SpritePrepareConfig, sprites, type SpritesMeta } from '../types/gen/icon/sprite.gen';
 
@@ -40,7 +40,7 @@ export const Icon = ({ name, className, invert, ref, ...props }: IconProps) => {
 
   return (
     <svg
-      className={clsx(
+      className={cn(
         {
           /**
            * We want to control the icon's size based on its aspect ratio because we're scaling it

@@ -1,7 +1,7 @@
 import { Icon } from "@/shared/ui/icon"
 import { useState } from "react";
 import { Button, type ButtonProps } from "./button";
-import { clsx } from "cnfast";
+import { cn } from "cnfast";
 import { toast } from "sonner";
 import { translate } from "@/shared/locales/helpers";
 
@@ -64,7 +64,7 @@ export const Copy = (props: CopyProps) => {
       <Button
         background="default"
         data-sound="copy"
-        className={clsx("text-sm font-semibold", className)}
+        className={cn("text-sm font-semibold", className)}
         onClick={wrapOnClick}
         {...buttonProps}
       >

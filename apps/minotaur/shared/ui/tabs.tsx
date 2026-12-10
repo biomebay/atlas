@@ -1,4 +1,4 @@
-import cn from "cnfast";
+import { cn } from "cnfast";
 
 const tabsTriggerVariants = (className?: string) => cn(
   `

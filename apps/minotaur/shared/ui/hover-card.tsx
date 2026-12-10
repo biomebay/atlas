@@ -1,4 +1,4 @@
-import cn from "cnfast"
+import { cn } from "cnfast"
 
 const trigger = (className?: string) => cn(
   `inline-flex items-center cursor-pointer transition-colors focus-visible:outline-none`,

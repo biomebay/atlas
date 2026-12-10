@@ -1,6 +1,6 @@
 import { SingleCheck } from "./check"
 import { Select } from "@ark-ui/react/select"
-import cn from "cnfast"
+import { cn } from "cnfast"
 
 const control = (className?: string) => cn(
   `

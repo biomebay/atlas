@@ -2,7 +2,7 @@ import type { CSSProperties } from "react"
 import { DIALOG_DELAY } from "../consts"
 import { Dialog } from "@ark-ui/react/dialog"
 import { Icon } from "@/shared/ui/icon"
-import cn from "cnfast"
+import { cn } from "cnfast"
 
 const backdrop = (className?: string) => cn(
   `

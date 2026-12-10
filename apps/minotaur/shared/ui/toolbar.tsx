@@ -1,7 +1,7 @@
 import { type ButtonHTMLAttributes, type HTMLAttributes } from "react"
 import { createListCollection, Select } from "@ark-ui/react/select"
 import { Portal } from "@ark-ui/react/portal"
-import cn from "cnfast"
+import { cn } from "cnfast"
 import { tv } from "tailwind-variants"
 import { Icon } from "@/shared/ui/icon"
 import { selectContentBaseStyle, selectVariant } from "@/shared/ui/select"
@@ -44,8 +44,13 @@ const ToolbarIconButton = ({ className, ...props }: ButtonHTMLAttributes<HTMLBut
   />
 )
 
-const toolbarSelectTrigger = () =>
-  selectVariant.trigger("w-full min-w-0 bg-neutral-900 text-sm sm:w-auto sm:min-w-[170px]")
+const toolbarSelectTrigger = (surface: "page" | "card") =>
+  selectVariant.trigger(cn(
+    "w-full min-w-0 text-sm sm:w-auto sm:min-w-[170px]",
+    surface === "card"
+      ? "bg-neutral-800 hover:bg-neutral-700"
+      : "bg-neutral-900 hover:bg-neutral-800",
+  ))
 
 type ToolbarSelectItem = {
   label: string,
@@ -57,12 +62,16 @@ type ToolbarSelectProps = {
   items: ToolbarSelectItem[],
   value?: string[],
   onValueChange: (value: string) => void,
-  className?: string
+  className?: string,
+  /** Controls sit on a card (`bg-neutral-900`) or directly on the page. */
+  surface?: "page" | "card"
 }
 
 // Ark select with the chevron inside the trigger: no overlay square and no
 // duplicated indicator markup at every call site.
-const ToolbarSelect = ({ label, items, value = [], onValueChange, className }: ToolbarSelectProps) => (
+const ToolbarSelect = ({
+  label, items, value = [], onValueChange, className, surface = "page",
+}: ToolbarSelectProps) => (
   <Select.Root
     collection={createListCollection({ items })}
     value={value}
@@ -70,7 +79,7 @@ const ToolbarSelect = ({ label, items, value = [], onValueChange, className }: T
     className={cn("min-w-0 flex-1 sm:flex-none", className)}
   >
     <Select.Control className={selectVariant.control()}>
-      <Select.Trigger aria-label={label} className={toolbarSelectTrigger()}>
+      <Select.Trigger aria-label={label} className={toolbarSelectTrigger(surface)}>
         <Select.ValueText className={selectVariant.itemText("min-w-0 flex-1 text-left")} />
         <Select.Indicator className={selectVariant.indicator("pointer-events-none")}>
           <Icon name="sprite:chevron-down" className="size-4" />

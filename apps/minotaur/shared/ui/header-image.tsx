@@ -1,5 +1,5 @@
 import { type ComponentPropsWithRef } from "react"
-import { clsx } from "cnfast"
+import { cn } from "cnfast"
 
 const ALIGN = {
   "top": "object-top",
@@ -13,7 +13,7 @@ export const PageHeaderImage = ({
 ) => {
   return (
     <div
-      className={clsx("flex select-none flex-col items-center justify-end relative overflow-hidden h-[180px] rounded-xl w-full", className)}
+      className={cn("flex select-none flex-col items-center justify-end relative overflow-hidden h-[180px] rounded-xl w-full", className)}
       {...props}
     >
       <img

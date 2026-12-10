@@ -1,6 +1,6 @@
 import { Icon } from "@/shared/ui/icon"
 import { tv, type VariantProps } from "tailwind-variants"
-import cn from "cnfast"
+import { cn } from "cnfast"
 import type { ComponentPropsWithoutRef } from "react"
 
 const controlVariant = tv({

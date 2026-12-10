@@ -1,5 +1,5 @@
 import { Typography } from "@/shared/ui/typography"
-import { friendlyError } from "@/shared/lib/errors"
+import { friendlyError } from "./errors"
 
 export const ErrorBlock = ({ title, id, raw }: { title: string, id?: string, raw?: boolean }) => {
   return (
