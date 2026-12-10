@@ -1,4 +1,4 @@
-import { Config } from "@/shared/components/app/private/components/config"
+import { Config } from "@/shared/components/app/private/config/config"
 
 export default function Page() {
   return <Config />

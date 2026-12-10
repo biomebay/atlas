@@ -1,14 +1,13 @@
 import { type PageContextServer } from "vike/types";
 import { redirect } from "vike/abort";
-import { getDataFromSnapshot } from "@/shared/models/app/utils";
+import { guardPanelPage } from "@/shared/components/app/private/shared/models/panel-guard";
 
 const CONTENT_PARENTS = ["news", "banner", "event", "lands"]
-const CONFIG_TABS = ["general", "roles", "dictionaries", "servers"]
+const CONFIG_TABS = ["general", "socials", "roles", "dictionaries", "servers"]
 
 /** Old config links (`?parent=`) moved to the content and api pages. */
 export function guard(pageCtx: PageContextServer) {
-  const user = getDataFromSnapshot("currentUser", pageCtx.snapshot)
-  if (!user) throw redirect("/")
+  guardPanelPage(pageCtx, "/private/")
 
   const parent = pageCtx.urlParsed.search.parent
   if (typeof parent !== "string") return

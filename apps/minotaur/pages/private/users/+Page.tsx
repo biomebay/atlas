@@ -1,8 +1,10 @@
-import { UsersBody } from "@/shared/components/app/private/components/users/users-body";
-import { UsersHeader } from "@/shared/components/app/private/components/users/users-header";
-import { users, usersRoles } from "@/shared/components/app/private/models/users.model";
-import { createPageModel } from "@/shared/lib/events";
-import { useAtom } from "@reatom/npm-react";
+import { UsersBody } from "@/shared/components/app/private/players/users/users-body"
+import { UsersHeader } from "@/shared/components/app/private/players/users/users-header"
+import { SectionWrapper, WithHeader } from "@/shared/components/app/private/shared/components/ui"
+import { users, usersRoles } from "@/shared/components/app/private/players/users/models/users.model"
+import { createPageModel } from "@/shared/lib/events"
+import { useAtom } from "@reatom/npm-react"
+import { translate } from "@/shared/locales/helpers"
 
 const page = createPageModel({
   name: "users",
@@ -19,12 +21,18 @@ const page = createPageModel({
 })
 
 export default function Page() {
-  useAtom(page.dataAtom);
+  useAtom(page.dataAtom)
 
   return (
-    <div className="flex flex-col h-full gap-2 relative w-full">
+    <div className="flex flex-col gap-2 w-full h-full">
+      <WithHeader
+        title={translate["panel.players"]()}
+        subtitle={translate["panel.subtitles.users"]()}
+      />
       <UsersHeader />
-      <UsersBody />
+      <SectionWrapper className="flex flex-col gap-2 relative w-full">
+        <UsersBody />
+      </SectionWrapper>
     </div>
   )
 }

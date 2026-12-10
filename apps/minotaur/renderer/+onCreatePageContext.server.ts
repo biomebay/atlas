@@ -11,12 +11,32 @@ import { client } from '@/shared/lib/client-wrapper';
 import { currenciesAtom, fetchCurrencies, fetchSocials, initCookie, socialsAtom } from '@/shared/models/shared.model';
 import { pageState } from '@/shared/models/page-context.model';
 import { getIsMobile } from "@/shared/lib/helpers";
+import { PERMISSION } from "@repo/shared/types/gen/api/permissions";
+import {
+  panelManifestState,
+  type PanelManifest,
+} from "@/shared/components/app/private/shared/models/panel-manifest.model";
 
 async function fetchAppState(init: RequestInit) {
   return client.get("/app/options", init);
 }
 async function fetchAppDictionaries(init: RequestInit) {
   return client.get("/app/dictionaries", init);
+}
+
+const PANEL_MANIFEST_TTL = 60_000;
+let panelManifestCache: { data: PanelManifest, at: number } | null = null;
+
+/** Panel metadata is static; the TTL only bounds staleness after a deploy. */
+async function fetchPanelManifest(headers: HeadersInit) {
+  if (panelManifestCache && Date.now() - panelManifestCache.at < PANEL_MANIFEST_TTL) {
+    return panelManifestCache.data;
+  }
+
+  const data = await client.get("/privated/panel/manifest", { headers, retry: 1 });
+  panelManifestCache = { data, at: Date.now() };
+
+  return data;
 }
 
 function fetchSharedData(ctx: ReturnType<typeof createCtx>) {
@@ -97,6 +117,13 @@ export async function onCreatePageContext(pageCtx: PageContextServer) {
       console.error("CURRENT_USER", e)
       return currentUser.defineCurrentUserError(ctx, pageCtx, e)
     })
+
+  const user = ctx.get(currentUserState)
+  if (user?.meta.permissions.includes(PERMISSION.configPanelRead)) {
+    await fetchPanelManifest(headers)
+      .then((manifest) => panelManifestState(ctx, manifest))
+      .catch((e) => console.error("PANEL_MANIFEST", e))
+  }
 
   updateSnapshot();
 };

@@ -1,24 +1,32 @@
-import { createPageModel } from "@/shared/lib/events"
-import { currentUserState } from "@/shared/models/current-user/index.model"
-import { ANTICHEAT_READ_PERMISSION } from "@/shared/consts/permissions"
-import { anticheat } from "@/shared/components/app/private/models/anticheat.model"
-import { AnticheatPanel } from "@/shared/components/app/private/components/anticheat"
+import { useAtom } from "@reatom/npm-react"
+import { PERMISSION } from "@repo/shared/types/gen/api/permissions"
+import { translate } from "@/shared/locales/helpers"
+import { anticheat } from "@/shared/components/app/private/players/anticheat/models/anticheat.model"
+import { createPrivatePageModel } from "@/shared/components/app/private/shared/models/factories/private-page"
+import { SectionWrapper, WithHeader } from "@/shared/components/app/private/shared/components/ui"
+import { AnticheatPanel } from "@/shared/components/app/private/players/anticheat/anticheat"
 
-const page = createPageModel({
+const page = createPrivatePageModel({
   name: "private.anticheat",
-  hooks: {
-    onConnect: (ctx) => {
-      const permissions = ctx.get(currentUserState.perms) ?? []
-      if (!permissions.includes(ANTICHEAT_READ_PERMISSION)) return
-
-      anticheat.fetch(ctx)
-    },
-    onDisconnect: (ctx) => {
-      anticheat.fetch.abort(ctx)
-    },
+  permission: PERMISSION.anticheatRead,
+  connect: (ctx) => {
+    anticheat.fetch(ctx)
+  },
+  disconnect: (ctx) => {
+    anticheat.fetch.abort(ctx)
   },
 })
 
 export default function Page() {
-  return <AnticheatPanel />
+  useAtom(page.dataAtom)
+
+  return (
+    <SectionWrapper className="flex flex-col gap-2 w-full h-full">
+      <WithHeader
+        title={translate["panel.anticheat"]()}
+        subtitle={translate["panel.subtitles.anticheat"]()}
+      />
+      <AnticheatPanel />
+    </SectionWrapper>
+  )
 }

@@ -4,7 +4,6 @@ import { reatomComponent, useAtom } from "@reatom/npm-react"
 import { Typography } from "@/shared/ui/typography"
 import { dayjs } from "@/shared/lib/dayjs"
 import { createPageModel } from "@/shared/lib/events"
-import { users, type PrivatedUser } from "@/shared/components/app/private/models/users.model"
 import { Button } from "@/shared/ui/button"
 import { currentUserState } from "@/shared/models/current-user/index.model"
 import { PageLoader } from "@/shared/ui/page-loader"
@@ -12,6 +11,7 @@ import { BackButton } from "@/shared/ui/back-button"
 import { ClientOnly } from "vike-react/ClientOnly"
 import { lazy } from "react"
 import { translate } from "@/shared/locales/helpers"
+import { users, type PrivatedUser } from "@/shared/components/app/private/players/users/models/users.model"
 
 const ReactSkinview3d = lazy(() => import("react-skinview3d").then((m) => ({ default: m.ReactSkinview3d })));
 
@@ -55,9 +55,9 @@ const UserInfo = reatomComponent(({ ctx }) => {
         )}
       </div>
       </div>
-      {ctx.spy(currentUserState.perms).includes("skins.moderate") && data.skin?.length ? (
+      {ctx.spy(currentUserState.perms).includes("skins.moderate") && data.skin && data.skin.length > 0 && (
         <SkinsModeration nickname={data.nickname} skins={data.skin} />
-      ) : null}
+      )}
     </div>
   )
 }, "UserInfo")
@@ -100,7 +100,7 @@ const SkinsModeration = reatomComponent<{ nickname: string, skins: NonNullable<P
 const page = createPageModel({
   name: "users",
   hooks: {
-    onSpy: (ctx, dataAtom, routeParams) => {
+    onSpy: (ctx, _dataAtom, routeParams) => {
       users.fetchSingle(ctx, routeParams?.nickname ?? "")
     },
   },

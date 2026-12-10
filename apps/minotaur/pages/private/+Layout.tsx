@@ -1,5 +1,5 @@
 import { type PropsWithChildren } from "react"
-import { Sidebar } from "@/shared/components/app/private/components/sidebar";
+import { Sidebar } from "@/shared/components/app/private/shared/components/sidebar";
 
 export default function Layout({ children }: PropsWithChildren) {
   return (

@@ -1,21 +1,17 @@
-import { StorePrivated } from "@/shared/components/app/private/components/store";
-import { storeState } from "@/shared/components/app/private/models/store.model";
-import { createPageModel } from "@/shared/lib/events";
-import { pageState } from "@/shared/models/page-context.model";
-import { useAtom } from "@reatom/npm-react";
+import { reatomComponent } from "@reatom/npm-react"
+import {
+  Components, StoreFilters, StoreHeader, Wrapper,
+} from "@/shared/components/app/private/economy/store"
+import { storeState } from "@/shared/components/app/private/economy/models/store.model"
 
-const page = createPageModel({
-  name: "store",
-  hooks: {
-    onSpy: (ctx, dataAtom, urlParsed) => {
-      storeState.searchParams(ctx, (state) => urlParsed?.search ?? state)
-    },
-  },
-  spyedAtom: pageState.urlParsed
-})
+export default reatomComponent(({ ctx }) => {
+  const target = ctx.spy(storeState.searchParamTarget)
 
-export default function Page() {
-  useAtom(page.dataAtom)
-
-  return <StorePrivated />
-}
+  return (
+    <Wrapper>
+      <StoreHeader />
+      {target === "view" && <StoreFilters />}
+      <Components />
+    </Wrapper>
+  )
+}, "StorePage")

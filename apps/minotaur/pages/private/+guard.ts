@@ -1,15 +1,8 @@
-import { type PageContextServer } from "vike/types";
-import { redirect } from "vike/abort";
-import { logRouting } from "@/shared/lib/log";
-import { CONFIG_PANEL_READ_PERMISSION } from "@/shared/models/current-user/index.model";
-import { getDataFromSnapshot } from "@/shared/models/app/utils";
+import { type PageContextServer } from "vike/types"
+import { logRouting } from "@/shared/lib/log"
+import { guardPanelPage } from "@/shared/components/app/private/shared/models/panel-guard"
 
 export function guard(pageCtx: PageContextServer) {
-  logRouting(pageCtx.urlPathname, "guard");
-
-  const user = getDataFromSnapshot("currentUser", pageCtx.snapshot)
-  if (!user) throw redirect("/")
-
-  const isValid = user.meta.permissions.includes(CONFIG_PANEL_READ_PERMISSION);
-  if (!isValid) throw redirect("/")
+  logRouting(pageCtx.urlPathname, "guard")
+  guardPanelPage(pageCtx, "/private/")
 }
