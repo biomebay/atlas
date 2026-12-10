@@ -10,12 +10,6 @@ export type MePayload = ExtractApiData<"getMe">['data'];
 
 export const CURRENT_USER_KEY = 'currentUser' as const
 
-export {
-  CONFIG_PANEL_READ_PERMISSION,
-  ECONOMY_READ_PERMISSION,
-  RELEASES_READ_PERMISSION,
-} from "@/shared/consts/permissions"
-
 export const currentUserState = atom<MePayload | null>(null, "currentUser").pipe(
   withAssign((target, name) => ({
     perms: atom((ctx) =>

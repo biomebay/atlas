@@ -1,6 +1,6 @@
 import type { Rec } from "@reatom/framework"
 import type { PersistRecord } from "@reatom/persist"
-import type { operations } from "@/shared/types/gen/api/main.schema"
+import type { operations } from "@repo/shared/types/gen/api/main.schema"
 
 declare global {
   declare module "*.jpg"

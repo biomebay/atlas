@@ -1,6 +1,7 @@
 import { usePageContext } from "vike-react/usePageContext";
 import type { PLAYER_RATE_DATA_KEY, PLAYER_TAGS_DATA_KEY, PlayerRatePayload, PlayerTagsPayload } from "@/shared/components/app/player/models/player.model";
 import type { CURRENT_USER_KEY, MePayload } from "../current-user/index.model";
+import type { PANEL_MANIFEST_KEY, PanelManifest } from "@/shared/components/app/private/shared/models/panel-manifest.model";
 import { appState, type APP_DICTIONARIES_KEY, type APP_OPTIONS_KEY, type AppDictionaries, type AppOptionsPayloadExtend } from "./index.model";
 import type { CtxSpy, Ctx } from "@reatom/framework";
 
@@ -8,6 +9,7 @@ type KeysData = {
   [APP_OPTIONS_KEY]: AppOptionsPayloadExtend,
   [APP_DICTIONARIES_KEY]: AppDictionaries,
   [CURRENT_USER_KEY]: MePayload,
+  [PANEL_MANIFEST_KEY]: PanelManifest,
   [PLAYER_RATE_DATA_KEY]: PlayerRatePayload,
   [PLAYER_TAGS_DATA_KEY]: PlayerTagsPayload
 }

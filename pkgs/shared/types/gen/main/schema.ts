@@ -243,40 +243,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/privated/store/methods/list": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get store methods */
-        get: operations["getPrivatedStoreMethodsList"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/privated/store/methods/edit/{method}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Edit store method */
-        post: operations["postPrivatedStoreMethodsEditByMethod"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/privated/user/list": {
         parameters: {
             query?: never;
@@ -457,6 +423,24 @@ export interface paths {
         /** List role permissions */
         get: operations["getPrivatedRoleByIdPermissionList"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/privated/role/{id}/permissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get role permissions */
+        get: operations["getPrivatedRoleByIdPermissions"];
+        /** Update role permissions */
+        put: operations["putPrivatedRoleByIdPermissions"];
         post?: never;
         delete?: never;
         options?: never;
@@ -1843,6 +1827,23 @@ export interface paths {
         };
         /** Stream player presence events */
         get: operations["getPrivatedMetricsPlayersStream"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/privated/panel/manifest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get panel manifest */
+        get: operations["getPrivatedPanelManifest"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4716,94 +4717,6 @@ export interface operations {
         requestBody?: never;
         responses: never;
     };
-    getPrivatedStoreMethodsList: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Response for status 200 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: {
-                            id: number;
-                            description: (string | null) | null;
-                            imageUrl: string;
-                            isAvailable: boolean;
-                            title: string;
-                            value: string;
-                        }[];
-                    };
-                };
-            };
-        };
-    };
-    postPrivatedStoreMethodsEditByMethod: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                method: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    /**
-                     * @default isAvailable
-                     * @enum {string}
-                     */
-                    key: "isAvailable" | "title" | "imageUrl" | "value";
-                    /** @default false */
-                    value: boolean | string;
-                };
-                "application/x-www-form-urlencoded": {
-                    /**
-                     * @default isAvailable
-                     * @enum {string}
-                     */
-                    key: "isAvailable" | "title" | "imageUrl" | "value";
-                    /** @default false */
-                    value: boolean | string;
-                };
-                "multipart/form-data": {
-                    /**
-                     * @default isAvailable
-                     * @enum {string}
-                     */
-                    key: "isAvailable" | "title" | "imageUrl" | "value";
-                    /** @default false */
-                    value: boolean | string;
-                };
-            };
-        };
-        responses: {
-            /** @description Response for status 200 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: {
-                            imageUrl?: string;
-                            isAvailable?: boolean;
-                            title?: string;
-                            value?: string;
-                        };
-                    };
-                };
-            };
-        };
-    };
     getPrivatedUserList: {
         parameters: {
             query: {
@@ -5387,9 +5300,123 @@ export interface operations {
                             role_id: number;
                             permissions: {
                                 id: number;
-                                name: string;
+                                /** @enum {string} */
+                                name: "config.panel.read" | "anticheat.read" | "anticheat.act" | "api.keys.control" | "api.keys.list" | "banners.create" | "content.publish" | "content.read" | "content.update" | "banners.delete" | "dictionaries.create" | "dictionaries.delete" | "dictionaries.read" | "dictionaries.update" | "economy.read" | "economy.write" | "events.create" | "events.delete" | "history.read" | "lands.create" | "lands.delete" | "lands.read" | "metrics.read" | "news.create" | "news.delete" | "news.update" | "options.read" | "options.update" | "permissions.read" | "players.auth" | "players.permission.update" | "players.read" | "players.restrict.create" | "players.restrict.delete" | "players.role.update" | "releases.read" | "resourcepack.publish" | "resourcepack.read" | "rules.read" | "rules.update" | "roles.read" | "roles.update" | "servers.read" | "servers.update" | "skins.moderate" | "store.item.create" | "store.item.delete" | "store.item.read" | "store.item.update" | "tasks.create" | "tasks.delete" | "tasks.read" | "tasks.update" | "volume.control";
                             }[];
                         };
+                    };
+                };
+            };
+        };
+    };
+    getPrivatedRoleByIdPermissions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Response for status 200 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            role_id: number;
+                            all: {
+                                id: number;
+                                /** @enum {string} */
+                                name: "config.panel.read" | "anticheat.read" | "anticheat.act" | "api.keys.control" | "api.keys.list" | "banners.create" | "content.publish" | "content.read" | "content.update" | "banners.delete" | "dictionaries.create" | "dictionaries.delete" | "dictionaries.read" | "dictionaries.update" | "economy.read" | "economy.write" | "events.create" | "events.delete" | "history.read" | "lands.create" | "lands.delete" | "lands.read" | "metrics.read" | "news.create" | "news.delete" | "news.update" | "options.read" | "options.update" | "permissions.read" | "players.auth" | "players.permission.update" | "players.read" | "players.restrict.create" | "players.restrict.delete" | "players.role.update" | "releases.read" | "resourcepack.publish" | "resourcepack.read" | "rules.read" | "rules.update" | "roles.read" | "roles.update" | "servers.read" | "servers.update" | "skins.moderate" | "store.item.create" | "store.item.delete" | "store.item.read" | "store.item.update" | "tasks.create" | "tasks.delete" | "tasks.read" | "tasks.update" | "volume.control";
+                            }[];
+                            accessed: {
+                                id: number;
+                                /** @enum {string} */
+                                name: "config.panel.read" | "anticheat.read" | "anticheat.act" | "api.keys.control" | "api.keys.list" | "banners.create" | "content.publish" | "content.read" | "content.update" | "banners.delete" | "dictionaries.create" | "dictionaries.delete" | "dictionaries.read" | "dictionaries.update" | "economy.read" | "economy.write" | "events.create" | "events.delete" | "history.read" | "lands.create" | "lands.delete" | "lands.read" | "metrics.read" | "news.create" | "news.delete" | "news.update" | "options.read" | "options.update" | "permissions.read" | "players.auth" | "players.permission.update" | "players.read" | "players.restrict.create" | "players.restrict.delete" | "players.role.update" | "releases.read" | "resourcepack.publish" | "resourcepack.read" | "rules.read" | "rules.update" | "roles.read" | "roles.update" | "servers.read" | "servers.update" | "skins.moderate" | "store.item.create" | "store.item.delete" | "store.item.read" | "store.item.update" | "tasks.create" | "tasks.delete" | "tasks.read" | "tasks.update" | "volume.control";
+                            }[];
+                            restricted: {
+                                id: number;
+                                /** @enum {string} */
+                                name: "config.panel.read" | "anticheat.read" | "anticheat.act" | "api.keys.control" | "api.keys.list" | "banners.create" | "content.publish" | "content.read" | "content.update" | "banners.delete" | "dictionaries.create" | "dictionaries.delete" | "dictionaries.read" | "dictionaries.update" | "economy.read" | "economy.write" | "events.create" | "events.delete" | "history.read" | "lands.create" | "lands.delete" | "lands.read" | "metrics.read" | "news.create" | "news.delete" | "news.update" | "options.read" | "options.update" | "permissions.read" | "players.auth" | "players.permission.update" | "players.read" | "players.restrict.create" | "players.restrict.delete" | "players.role.update" | "releases.read" | "resourcepack.publish" | "resourcepack.read" | "rules.read" | "rules.update" | "roles.read" | "roles.update" | "servers.read" | "servers.update" | "skins.moderate" | "store.item.create" | "store.item.delete" | "store.item.read" | "store.item.update" | "tasks.create" | "tasks.delete" | "tasks.read" | "tasks.update" | "volume.control";
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+    };
+    putPrivatedRoleByIdPermissions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    add?: number[];
+                    remove?: number[];
+                };
+                "application/x-www-form-urlencoded": {
+                    add?: number[];
+                    remove?: number[];
+                };
+                "multipart/form-data": {
+                    add?: number[];
+                    remove?: number[];
+                };
+            };
+        };
+        responses: {
+            /** @description Response for status 200 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            added: number;
+                            removed: number;
+                        };
+                    };
+                };
+            };
+            /** @description Response for status 400 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @default PERMISSION_CONFLICT
+                         * @enum {string}
+                         */
+                        error: "PERMISSION_CONFLICT" | "CANNOT_EDIT_OWN_ROLE" | "UNKNOWN_PERMISSION" | "PERMISSION_ESCALATION" | "LAST_ROLES_UPDATE";
+                    };
+                };
+            };
+            /** @description Response for status 404 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @default ROLE_NOT_FOUND
+                         * @enum {string}
+                         */
+                        error: "ROLE_NOT_FOUND";
                     };
                 };
             };
@@ -9438,7 +9465,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: {
-                            id: number;
+                            id: number | string;
                             uuid: string;
                             nickname: string;
                             check_name: string;
@@ -9882,8 +9909,13 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: {
-                            name: string;
                             id: number;
+                            /** @enum {string} */
+                            name: "config.panel.read" | "anticheat.read" | "anticheat.act" | "api.keys.control" | "api.keys.list" | "banners.create" | "content.publish" | "content.read" | "content.update" | "banners.delete" | "dictionaries.create" | "dictionaries.delete" | "dictionaries.read" | "dictionaries.update" | "economy.read" | "economy.write" | "events.create" | "events.delete" | "history.read" | "lands.create" | "lands.delete" | "lands.read" | "metrics.read" | "news.create" | "news.delete" | "news.update" | "options.read" | "options.update" | "permissions.read" | "players.auth" | "players.permission.update" | "players.read" | "players.restrict.create" | "players.restrict.delete" | "players.role.update" | "releases.read" | "resourcepack.publish" | "resourcepack.read" | "rules.read" | "rules.update" | "roles.read" | "roles.update" | "servers.read" | "servers.update" | "skins.moderate" | "store.item.create" | "store.item.delete" | "store.item.read" | "store.item.update" | "tasks.create" | "tasks.delete" | "tasks.read" | "tasks.update" | "volume.control";
+                            namespace: string;
+                            titleKey: string;
+                            dangerous: boolean;
+                            order: number;
                         }[];
                     };
                 };
@@ -9913,7 +9945,8 @@ export interface operations {
                         data: {
                             permission_id: number;
                             id: number;
-                            name: string;
+                            /** @enum {string} */
+                            name: "config.panel.read" | "anticheat.read" | "anticheat.act" | "api.keys.control" | "api.keys.list" | "banners.create" | "content.publish" | "content.read" | "content.update" | "banners.delete" | "dictionaries.create" | "dictionaries.delete" | "dictionaries.read" | "dictionaries.update" | "economy.read" | "economy.write" | "events.create" | "events.delete" | "history.read" | "lands.create" | "lands.delete" | "lands.read" | "metrics.read" | "news.create" | "news.delete" | "news.update" | "options.read" | "options.update" | "permissions.read" | "players.auth" | "players.permission.update" | "players.read" | "players.restrict.create" | "players.restrict.delete" | "players.role.update" | "releases.read" | "resourcepack.publish" | "resourcepack.read" | "rules.read" | "rules.update" | "roles.read" | "roles.update" | "servers.read" | "servers.update" | "skins.moderate" | "store.item.create" | "store.item.delete" | "store.item.read" | "store.item.update" | "tasks.create" | "tasks.delete" | "tasks.read" | "tasks.update" | "volume.control";
                             role_id: number;
                         }[];
                     };
@@ -10227,6 +10260,79 @@ export interface operations {
         };
         requestBody?: never;
         responses: never;
+    };
+    getPrivatedPanelManifest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Response for status 200 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            groups: {
+                                key: string;
+                                titleKey: string;
+                                links: {
+                                    titleKey: string;
+                                    path: string;
+                                    iconKey: string;
+                                    permissions: ("config.panel.read" | "anticheat.read" | "anticheat.act" | "api.keys.control" | "api.keys.list" | "banners.create" | "content.publish" | "content.read" | "content.update" | "banners.delete" | "dictionaries.create" | "dictionaries.delete" | "dictionaries.read" | "dictionaries.update" | "economy.read" | "economy.write" | "events.create" | "events.delete" | "history.read" | "lands.create" | "lands.delete" | "lands.read" | "metrics.read" | "news.create" | "news.delete" | "news.update" | "options.read" | "options.update" | "permissions.read" | "players.auth" | "players.permission.update" | "players.read" | "players.restrict.create" | "players.restrict.delete" | "players.role.update" | "releases.read" | "resourcepack.publish" | "resourcepack.read" | "rules.read" | "rules.update" | "roles.read" | "roles.update" | "servers.read" | "servers.update" | "skins.moderate" | "store.item.create" | "store.item.delete" | "store.item.read" | "store.item.update" | "tasks.create" | "tasks.delete" | "tasks.read" | "tasks.update" | "volume.control")[];
+                                    hasTabs?: boolean;
+                                }[];
+                            }[];
+                            tabs: {
+                                config: {
+                                    value: string;
+                                    titleKey: string;
+                                    permissions: ("config.panel.read" | "anticheat.read" | "anticheat.act" | "api.keys.control" | "api.keys.list" | "banners.create" | "content.publish" | "content.read" | "content.update" | "banners.delete" | "dictionaries.create" | "dictionaries.delete" | "dictionaries.read" | "dictionaries.update" | "economy.read" | "economy.write" | "events.create" | "events.delete" | "history.read" | "lands.create" | "lands.delete" | "lands.read" | "metrics.read" | "news.create" | "news.delete" | "news.update" | "options.read" | "options.update" | "permissions.read" | "players.auth" | "players.permission.update" | "players.read" | "players.restrict.create" | "players.restrict.delete" | "players.role.update" | "releases.read" | "resourcepack.publish" | "resourcepack.read" | "rules.read" | "rules.update" | "roles.read" | "roles.update" | "servers.read" | "servers.update" | "skins.moderate" | "store.item.create" | "store.item.delete" | "store.item.read" | "store.item.update" | "tasks.create" | "tasks.delete" | "tasks.read" | "tasks.update" | "volume.control")[];
+                                }[];
+                                analytics: {
+                                    value: string;
+                                    titleKey: string;
+                                    permissions: ("config.panel.read" | "anticheat.read" | "anticheat.act" | "api.keys.control" | "api.keys.list" | "banners.create" | "content.publish" | "content.read" | "content.update" | "banners.delete" | "dictionaries.create" | "dictionaries.delete" | "dictionaries.read" | "dictionaries.update" | "economy.read" | "economy.write" | "events.create" | "events.delete" | "history.read" | "lands.create" | "lands.delete" | "lands.read" | "metrics.read" | "news.create" | "news.delete" | "news.update" | "options.read" | "options.update" | "permissions.read" | "players.auth" | "players.permission.update" | "players.read" | "players.restrict.create" | "players.restrict.delete" | "players.role.update" | "releases.read" | "resourcepack.publish" | "resourcepack.read" | "rules.read" | "rules.update" | "roles.read" | "roles.update" | "servers.read" | "servers.update" | "skins.moderate" | "store.item.create" | "store.item.delete" | "store.item.read" | "store.item.update" | "tasks.create" | "tasks.delete" | "tasks.read" | "tasks.update" | "volume.control")[];
+                                }[];
+                                content: {
+                                    value: string;
+                                    titleKey: string;
+                                    permissions: ("config.panel.read" | "anticheat.read" | "anticheat.act" | "api.keys.control" | "api.keys.list" | "banners.create" | "content.publish" | "content.read" | "content.update" | "banners.delete" | "dictionaries.create" | "dictionaries.delete" | "dictionaries.read" | "dictionaries.update" | "economy.read" | "economy.write" | "events.create" | "events.delete" | "history.read" | "lands.create" | "lands.delete" | "lands.read" | "metrics.read" | "news.create" | "news.delete" | "news.update" | "options.read" | "options.update" | "permissions.read" | "players.auth" | "players.permission.update" | "players.read" | "players.restrict.create" | "players.restrict.delete" | "players.role.update" | "releases.read" | "resourcepack.publish" | "resourcepack.read" | "rules.read" | "rules.update" | "roles.read" | "roles.update" | "servers.read" | "servers.update" | "skins.moderate" | "store.item.create" | "store.item.delete" | "store.item.read" | "store.item.update" | "tasks.create" | "tasks.delete" | "tasks.read" | "tasks.update" | "volume.control")[];
+                                }[];
+                                economy: {
+                                    value: string;
+                                    titleKey: string;
+                                    permissions: ("config.panel.read" | "anticheat.read" | "anticheat.act" | "api.keys.control" | "api.keys.list" | "banners.create" | "content.publish" | "content.read" | "content.update" | "banners.delete" | "dictionaries.create" | "dictionaries.delete" | "dictionaries.read" | "dictionaries.update" | "economy.read" | "economy.write" | "events.create" | "events.delete" | "history.read" | "lands.create" | "lands.delete" | "lands.read" | "metrics.read" | "news.create" | "news.delete" | "news.update" | "options.read" | "options.update" | "permissions.read" | "players.auth" | "players.permission.update" | "players.read" | "players.restrict.create" | "players.restrict.delete" | "players.role.update" | "releases.read" | "resourcepack.publish" | "resourcepack.read" | "rules.read" | "rules.update" | "roles.read" | "roles.update" | "servers.read" | "servers.update" | "skins.moderate" | "store.item.create" | "store.item.delete" | "store.item.read" | "store.item.update" | "tasks.create" | "tasks.delete" | "tasks.read" | "tasks.update" | "volume.control")[];
+                                }[];
+                                legal: {
+                                    value: string;
+                                    titleKey: string;
+                                    permissions: ("config.panel.read" | "anticheat.read" | "anticheat.act" | "api.keys.control" | "api.keys.list" | "banners.create" | "content.publish" | "content.read" | "content.update" | "banners.delete" | "dictionaries.create" | "dictionaries.delete" | "dictionaries.read" | "dictionaries.update" | "economy.read" | "economy.write" | "events.create" | "events.delete" | "history.read" | "lands.create" | "lands.delete" | "lands.read" | "metrics.read" | "news.create" | "news.delete" | "news.update" | "options.read" | "options.update" | "permissions.read" | "players.auth" | "players.permission.update" | "players.read" | "players.restrict.create" | "players.restrict.delete" | "players.role.update" | "releases.read" | "resourcepack.publish" | "resourcepack.read" | "rules.read" | "rules.update" | "roles.read" | "roles.update" | "servers.read" | "servers.update" | "skins.moderate" | "store.item.create" | "store.item.delete" | "store.item.read" | "store.item.update" | "tasks.create" | "tasks.delete" | "tasks.read" | "tasks.update" | "volume.control")[];
+                                }[];
+                            };
+                            sections: {
+                                key: string;
+                                parent: string;
+                                path: string;
+                                titleKey: string;
+                                subtitleKey?: string;
+                                permissions: ("config.panel.read" | "anticheat.read" | "anticheat.act" | "api.keys.control" | "api.keys.list" | "banners.create" | "content.publish" | "content.read" | "content.update" | "banners.delete" | "dictionaries.create" | "dictionaries.delete" | "dictionaries.read" | "dictionaries.update" | "economy.read" | "economy.write" | "events.create" | "events.delete" | "history.read" | "lands.create" | "lands.delete" | "lands.read" | "metrics.read" | "news.create" | "news.delete" | "news.update" | "options.read" | "options.update" | "permissions.read" | "players.auth" | "players.permission.update" | "players.read" | "players.restrict.create" | "players.restrict.delete" | "players.role.update" | "releases.read" | "resourcepack.publish" | "resourcepack.read" | "rules.read" | "rules.update" | "roles.read" | "roles.update" | "servers.read" | "servers.update" | "skins.moderate" | "store.item.create" | "store.item.delete" | "store.item.read" | "store.item.update" | "tasks.create" | "tasks.delete" | "tasks.read" | "tasks.update" | "volume.control")[];
+                                actionKey: string;
+                            }[];
+                            guards: {
+                                [key: string]: ("config.panel.read" | "anticheat.read" | "anticheat.act" | "api.keys.control" | "api.keys.list" | "banners.create" | "content.publish" | "content.read" | "content.update" | "banners.delete" | "dictionaries.create" | "dictionaries.delete" | "dictionaries.read" | "dictionaries.update" | "economy.read" | "economy.write" | "events.create" | "events.delete" | "history.read" | "lands.create" | "lands.delete" | "lands.read" | "metrics.read" | "news.create" | "news.delete" | "news.update" | "options.read" | "options.update" | "permissions.read" | "players.auth" | "players.permission.update" | "players.read" | "players.restrict.create" | "players.restrict.delete" | "players.role.update" | "releases.read" | "resourcepack.publish" | "resourcepack.read" | "rules.read" | "rules.update" | "roles.read" | "roles.update" | "servers.read" | "servers.update" | "skins.moderate" | "store.item.create" | "store.item.delete" | "store.item.read" | "store.item.update" | "tasks.create" | "tasks.delete" | "tasks.read" | "tasks.update" | "volume.control")[];
+                            };
+                        };
+                    };
+                };
+            };
+        };
     };
     getServiceCron: {
         parameters: {

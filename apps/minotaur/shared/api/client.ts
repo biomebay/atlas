@@ -1,6 +1,6 @@
 import createClient from "openapi-fetch";
-import type { paths as MainPaths } from "@/shared/types/gen/api/main.schema";
-import type { paths as PanelPaths } from "@/shared/types/gen/api/panel.schema";
+import type { paths as MainPaths } from "@repo/shared/types/gen/api/main.schema";
+import type { paths as PanelPaths } from "@repo/shared/types/gen/api/panel.schema";
 import { apiBaseUrl, panelApiBaseUrl } from "../env";
 
 const DEFAULT_TIMEOUT_MS = 5000;

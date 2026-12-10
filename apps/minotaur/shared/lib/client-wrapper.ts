@@ -1,6 +1,6 @@
 import type { Client } from "openapi-fetch";
-import type { paths as MainPaths } from "@/shared/types/gen/api/main.schema";
-import type { paths as PanelPaths } from "@/shared/types/gen/api/panel.schema";
+import type { paths as MainPaths } from "@repo/shared/types/gen/api/main.schema";
+import type { paths as PanelPaths } from "@repo/shared/types/gen/api/panel.schema";
 import {
   mainClient as mainOpenApiClient,
   panelClient as panelOpenApiClient,
