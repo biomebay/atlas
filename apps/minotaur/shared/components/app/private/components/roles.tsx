@@ -312,7 +312,7 @@ const RolesList = reatomComponent(({ ctx }) => {
   if (error) return <ErrorBlock title={error.message} />
 
   const data = ctx.spy(rolesList.fetch.dataAtom)
-  if (!data) return null;
+  if (!data) return <Noop title={translate["panel.nothing-found"]()} />;
 
   return data.map((role) => <RolesListItem key={role.id} {...role} />)
 }, "RolesList")

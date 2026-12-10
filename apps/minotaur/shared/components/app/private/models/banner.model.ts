@@ -6,6 +6,7 @@ import { toast } from "sonner"
 import { actions, notifyAboutRestrictRole } from "./actions.model"
 import { alertDialog } from "@/shared/components/config/alert-dialog/alert-dialog.model"
 import { translate } from "@/shared/locales/helpers"
+import { isEmptyArray } from "@/shared/lib/utils"
 
 export type BannerList = ExtractApiData<"getBannerList">["data"];
 export type BannerSingle = BannerList["data"][number]
@@ -17,7 +18,7 @@ export const banners = atom(null, "banners").pipe(
         .get(`/banner/list`, { signal: ctx.controller.signal })
       )
     }, `${name}.fetch`).pipe(
-      withDataAtom(null),
+      withDataAtom(null, (_, payload) => isEmptyArray(payload?.data) ? null : payload),
       withStatusesAtom(),
       withCache({ swr: false })
     )

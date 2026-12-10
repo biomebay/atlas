@@ -58,7 +58,7 @@ const EventsList = reatomComponent(({ ctx }) => {
   if (error) return <ErrorBlock title={error.message} />
 
   const data = ctx.spy(events.fetch.dataAtom)
-  if (!data) return <Noop />
+  if (!data) return <Noop title={translate["panel.nothing-found"]()} />
 
   return (
     <div className="flex flex-col w-full gap-2 h-full">

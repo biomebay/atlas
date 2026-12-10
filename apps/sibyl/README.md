@@ -23,13 +23,10 @@ Content commands and storage are in [`agent-docs/data.md`](./agent-docs/data.md)
 
 ## Deploy
 
-Push to `main`.
-`.github/workflows/build-sibyl.yml` builds `linux/amd64` and pushes
-`registry.fasberry.fun/prod/sibyl:latest` plus `:sha-<commit>`. Rollout is manual:
-`ssh i-m '/opt/main/mc deploy prod sibyl'`. `NEXT_PUBLIC_SITE_URL` is baked
-at build time, database/auth settings are read at runtime, and rollback pins
-`:sha-<commit>` in the host compose. Registry, routes and rollout belong to
-`biomebay/infra`.
+The image is built on push to `main`. Release and rollout are owned by
+`biomebay/infra`; this repository does not describe host steps.
+`NEXT_PUBLIC_SITE_URL` is baked at build time, database/auth settings are read
+at runtime.
 
 ## Development
 
@@ -40,7 +37,7 @@ at build time, database/auth settings are read at runtime, and rollback pins
 ## Agents
 
 Rules are in [AGENTS.md](./AGENTS.md); architecture, data, editor, i18n, UI,
-conventions and deploy notes start at [`agent-docs/`](./agent-docs/README.md).
+conventions and build notes start at [`agent-docs/`](./agent-docs/README.md).
 
 ## Resources
 

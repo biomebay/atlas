@@ -12,6 +12,7 @@ import { Tooltip } from "@ark-ui/react/tooltip"
 import { createPrivatedSectionModel } from "../models/shared.model"
 import { menuVariant } from "@/shared/ui/menu"
 import { translate } from "@/shared/locales/helpers"
+import { Noop } from "@/shared/ui/noop"
 
 const fields = [
   { placeholder: translate["panel.title"](), value: createBannerState.title },
@@ -121,7 +122,7 @@ const BannersList = reatomComponent(({ ctx }) => {
   }
 
   const data = ctx.spy(banners.fetch.dataAtom)?.data;
-  if (!data) return null;
+  if (!data) return <Noop title={translate["panel.nothing-found"]()} />;
 
   return (
     <div className="flex flex-col gap-2 w-full h-full">

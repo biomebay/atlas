@@ -11,5 +11,5 @@ Focused rules for writing minotaur code. Start at
 | [`ui-styling.md`](./ui-styling.md) | Choosing UI primitives, Tailwind classes, dialogs or tables. |
 | [`routing-auth.md`](./routing-auth.md) | Adding a private page, guard, permission or sidebar link. |
 | [`i18n.md`](./i18n.md) | Adding user-facing text or a locale key. |
-| [`checks-deploy.md`](./checks-deploy.md) | Running checks, regenerating files or deploying. |
+| [`checks.md`](./checks.md) | Running checks and regenerating files. |
 | [`examples.md`](./examples.md) | Copying a canonical page/model/component shape. |

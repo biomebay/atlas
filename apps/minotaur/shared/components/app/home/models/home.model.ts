@@ -4,6 +4,7 @@ import {
 } from "@reatom/framework";
 import { withLocalStorage } from "@reatom/persist-web-storage";
 import { client } from "@/shared/lib/client-wrapper";
+import { isEmptyArray } from "@/shared/lib/utils";
 import { currentUserState } from "@/shared/models/current-user/index.model";
 
 type RatingPayload = ExtractApiData<"getServerRatingByBy">["data"]
@@ -33,7 +34,7 @@ export const home = atom(null, "home").pipe(
 
       return (data.data ?? []).filter((player): player is HomeTopPlayer => player.kind === "playtime")
     }, `${name}.topPlayers`).pipe(
-      withDataAtom(null),
+      withDataAtom(null, (_, data) => isEmptyArray(data) ? null : data),
       withStatusesAtom(),
       withErrorAtom()
     ),
@@ -44,7 +45,7 @@ export const home = atom(null, "home").pipe(
 
       return (data.data ?? []).slice(0, 3)
     }, `${name}.storeItems`).pipe(
-      withDataAtom(null),
+      withDataAtom(null, (_, data) => isEmptyArray(data) ? null : data),
       withStatusesAtom(),
       withErrorAtom()
     ),

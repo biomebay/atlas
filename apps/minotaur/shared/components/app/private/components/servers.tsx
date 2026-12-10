@@ -259,7 +259,13 @@ export const Servers = reatomComponent(({ ctx }) => {
           </TableRow>
         </TableHeader>
         <TableBody>
-          {(data ?? []).map((s) => (
+          {!data ? (
+            <TableRow>
+              <TableCell colSpan={4} className="text-center text-sm text-neutral-500">
+                {translate["panel.nothing-found"]()}
+              </TableCell>
+            </TableRow>
+          ) : data.map((s) => (
             <TableRow key={s.id}>
               <TableCell>
                 <div className="flex flex-col">

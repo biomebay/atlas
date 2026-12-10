@@ -1,7 +1,7 @@
 import { client } from "@/shared/lib/client-wrapper";
 import { action, atom, reatomAsync, reatomMap, withAssign, withCache, withDataAtom, withErrorAtom, withStatusesAtom } from "@reatom/framework";
 import { notifyAboutRestrictRole } from "./actions.model";
-import { invariant } from "@/shared/lib/utils";
+import { invariant, isEmptyArray } from "@/shared/lib/utils";
 
 export type PrivatedMethodsPayload = ExtractApiData<"getPrivatedStoreMethodsList">["data"]
 
@@ -34,7 +34,7 @@ const methods = atom(null, "methods").pipe(
         methodsAtom(ctx, new Map(res.map((item) => [item.id, { ...item, meta: defaultOpts }])))
       }
     }).pipe(
-      withDataAtom(),
+      withDataAtom(null, (_, data) => isEmptyArray(data) ? null : data),
       withStatusesAtom(),
       withCache({ swr: false }),
       withErrorAtom()
@@ -86,7 +86,7 @@ const methodsControl = atom(null, "methodsControl").pipe(
         methods.fetch.cacheAtom.reset(ctx);
 
         methods.fetch.dataAtom(ctx, (state) => {
-          if (!state) return;
+          if (!state) return null;
           return state.map(m => m.id === id ? { ...m, ...result } : m);
         })
       },

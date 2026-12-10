@@ -10,6 +10,7 @@ import { itemVariant } from "../ui"
 import { Menu } from '@ark-ui/react/menu'
 import { menuVariant } from "@/shared/ui/menu"
 import { translate } from "@/shared/locales/helpers"
+import { Noop } from "@/shared/ui/noop"
 
 const UserActionsChangeRoleGlobalSubmit = reatomComponent(({ ctx }) => {
   const isDisabled = !ctx.spy(usersRestrictState.targetRoleId)
@@ -51,7 +52,7 @@ const Roles = reatomComponent<Pick<RoleProps, "onClick" | "selectedId">>(({ ctx,
   const data = ctx.spy(usersRoles.fetch.dataAtom)
 
   if (ctx.spy(usersRoles.fetch.statusesAtom).isPending) return <RolesSkeleton />;
-  if (!data) return null;
+  if (!data) return <Noop title={translate["panel.nothing-found"]()} />;
 
   return data.map((role) => (
     <Role

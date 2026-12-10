@@ -4,6 +4,8 @@ import { Avatar } from "@/shared/ui/avatar";
 import { Link } from "@/shared/components/config/link/link";
 import { Typography } from "@/shared/ui/typography";
 import { createLink } from "@/shared/components/config/link/link.model";
+import { translate } from "@/shared/locales/helpers";
+import { Noop } from "@/shared/ui/noop";
 import { actions } from "../models/actions.model";
 import { deleteNews, newsList, type NewsSingle } from "../models/news.model";
 import { DeleteButton, EditButton, LinkButton } from "./ui";
@@ -63,7 +65,7 @@ export const NewsList = reatomComponent(({ ctx }) => {
   if (error) return <span className="text-sm text-red">{error.message}</span>;
 
   const data = ctx.spy(newsList.fetch.dataAtom)?.data;
-  if (!data) return null;
+  if (!data) return <Noop title={translate["panel.nothing-found"]()} />;
 
   return (
     <div className="flex h-full w-full flex-col gap-2">

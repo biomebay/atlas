@@ -1,4 +1,4 @@
-# Checks, generated files and deploy
+# Checks and generated files
 
 ## Commands
 
@@ -35,23 +35,12 @@ bun run gen:icons                     # regenerate the SVG sprite
 
 - Build/dev read public `VITE_*` values from `apps/minotaur/.env`; CI resolves
   them from repository variables with prod defaults.
-- Never print or commit secrets; runtime values live in the host env files.
-
-## Deploy
-
-- The app is built by `.github/workflows/build-minotaur.yml` into
-  `registry.fasberry.fun/prod/minotaur:latest` and `:sha-<commit>`.
-- Only `main` is built.
-- Rollout is manual: after CI pushes, run
-  `ssh i-m '/opt/main/mc deploy prod minotaur'`. The
-  `mc-pull-update.timer` is not installed; do not edit the host or compose
-  files from a workstation.
-- Deploy only on an explicit request, from a clean tree, and report the image
-  digest plus a health check.
 - Local `bun --bun run vike build` needs the production `VITE_*` env
-  (`VITE_API_URL`, `VITE_APP_URL`, `VITE_PANEL_API_URL`, `VITE_APP_PORT`, ...) in
-  `apps/minotaur/.env`;
+  (`VITE_API_URL`, `VITE_APP_URL`, `VITE_PANEL_API_URL`, `VITE_APP_PORT`, ...);
   a missing `VITE_APP_PORT` makes the server start with `NaN`.
+- Never print or commit secrets; runtime values live in the host env files.
+- Release and rollout are owned by the infra repository; this app only builds
+  and publishes its image.
 
 ## Git hygiene
 

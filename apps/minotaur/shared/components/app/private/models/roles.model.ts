@@ -1,4 +1,5 @@
 import { client } from "@/shared/lib/client-wrapper"
+import { isEmptyArray } from "@/shared/lib/utils"
 import { reatomAsync, withCache, withDataAtom, withErrorAtom, withStatusesAtom, type AsyncAction } from "@reatom/framework"
 import { notifyAboutRestrictRole } from "./actions.model"
 import { toast } from "sonner"
@@ -24,7 +25,7 @@ export const rolesList = {
     name: "rolesList.fetch",
     onReject: (_, e) => notifyAboutRestrictRole(e)
   }).pipe(
-    withDataAtom(),
+    withDataAtom(null, (_, data) => isEmptyArray(data) ? null : data),
     withCache({ swr: false }),
     withStatusesAtom(),
     withErrorAtom()
@@ -59,7 +60,7 @@ export const permissionsByRole = atom(null, "permissionsByRole").pipe(
       name: `${name}.fetchList`,
       onReject: (_, e) => notifyAboutRestrictRole(e)
     }).pipe(
-      withDataAtom(),
+      withDataAtom(null, (_, data) => isEmptyArray(data?.permissions) ? null : data),
       withCache({ swr: false }),
       withStatusesAtom()
     ),

@@ -60,26 +60,19 @@ refs for DOM only. Below are the wiki naming and model conventions.
 - Forgetting to remove `--theme-reveal-*` from `:root` after a VT - the next click will start the
   circle from the wrong place.
 
-## Build and deploy
+## Build
 
-Production code: `apps/sibyl` (repo `atlas`). The app runs
-in standalone mode and stores content in PostgreSQL on the deploy host (`prod-db-general`,
-database `general`).
+Production code: `apps/sibyl` (repo `atlas`). The app runs in standalone mode
+and stores content in PostgreSQL.
 
 ```bash
 pnpm --filter sibyl type-check
 ```
 
-Deploys are pull-based: push to `main`.
-`.github/workflows/build-sibyl.yml` builds `linux/amd64` on `ubuntu-latest` and pushes
-`registry.fasberry.fun/prod/sibyl:latest` plus `:sha-<commit>`. Rollout is manual:
-`ssh i-m '/opt/main/mc deploy prod sibyl'`; there is no ssh/buildx path from a
-workstation.
-
-The workflow needs `REGISTRY_USERNAME` and `REGISTRY_PASSWORD`; `NODE_AUTH_TOKEN` is optional and
-is mounted as a BuildKit secret for private packages. `NEXT_PUBLIC_SITE_URL`
-is a repo variable (default `https://wiki.fasberry.fun`) and is baked into the image at build
-time; database and auth settings are read at runtime from the host env file.
+`NEXT_PUBLIC_SITE_URL` is a repo variable (default `https://wiki.fasberry.fun`)
+and is baked into the image at build time; database and auth settings are read
+at runtime. `NODE_AUTH_TOKEN` is optional and is mounted as a BuildKit secret
+for private packages.
 
 The app lives in the pnpm workspace, so the build context is the repository root and
 `next.config.mjs` sets `outputFileTracingRoot` to it. Dependencies come from the root
@@ -88,14 +81,10 @@ so `pnpm lint` in the app runs Biome over zero files and reports nothing.
 
 Everything host-side - service and container names, ports, routes, rollout and
 rollback - is owned by the infrastructure repository (`biomebay/infra`).
-A rollback pins `:sha-<commit>` there instead of rebuilding. Do not run compose
-or any host command from this checkout.
+Do not run compose or any host command from this checkout.
 
 Notes:
 - the schema is applied by the app on the first query, so a new database needs no migration step;
-- certificates for `wiki.fasberry.fun` come from the `httpresolver` (HTTP-01). The main
-  `myresolver` uses the Cloudflare DNS challenge, and `api.cloudflare.com` is unreachable from
-  the host, so DNS-01 hangs there;
 - do not push without an explicit request (`AGENTS.md`).
 
 ## Checks

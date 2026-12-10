@@ -14,7 +14,7 @@ This directory is the entry point. Read in order:
 | `editor.md` | Inline editor: component, Reatom model, save and upload APIs |
 | `i18n.md` | Paraglide messages, locale resolution, content translation |
 | `ui.md` | Theme and circle animation, 80px header, favicons, palette |
-| `conventions.md` | Code style, Reatom v3 rules, pitfalls, deploy and preview |
+| `conventions.md` | Code style, Reatom v3 rules, pitfalls, build and checks |
 
 ## Things worth knowing before the first change
 

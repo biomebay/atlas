@@ -50,6 +50,11 @@ export const something = atom(null, "something").pipe(
 - `ctx.schedule` moves the promise to the action context (abort/status aware).
 - `withDataAtom` holds the last successful value; `statusesAtom.isFirstPending`
   drives `PageLoader`; `errorAtom` drives `ErrorBlock`.
+- **Lists normalize an empty response to `null` at the model boundary**:
+  `withDataAtom(null, (_, data) => isEmptyArray(data) ? null : data)`; for
+  payload objects check the list field (`data.data`, `data.permissions`). The
+  view then treats `null` as "nothing to show" and `[]` never reaches it.
+  Single resources use `null` the same way.
 - `withAbort` cancels in-flight requests when the page/model disconnects or a
   new request supersedes the old one.
 - `withCache` is for repeated list requests; reset the cache after mutations.

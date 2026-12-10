@@ -10,7 +10,7 @@ import { withLocalStorage } from "@reatom/persist-web-storage"
 import { toast } from "sonner"
 import { notifyAboutRestrictRole } from "./actions.model"
 import { DEFAULT_SOFT_DELAY } from "@/shared/consts"
-import { invariant } from "@/shared/lib/utils"
+import { invariant, isEmptyArray } from "@/shared/lib/utils"
 import { alertDialog } from "@/shared/components/config/alert-dialog/alert-dialog.model"
 import { createViewerModel } from "@/shared/models/shared.model"
 import { env } from "@/shared/env"
@@ -283,7 +283,7 @@ export const usersRoles = atom(null, "_usersRoles").pipe(
       name: `${name}.fetch`,
       onReject: (_, e) => notifyAboutRestrictRole(e)
     }).pipe(
-      withDataAtom(),
+      withDataAtom(null, (_, data) => isEmptyArray(data) ? null : data),
       withCache({ swr: false }),
       withStatusesAtom(),
       withAbort()

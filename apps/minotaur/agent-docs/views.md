@@ -81,7 +81,9 @@ Every async view shows three states:
 - first load: `PageLoader` (or `Skeleton` for a section);
 - error: `ErrorBlock` with a readable title; mutations also use
   `notifyAboutRestrictRole`/`toast`;
-- empty: an explicit empty state, not a blank area.
+- empty: an explicit empty state, not a blank area. After `pending` and `error`,
+  `!data` is the empty state for a list model (empty responses are normalized to
+  `null`, see `models.md`); if a model keeps `[]`, check `isEmptyArray(data)`.
 
 ## Do not
 

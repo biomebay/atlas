@@ -11,6 +11,7 @@ import { editorExtensions } from "@/shared/components/config/editor/editor.model
 import { normalizeTiptapContent } from "@/shared/lib/tiptap-content";
 import { env } from "@/shared/env";
 import { translate } from "@/shared/locales/helpers"
+import { isEmptyArray } from "@/shared/lib/utils"
 
 export type NewsPayload = ExtractApiData<"getNewsList">["data"]
 export type NewsSingle = NewsPayload["data"][number];
@@ -29,7 +30,7 @@ export const newsList = {
       })
     )
   }, `newsList.fetch`).pipe(
-    withDataAtom(null),
+    withDataAtom(null, (_, payload) => isEmptyArray(payload?.data) ? null : payload),
     withStatusesAtom(),
     withCache({ swr: false }),
     withErrorAtom()

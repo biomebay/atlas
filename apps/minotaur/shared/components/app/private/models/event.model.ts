@@ -6,6 +6,7 @@ import { toast } from "sonner"
 import { actions, notifyAboutRestrictRole } from "./actions.model"
 import { alertDialog } from "@/shared/components/config/alert-dialog/alert-dialog.model"
 import { translate } from "@/shared/locales/helpers"
+import { isEmptyArray } from "@/shared/lib/utils"
 
 export const events = atom(null, "events").pipe(
   withAssign((_, name) => ({
@@ -14,7 +15,7 @@ export const events = atom(null, "events").pipe(
         getEvents({ limit: 12 }, { signal: ctx.controller.signal })
       )
     }, `${name}.fetch`).pipe(
-      withDataAtom(null),
+      withDataAtom(null, (_, data) => isEmptyArray(data) ? null : data),
       withCache({ swr: false }),
       withStatusesAtom(),
       withErrorAtom()

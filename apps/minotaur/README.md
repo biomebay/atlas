@@ -13,10 +13,8 @@ See [SETUP.md](./SETUP.md).
 
 ## Deploy
 
-Images are built by `.github/workflows/build-minotaur.yml` on push to `main`.
-CI builds on `ubuntu-latest` and pushes
-`registry.fasberry.fun/prod/minotaur:latest` and `:sha-<commit>`. Rollout is
-manual: `ssh i-m '/opt/main/mc deploy prod minotaur'`.
+The app image is built on push to `main`. Release and rollout are owned by
+`biomebay/infra`; this repository does not describe host steps.
 
 ## Development
 

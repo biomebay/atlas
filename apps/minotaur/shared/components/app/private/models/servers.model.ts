@@ -1,4 +1,5 @@
 import { client } from "@/shared/lib/client-wrapper"
+import { isEmptyArray } from "@/shared/lib/utils"
 import {
   action, atom, reatomAsync,
   withAssign, withDataAtom, withErrorAtom, withStatusesAtom
@@ -183,7 +184,7 @@ export const servers = atom(null, "servers").pipe(
         client.get("/privated/servers/")
       )
     }, `${name}.fetch`).pipe(
-      withDataAtom(null),
+      withDataAtom(null, (_, data) => isEmptyArray(data) ? null : data),
       withStatusesAtom(),
       withErrorAtom(),
     ),

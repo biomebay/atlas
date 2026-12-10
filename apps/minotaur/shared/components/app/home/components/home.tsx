@@ -428,10 +428,12 @@ const GuestStore = reatomComponent(({ ctx }) => {
 }, "GuestStore")
 
 const GuestFaqList = reatomComponent(({ ctx }) => {
-  const data = ctx.spy(homeFaq.dataAtom) ?? []
+  const data = ctx.spy(homeFaq.dataAtom)
 
   if (!data) return (
-    <div></div>
+    <span className="text-sm text-neutral-500">
+      {translate["panel.faq-empty"]()}
+    </span>
   )
 
   return (

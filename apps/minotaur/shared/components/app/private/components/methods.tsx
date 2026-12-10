@@ -7,6 +7,7 @@ import { Switch } from "@/shared/ui/switch";
 import { ErrorBlock } from "@/shared/ui/error-block";
 import { Button } from "@/shared/ui/button";
 import { translate } from "@/shared/locales/helpers"
+import { Noop } from "@/shared/ui/noop";
 
 const { methods, methodsControl, getMethodIsLoading } = methodsModel()
 
@@ -110,7 +111,7 @@ export const Methods = reatomComponent(({ ctx }) => {
   }
 
   const data = ctx.spy(methods.fetch.dataAtom);
-  if (!data) return null;
+  if (!data) return <Noop title={translate["panel.nothing-found"]()} />;
 
   return data.map((method) => <Method key={method.id} {...method} />)
 }, "Methods")

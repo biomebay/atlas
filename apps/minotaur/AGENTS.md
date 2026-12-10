@@ -65,6 +65,6 @@ is maintained by hand. Match these rules in new and edited files:
 ## Docs
 
 Topic guides live in [`agent-docs/`](./agent-docs/README.md): views, models,
-data and API, UI and styling, routing and auth, i18n, checks and deploy,
-canonical snippets. The pre-flight commands and the deploy path are in
-[`agent-docs/checks-deploy.md`](./agent-docs/checks-deploy.md).
+data and API, UI and styling, routing and auth, i18n, checks, canonical
+snippets. The pre-flight commands are in
+[`agent-docs/checks.md`](./agent-docs/checks.md).
