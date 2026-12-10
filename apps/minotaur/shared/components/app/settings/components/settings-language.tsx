@@ -1,7 +1,7 @@
 import { reatomComponent } from "@reatom/npm-react"
 import type { ReactNode } from "react"
 import { spawn, type Ctx } from "@reatom/framework"
-import { clsx } from "cnfast"
+import { cn } from "cnfast"
 import { toast } from "sonner"
 import { locales, type Locale } from "@/paraglide/runtime"
 import { LOCALES_MAP, LOCALES_NATIVE_MAP } from "@/shared/locales"
@@ -32,7 +32,7 @@ const reopenLanguageSettings = (ctx: Ctx) => {
   })
 }
 
-const optionClass = (active: boolean) => clsx(
+const optionClass = (active: boolean) => cn(
   "flex w-full cursor-pointer items-center gap-3 rounded-xl border px-3 py-3 text-left duration-150",
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-400",
   active
@@ -48,7 +48,7 @@ const OptionIcon = ({ children }: { children: ReactNode }) => (
 )
 
 const OptionCheck = ({ active }: { active: boolean }) => (
-  <span className={clsx(
+  <span className={cn(
     "flex size-5 shrink-0 items-center justify-center rounded-full",
     active ? "bg-green-500/15 text-green-400" : "text-transparent",
   )}>

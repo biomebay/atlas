@@ -6,6 +6,7 @@ import { playerLands, playerLandsState } from "../models/player-lands.model"
 import { atom } from "@reatom/framework"
 import { createLink } from "@/shared/components/config/link/link.model"
 import { ErrorBlock } from "@/shared/ui/error-block"
+import { EmptyState } from "@/shared/ui/empty-state"
 import type { LandSimilar } from "../../lands/models/lands.model"
 import { translate } from "@/shared/locales/helpers"
 import { CardWithBorder } from "@/shared/ui/card-with-border"
@@ -49,11 +50,7 @@ const PlayerLandsList = reatomComponent(({ ctx }) => {
 
   const data = ctx.spy(playerLandsState.data)?.data
   if (!data) {
-    return (
-      <Typography color="gray" className="text-lg">
-        {translate["player.lands.empty"]()}
-      </Typography>
-    )
+    return <EmptyState icon="sprite:map" title={translate["player.lands.empty"]()} />
   }
 
   return data.map(land => <PlayerLand key={land.ulid} {...land} />)

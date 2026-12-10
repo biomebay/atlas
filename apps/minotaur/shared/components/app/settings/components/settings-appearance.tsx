@@ -12,7 +12,7 @@ import {
   type StoreView,
 } from "../models/settings-appearance.model";
 import { Icon, type IconName } from "@/shared/ui/icon";
-import { clsx } from "cnfast";
+import { cn } from "cnfast";
 import { sound } from "@/shared/models/sounds.model";
 
 const SettingsToggle = reatomComponent<{
@@ -125,7 +125,7 @@ const StoreViewSetting = reatomComponent(({ ctx }) => {
               type="button"
               aria-pressed={isActive}
               onClick={() => appearanceState.storeView(ctx, isStoreView(view) ? view : "grid")}
-              className={clsx(
+              className={cn(
                 "flex h-8 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold duration-150",
                 isActive
                   ? "bg-neutral-50 text-neutral-950"

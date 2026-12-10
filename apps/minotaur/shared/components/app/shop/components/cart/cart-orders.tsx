@@ -3,6 +3,7 @@ import { Typography } from "@/shared/ui/typography"
 import { cartOrders, cartOrdersState } from "../../models/store-orders.model"
 import { Link } from "@/shared/components/config/link/link"
 import { Button } from "@/shared/ui/button"
+import { EmptyState, emptyActionClass } from "@/shared/ui/empty-state"
 import { PageLoader } from "@/shared/ui/page-loader"
 import { type AtomMut } from "@reatom/framework"
 import { Menu } from '@ark-ui/react/menu'
@@ -41,15 +42,17 @@ function formatPrice(price: Record<string, number>) {
 
 const CartOrdersEmpty = () => {
   return (
-    <div className="flex flex-col w-full bg-neutral-900 p-2 sm:p-3 lg:p-4 rounded-lg">
-      <Typography className='text-2xl font-semibold'>{translate["store.orders.empty.title"]()}</Typography>
-      <Typography className="text-neutral-400 text-base leading-5">
-        {translate["store.orders.empty.description"]()}
-      </Typography>
-      <Link href="/store/cart" className="w-fit mt-4 leading-5 text-base text-green-400">
-        {translate["store.orders.empty.to-cart"]()}
-      </Link>
-    </div>
+    <EmptyState
+      icon="sprite:basket"
+      title={translate["store.orders.empty.title"]()}
+      description={translate["store.orders.empty.description"]()}
+      className="rounded-xl bg-neutral-900"
+      action={
+        <Link href="/store/cart" className={emptyActionClass}>
+          {translate["store.orders.empty.to-cart"]()}
+        </Link>
+      }
+    />
   )
 }
 

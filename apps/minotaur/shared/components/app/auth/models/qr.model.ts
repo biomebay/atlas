@@ -4,7 +4,6 @@ import {
 import { onEvent } from "@reatom/web";
 import { client } from "@/shared/lib/client-wrapper";
 import { invariant } from "@/shared/lib/utils";
-import { createWsUrl, getApiHost } from "@/shared/lib/helpers";
 import { env } from "@/shared/env";
 import { logError } from "@/shared/lib/log";
 import { pageState } from "@/shared/models/page-context.model";
@@ -12,6 +11,24 @@ import { getNextPath, goAfterAuth } from "@/shared/lib/auth-redirect";
 import { track } from "@/shared/lib/umami";
 import { sound } from "@/shared/models/sounds.model";
 import { getVisitorId } from "./visitor.model";
+
+const getApiHost = () => new URL(env.VITE_API_URL).hostname
+
+type CreateWs = {
+  host: string
+  port?: number | string
+  path?: string
+  isSecure?: boolean
+}
+
+const createWsUrl = ({ host, port, path = "", isSecure = true }: CreateWs): string => {
+  const protocol = isSecure ? "wss" : "ws"
+  const cleanPath = path.startsWith("/") ? path : `/${path}`
+  const portSuffix = port ? `:${port}` : ""
+  const cleanHost = host.replace(/\/+$/, "")
+
+  return `${protocol}://${cleanHost}${portSuffix}${cleanPath}`
+}
 
 export type QREventsEvent =
   | "expired"

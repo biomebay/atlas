@@ -15,7 +15,7 @@ import { redirect } from "vike/abort"
 import { pageState } from "@/shared/models/page-context.model"
 import { getNotExistUrlByEntity } from "@/shared/lib/helpers"
 import { buildAuthRedirect } from "@/shared/lib/auth-redirect"
-import { buildPlayerTags, sortPlayerGroups } from "../groups"
+import { buildPlayerTags, sortPlayerGroups } from "./groups"
 
 export const PLAYER_RATE_DATA_KEY = "playerRateState.data";
 export const PLAYER_TAGS_DATA_KEY = "playerState.tags"

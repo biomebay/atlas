@@ -1,4 +1,4 @@
-import { clsx } from "cnfast"
+import { cn } from "cnfast"
 import {
   chargebackStatusLabel, chargebackStatusTone, paymentStatusLabel,
   paymentStatusTone, refundStatusLabel, type PaymentStatusTone,
@@ -18,7 +18,7 @@ type BadgeProps = {
 }
 
 export const PaymentStatusBadge = ({ status, className }: BadgeProps) => (
-  <span className={clsx(
+  <span className={cn(
     "inline-flex items-center rounded-md border px-2 py-0.5 text-xs whitespace-nowrap",
     TONE_STYLES[paymentStatusTone(status)],
     className,
@@ -28,7 +28,7 @@ export const PaymentStatusBadge = ({ status, className }: BadgeProps) => (
 )
 
 export const RefundStatusBadge = ({ status, className }: BadgeProps) => (
-  <span className={clsx(
+  <span className={cn(
     "inline-flex items-center rounded-md border px-2 py-0.5 text-xs whitespace-nowrap",
     TONE_STYLES[paymentStatusTone(status)],
     className,
@@ -38,7 +38,7 @@ export const RefundStatusBadge = ({ status, className }: BadgeProps) => (
 )
 
 export const ChargebackStatusBadge = ({ status, className }: BadgeProps) => (
-  <span className={clsx(
+  <span className={cn(
     "inline-flex items-center rounded-md border px-2 py-0.5 text-xs whitespace-nowrap",
     TONE_STYLES[chargebackStatusTone(status)],
     className,

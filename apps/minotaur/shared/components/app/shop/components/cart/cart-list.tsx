@@ -1,6 +1,7 @@
 import { reatomComponent } from "@reatom/npm-react"
 import { Typography } from "@/shared/ui/typography"
 import { Button } from "@/shared/ui/button"
+import { EmptyState, emptyActionClass } from "@/shared/ui/empty-state"
 import { Link } from "@/shared/components/config/link/link"
 import { alertDialog } from "@/shared/components/config/alert-dialog/alert-dialog.model"
 import { ChangeRecipientDialog } from "../recipient/change-recipient"
@@ -107,19 +108,17 @@ const CartListHeader = reatomComponent(({ ctx }) => {
 
 const CartContentEmpty = () => {
   return (
-    <div className="flex flex-col gap-4 rounded-xl bg-neutral-900 p-4 sm:p-6">
-      <Typography className='text-2xl font-semibold'>
-        {translate["cart.content.empty.title"]()}
-      </Typography>
-      <Typography className="text-neutral-400 text-base leading-5">
-        {translate["cart.content.empty.description"]()}
-      </Typography>
-      <Link href="/store" className="w-fit">
-        <Button background="white" className="h-10 font-semibold">
+    <EmptyState
+      icon="sprite:basket"
+      title={translate["cart.content.empty.title"]()}
+      description={translate["cart.content.empty.description"]()}
+      className="rounded-xl bg-neutral-900"
+      action={
+        <Link href="/store" className={emptyActionClass}>
           {translate["cart.content.empty.to-store"]()}
-        </Button>
-      </Link>
-    </div>
+        </Link>
+      }
+    />
   )
 }
 

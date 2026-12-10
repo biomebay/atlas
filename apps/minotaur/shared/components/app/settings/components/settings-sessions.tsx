@@ -2,6 +2,7 @@ import { Button } from "@/shared/ui/button";
 import { reatomComponent, useUpdate } from "@reatom/npm-react";
 import { sessions, sessionsState, type SessionPayload } from "../models/settings-security.model";
 import { Skeleton } from "@/shared/ui/skeleton";
+import { EmptyState } from "@/shared/ui/empty-state";
 import { isEmptyArray } from "@/shared/lib/utils";
 import { Typography } from "@/shared/ui/typography";
 import { Icon, type IconName } from "@/shared/ui/icon";
@@ -142,11 +143,7 @@ const SessionsListActive = reatomComponent(({ ctx }) => {
 
   const data = ctx.spy(sessionsState.activeList);
   if (!data || isEmptyArray(data)) {
-    return (
-      <Typography color="gray" className="text-sm">
-        {translate["settings.devices.sections.sessions.empty"]()}
-      </Typography>
-    )
+    return <EmptyState variant="inline" title={translate["settings.devices.sections.sessions.empty"]()} />
   }
 
   return data.map((session) => <SessionItem key={session.id} session={session} type="active" />)
@@ -180,11 +177,7 @@ const LoginHistory = reatomComponent(({ ctx }) => {
 
   const data = ctx.spy(sessionsState.history);
   if (!data || isEmptyArray(data)) {
-    return (
-      <Typography color="gray" className="text-sm">
-        {translate["settings.devices.sections.sessions.history.empty"]()}
-      </Typography>
-    )
+    return <EmptyState variant="inline" title={translate["settings.devices.sections.sessions.history.empty"]()} />
   }
 
   return (

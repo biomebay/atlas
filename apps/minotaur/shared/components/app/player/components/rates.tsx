@@ -11,6 +11,7 @@ import { Typography } from "@/shared/ui/typography"
 import { Skeleton } from "@/shared/ui/skeleton"
 import { ErrorBlock } from "@/shared/ui/error-block"
 import { BackButton } from "@/shared/ui/back-button"
+import { EmptyState, emptyActionClass } from "@/shared/ui/empty-state"
 import { currentUserState } from "@/shared/models/current-user/index.model"
 import { userState } from "@/shared/models/app/index.model"
 import { pageState } from "@/shared/models/page-context.model"
@@ -262,28 +263,16 @@ const RatesEmpty = reatomComponent(({ ctx }) => {
     : translate["ratings.rates.empty-hint"]({ nickname })
 
   return (
-    <CardWithBorder contentClassName="flex flex-col items-center gap-3 p-6 text-center">
-      <span className="flex size-14 items-center justify-center rounded-2xl bg-green-500/10 text-green-400">
-        <Icon name="sprite:heart" className="size-7" />
-      </span>
-      <div className="flex flex-col gap-1">
-        <Typography className="text-lg font-semibold text-neutral-50">
-          {translate["ratings.rates.empty"]()}
-        </Typography>
-        <Typography color="gray" className="max-w-sm text-sm">
-          {hint}
-        </Typography>
-      </div>
-      {!isOwn && (
-        <Link
-          href={createLink("player", nickname)}
-          className="rounded-xl bg-green-700 px-4 py-2 text-sm font-semibold
-            text-neutral-50 duration-150 hover:bg-green-600"
-        >
+    <EmptyState
+      icon="sprite:heart"
+      title={translate["ratings.rates.empty"]()}
+      description={hint}
+      action={!isOwn && (
+        <Link href={createLink("player", nickname)} className={emptyActionClass}>
           {translate["ratings.rates.rate-action"]()}
         </Link>
       )}
-    </CardWithBorder>
+    />
   )
 }, "RatesEmpty")
 

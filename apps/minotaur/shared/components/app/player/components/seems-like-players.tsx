@@ -16,6 +16,7 @@ import { Tooltip } from '@ark-ui/react/tooltip'
 import { Portal } from '@ark-ui/react/portal'
 import { createLink } from "@/shared/components/config/link/link.model";
 import { ErrorBlock } from "@/shared/ui/error-block";
+import { EmptyState } from "@/shared/ui/empty-state";
 import { SummaryNumber } from "@/shared/ui/summary-number";
 import { Button } from "@/shared/ui/button";
 import { Typography } from "@/shared/ui/typography";
@@ -130,16 +131,12 @@ const PlayerSeemsLikePlayersListSkeleton = () => {
 
 const PlayerSeemsLikePlayersEmpty = () => {
   return (
-    <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed
-      border-neutral-800 bg-neutral-900/40 px-4 py-8 text-center">
-      <Icon name="sprite:user-circle" className="size-8 text-neutral-600" />
-      <Typography className="text-sm font-semibold text-neutral-200">
-        {translate["player.seems-like-players.empty.title"]()}
-      </Typography>
-      <Typography className="text-xs text-neutral-500">
-        {translate["player.seems-like-players.empty.description"]()}
-      </Typography>
-    </div>
+    <EmptyState
+      icon="sprite:user-circle"
+      title={translate["player.seems-like-players.empty.title"]()}
+      description={translate["player.seems-like-players.empty.description"]()}
+      className="rounded-xl border border-dashed border-neutral-800 bg-neutral-900/40"
+    />
   )
 }
 

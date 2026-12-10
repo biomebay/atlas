@@ -2,7 +2,7 @@ import { scrollableVariant } from "@/shared/consts/style-variants"
 import { BackButton } from "@/shared/ui/back-button"
 import { buttonVariants } from "@/shared/ui/button"
 import { Link } from "@/shared/components/config/link/link"
-import { clsx } from "cnfast"
+import { cn } from "cnfast"
 import { translate } from "@/shared/locales/helpers"
 
 const BADGES = [
@@ -17,7 +17,7 @@ export const CartNavigation = () => (
       <Link
         key={badge.href}
         href={badge.href}
-        className={clsx(
+        className={cn(
           buttonVariants({ background: "default", className: "h-10 text-sm text-nowrap font-semibold" }),
           "data-[state=active]:bg-neutral-200 data-[state=active]:text-neutral-950",
         )}

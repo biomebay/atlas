@@ -5,7 +5,7 @@ import { translate } from "@/shared/locales/helpers";
 import {
   getPlayerGroupMeta,
   UNKNOWN_PLAYER_GROUP_COLOR,
-} from "@/shared/components/app/player/groups";
+} from "@/shared/components/app/player/models/groups";
 import { pageState } from "@/shared/models/page-context.model";
 import { Rate } from "./rate";
 

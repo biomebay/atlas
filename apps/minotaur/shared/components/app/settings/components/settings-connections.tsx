@@ -17,6 +17,7 @@ import { dayjs } from "@/shared/lib/dayjs";
 import { translate } from "@/shared/locales/helpers";
 import { toast } from "sonner";
 import { ErrorBlock } from "@/shared/ui/error-block";
+import { EmptyState } from "@/shared/ui/empty-state";
 
 const {
   getConnectionStatusAtom,
@@ -291,11 +292,7 @@ const ConnectionsList = reatomComponent(({ ctx }) => {
   const data = ctx.spy(connections.fetchList.dataAtom)
 
   if (!data.length) {
-    return (
-      <Typography color="gray" className="text-sm">
-        {translate["settings.connections.empty"]()}
-      </Typography>
-    )
+    return <EmptyState variant="inline" title={translate["settings.connections.empty"]()} />
   }
 
   return data.map((social) => <ConnectionsListItem key={social.social} {...social} />)

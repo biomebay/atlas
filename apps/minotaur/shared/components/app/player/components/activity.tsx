@@ -15,7 +15,7 @@ import { serverName } from "@/shared/lib/server-name";
 import { CardWithBorder } from "@/shared/ui/card-with-border";
 import { Icon } from "@/shared/ui/icon";
 import { Link } from "@/shared/components/config/link/link";
-import { squaremapHash } from "@/shared/lib/squaremap";
+import { squaremapHash } from "../models/squaremap";
 import { toast } from "sonner";
 
 export type PlayerLocationData = {

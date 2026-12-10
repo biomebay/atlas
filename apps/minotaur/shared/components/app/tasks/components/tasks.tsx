@@ -5,6 +5,7 @@ import { Button } from "@/shared/ui/button"
 import { Typography } from "@/shared/ui/typography"
 import { Skeleton } from "@/shared/ui/skeleton"
 import { ErrorBlock } from "@/shared/ui/error-block"
+import { EmptyState } from "@/shared/ui/empty-state"
 import { Toolbar, ToolbarGroup, ToolbarSelect } from "@/shared/ui/toolbar"
 import { belkoinImage, charismImage } from "@/shared/consts/images"
 import { dayjs } from "@/shared/lib/dayjs"
@@ -134,38 +135,32 @@ const TasksGrid = ({ tasks }: { tasks: TaskItem[] }) => (
 )
 
 const TasksEmpty = () => (
-  <div className="flex flex-col items-center gap-3 rounded-xl px-6 py-14 text-center">
-    <div className="flex size-12 items-center justify-center rounded-full bg-neutral-800">
-      <Icon name="sprite:trophy" className="size-5 text-neutral-400" />
-    </div>
-    <div className="flex flex-col gap-1">
-      <Typography className="font-semibold">{translate["tasks.empty"]()}</Typography>
-      <Typography color="gray" className="text-sm">{translate["tasks.empty-hint"]()}</Typography>
-    </div>
-  </div>
+  <EmptyState
+    icon="sprite:trophy"
+    title={translate["tasks.empty"]()}
+    description={translate["tasks.empty-hint"]()}
+  />
 )
 
 const TasksFilteredEmpty = reatomComponent(({ ctx }) => (
-  <div className="flex flex-col items-center gap-3 rounded-xl px-6 py-14 text-center">
-    <div className="flex size-12 items-center justify-center rounded-full bg-neutral-800">
-      <Icon name="sprite:search" className="size-5 text-neutral-400" />
-    </div>
-    <div className="flex flex-col gap-1">
-      <Typography className="font-semibold">{translate["tasks.filtered-empty"]()}</Typography>
-      <Typography color="gray" className="text-sm">{translate["tasks.filtered-empty-hint"]()}</Typography>
-    </div>
-    <Button
-      background="default"
-      className="h-9 px-4 text-sm font-semibold"
-      onClick={() => {
-        taskSearch(ctx, "")
-        taskCurrency(ctx, "ALL")
-        taskSort(ctx, "reward")
-      }}
-    >
-      {translate["tasks.reset"]()}
-    </Button>
-  </div>
+  <EmptyState
+    icon="sprite:search"
+    title={translate["tasks.filtered-empty"]()}
+    description={translate["tasks.filtered-empty-hint"]()}
+    action={
+      <Button
+        background="white"
+        className="h-9 px-4 text-sm"
+        onClick={() => {
+          taskSearch(ctx, "")
+          taskCurrency(ctx, "ALL")
+          taskSort(ctx, "reward")
+        }}
+      >
+        {translate["tasks.reset"]()}
+      </Button>
+    }
+  />
 ), "TasksFilteredEmpty")
 
 export const TasksHeader = reatomComponent(({ ctx }) => {

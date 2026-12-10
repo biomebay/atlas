@@ -1,23 +1,20 @@
-import { Typography } from "@/shared/ui/typography"
 import { Button } from "@/shared/ui/button"
 import { reatomComponent } from "@reatom/npm-react"
 import { storeItems, storeItemsState } from "../../models/store.model"
-import { getStaticImage } from "@/shared/lib/helpers"
 import { PageLoader } from "@/shared/ui/page-loader"
+import { EmptyState } from "@/shared/ui/empty-state"
 import { StoreItem, StoreItemRow } from "./store-item"
 import { appearanceState } from "../../../settings/models/settings-appearance.model"
 import { pageState } from "@/shared/models/page-context.model"
 import { isEmptyArray } from "@/shared/lib/utils"
 import { translate } from "@/shared/locales/helpers"
 
-const itemsNotFoundImage = getStaticImage("minecraft/items/block_inspect.webp")
-
 const ItemsNotFound = () => {
   return (
-    <div className="flex flex-col gap-2 items-center h-full justify-center w-full">
-      <img src={itemsNotFoundImage} width={64} height={64} alt="" />
-      <Typography className="text-xl font-semibold">{translate["store.list.empty"]()}</Typography>
-    </div>
+    <EmptyState
+      icon="sprite:basket"
+      title={translate["store.list.empty"]()}
+    />
   )
 }
 

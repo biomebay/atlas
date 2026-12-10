@@ -1,5 +1,5 @@
 import { reatomComponent } from "@reatom/npm-react"
-import { clsx } from "cnfast"
+import { cn } from "cnfast"
 import { Link } from "@/shared/components/config/link/link"
 import { translate } from "@/shared/locales/helpers"
 import { cartPaymentReturnAtom, type CartPaymentResult } from "../models/cart-return.model"
@@ -31,7 +31,7 @@ export const CartPaymentReturn = reatomComponent(({ ctx }) => {
 
   return (
     <output
-      className={clsx(
+      className={cn(
         "flex flex-col gap-2 rounded-xl border p-3",
         "sm:flex-row sm:items-center sm:justify-between",
         TONE[payment.status],
