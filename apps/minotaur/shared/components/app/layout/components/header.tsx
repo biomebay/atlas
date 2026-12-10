@@ -20,7 +20,7 @@ import { locale, localeState } from "@/shared/models/shared.model";
 import { createListCollection, Select } from "@ark-ui/react/select";
 import { SelectItemIndicator, selectVariant } from "@/shared/ui/select";
 import { UserMenu } from "./header-menu";
-import { clsx } from "cnfast";
+import { cn } from "cnfast";
 import { pageState } from "@/shared/models/page-context.model";
 import { buildAuthRedirect } from "@/shared/lib/auth-redirect";
 
@@ -70,7 +70,7 @@ const CartTrigger = reatomComponent(({ ctx }) => {
     >
       <Icon
         name="sprite:basket"
-        className={clsx(
+        className={cn(
           "size-6 duration-150 group-data-[trigger=true]:text-green-500",
           cartItemsLength > 0 ? "text-green-400" : "text-neutral-500",
         )}

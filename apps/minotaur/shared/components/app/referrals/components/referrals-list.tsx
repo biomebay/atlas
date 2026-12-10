@@ -3,8 +3,8 @@ import { referrals, type Referral } from "../models/referrals.model";
 import { Avatar } from "@/shared/ui/avatar";
 import { Link } from "@/shared/components/config/link/link";
 import { Skeleton } from "@/shared/ui/skeleton";
-import { Typography } from "@/shared/ui/typography";
-import { ErrorBlock } from "@/shared/ui/error-block";
+import { ErrorBlock } from "@/shared/ui/error-block"
+import { EmptyState } from "@/shared/ui/empty-state";
 import { createLink } from "@/shared/components/config/link/link.model";
 import { dayjs } from "@/shared/lib/dayjs";
 import { translate } from "@/shared/locales/helpers"
@@ -63,15 +63,12 @@ export const ReferralsList = reatomComponent(({ ctx }) => {
   const data = ctx.spy(referrals.fetch.dataAtom)
   if (!data) {
     return (
-      <div className="flex w-full flex-col items-center
-        gap-2 rounded-xl bg-neutral-900 p-6 text-center">
-        <Typography className="text-sm font-semibold">
-          {translate["referrals.list.empty"]()}
-        </Typography>
-        <Typography className="max-w-sm text-xs text-neutral-400">
-          {translate["referrals.list.empty-hint"]()}
-        </Typography>
-      </div>
+      <EmptyState
+        icon="sprite:gift"
+        title={translate["referrals.list.empty"]()}
+        description={translate["referrals.list.empty-hint"]()}
+        className="rounded-xl bg-neutral-900"
+      />
     )
   }
 

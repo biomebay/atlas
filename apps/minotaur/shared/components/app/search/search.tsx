@@ -5,6 +5,7 @@ import { Avatar } from "@/shared/ui/avatar"
 import { Skeleton } from "@/shared/ui/skeleton"
 import { Input } from "@/shared/ui/input"
 import { Button } from "@/shared/ui/button"
+import { EmptyState } from "@/shared/ui/empty-state"
 import { Link } from "@/shared/components/config/link/link"
 import { createLink } from "@/shared/components/config/link/link.model"
 import { scrollableVariant } from "@/shared/consts/style-variants"
@@ -169,12 +170,12 @@ const ResultsSkeleton = () => (
 )
 
 const ResultsEmpty = () => (
-  <div className="flex flex-col items-center gap-2 rounded-xl bg-neutral-900 px-6 py-10 text-center">
-    <Typography className="font-semibold">{translate["search.empty"]()}</Typography>
-    <Typography color="gray" className="text-sm">
-      {translate["search.empty-hint"]()}
-    </Typography>
-  </div>
+  <EmptyState
+    icon="sprite:search"
+    title={translate["search.empty"]()}
+    description={translate["search.empty-hint"]()}
+    className="rounded-xl bg-neutral-900"
+  />
 )
 
 const ResultsHeader = reatomComponent<{ count: number, hasNextPage: boolean }>(({ ctx, count, hasNextPage }) => {

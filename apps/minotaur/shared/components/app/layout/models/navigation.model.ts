@@ -1,4 +1,5 @@
-import { CONFIG_PANEL_READ_PERMISSION, currentUserState } from "@/shared/models/current-user/index.model";
+import { PERMISSION, type Permission } from "@repo/shared/types/gen/api/permissions"
+import { currentUserState } from "@/shared/models/current-user/index.model";
 import { action, type Action, atom, type CtxSpy } from "@reatom/framework";
 import { settingsState } from "../../settings/models/settings.model";
 import type { IconName } from "@/shared/ui/icon"
@@ -78,7 +79,7 @@ export const createMobileNavigationLinks = (): HeaderLink[] => [
 export type MenuLink = {
   title: string,
   type: "default" | "privated",
-  permission?: string,
+  permission?: Permission,
   href: string
 }
 export const createHeaderMenuLinks = (): MenuLink[] => [
@@ -119,7 +120,7 @@ export const createHeaderMenuLinks = (): MenuLink[] => [
   },
   {
     title: translate["shared.header.menu.private"](),
-    permission: CONFIG_PANEL_READ_PERMISSION,
+    permission: PERMISSION.configPanelRead,
     type: "privated",
     href: "/private",
   }

@@ -20,6 +20,7 @@ import { Button } from "@/shared/ui/button"
 import { Icon } from "@/shared/ui/icon"
 import { Skeleton } from "@/shared/ui/skeleton"
 import { Typography } from "@/shared/ui/typography"
+import { EmptyState } from "@/shared/ui/empty-state"
 import { WalletChips } from "@/shared/components/app/wallet/components/wallet-chips"
 import { home } from "../models/home.model"
 import { homeFaq } from "../models/faq.model"
@@ -202,9 +203,7 @@ const PlayerTasks = reatomComponent(({ ctx }) => {
           ))}
         </ul>
       ) : (
-        <span className="text-sm text-neutral-500">
-          {translate["home.tasks.empty"]()}
-        </span>
+        <EmptyState variant="inline" title={translate["home.tasks.empty"]()} />
       )}
     </Card>
   )
@@ -258,7 +257,7 @@ const PlayerLandItem = reatomComponent(({ ctx }) => {
 
   if (!land) return (
     <div className="flex flex-col gap-2">
-      <span className="text-sm text-neutral-400">{translate["home.land.empty"]()}</span>
+      <EmptyState variant="inline" title={translate["home.land.empty"]()} />
       <Link href="/lands" className="w-fit">
         <Button background="default" className="h-8 text-xs font-semibold">
           {translate["home.land.create"]()}
@@ -339,9 +338,7 @@ const GuestTopPlayersList = reatomComponent(({ ctx }) => {
   const data = ctx.spy(home.topPlayers.dataAtom)
 
   if (!data) return (
-    <span className="text-sm text-neutral-500">
-      {translate["home.top.empty"]()}
-    </span>
+    <EmptyState variant="inline" title={translate["home.top.empty"]()} />
   )
 
   return (
@@ -384,9 +381,7 @@ const GuestStoreList = reatomComponent(({ ctx }) => {
   const data = ctx.spy(home.storeItems.dataAtom)
 
   if (!data) return (
-    <span className="text-sm text-neutral-500">
-      {translate["home.store.empty"]()}
-    </span>
+    <EmptyState variant="inline" title={translate["home.store.empty"]()} />
   )
 
   return (
@@ -431,9 +426,7 @@ const GuestFaqList = reatomComponent(({ ctx }) => {
   const data = ctx.spy(homeFaq.dataAtom)
 
   if (!data) return (
-    <span className="text-sm text-neutral-500">
-      {translate["panel.faq-empty"]()}
-    </span>
+    <EmptyState variant="inline" title={translate["panel.faq-empty"]()} />
   )
 
   return (

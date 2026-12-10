@@ -14,7 +14,7 @@ import { WalletChips } from "../../wallet/components/wallet-chips";
 import { appearanceState } from "../../settings/models/settings-appearance.model";
 import { navigate } from "vike/client/router";
 import { currentUserState } from "@/shared/models/current-user/index.model";
-import { clsx } from "cnfast";
+import { cn } from "cnfast";
 import { createLink } from "@/shared/components/config/link/link.model";
 import { translate } from "@/shared/locales/helpers"
 
@@ -33,7 +33,7 @@ const MenuActionItem = reatomComponent<MenuActionItemType & { variant: ItemVaria
       closeDrawer(ctx, variant)
       cb(ctx)
     },
-    className: clsx("gap-2 w-full font-semibold text-base", className),
+    className: cn("gap-2 w-full font-semibold text-base", className),
     disabled: disabled?.(ctx) ?? false,
     value: label
   })

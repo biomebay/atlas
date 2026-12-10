@@ -4,6 +4,7 @@ import { Toolbar, ToolbarActions, ToolbarSelect } from "@/shared/ui/toolbar"
 import { Skeleton } from "@/shared/ui/skeleton"
 import { availableServers, mapSortAtom, type AvailableServer } from "../models/map.model"
 import { ErrorBlock } from "@/shared/ui/error-block"
+import { EmptyState } from "@/shared/ui/empty-state"
 import { Typography } from "@/shared/ui/typography"
 import { Icon } from "@/shared/ui/icon"
 import { Avatar } from "@/shared/ui/avatar"
@@ -131,13 +132,11 @@ const ServersListSkeleton = () => (
   </div>
 )
 
-const ServersListError = () => (
-  <div className="flex flex-col items-center gap-2 py-16 text-center">
-    <Icon name="sprite:map" className="size-8 text-neutral-600" />
-    <Typography color="gray" className="text-sm">
-      {translate["map.empty"]()}
-    </Typography>
-  </div>
+const ServersListEmpty = () => (
+  <EmptyState
+    icon="sprite:map"
+    title={translate["map.empty"]()}
+  />
 )
 
 export const ServersList = reatomComponent(({ ctx }) => {
@@ -148,7 +147,7 @@ export const ServersList = reatomComponent(({ ctx }) => {
   if (error) return <ErrorBlock title={error.message} />
 
   const data = ctx.spy(availableServers.fetch.dataAtom)
-  if (!data || data.length === 0) return <ServersListError />
+  if (!data || data.length === 0) return <ServersListEmpty />
 
   const status = ctx.spy(serverStatus.fetch.dataAtom)
   const metaOf = (server: AvailableServer) => status?.servers[server.value]

@@ -4,6 +4,7 @@ import { Avatar } from "@/shared/ui/avatar";
 import { Button } from "@/shared/ui/button";
 import { CardWithBorder } from "@/shared/ui/card-with-border";
 import { ErrorBlock } from "@/shared/ui/error-block";
+import { EmptyState, emptyActionClass } from "@/shared/ui/empty-state";
 import { Icon } from "@/shared/ui/icon";
 import { Link } from "@/shared/components/config/link/link";
 import { createLink } from "@/shared/components/config/link/link.model";
@@ -547,22 +548,16 @@ const RatingsToolbar = reatomComponent(({ ctx }) => {
 }, "RatingsToolbar")
 
 const RatingsEmpty = () => (
-  <div className="flex flex-col items-center gap-2 py-16 text-center">
-    <Icon name="sprite:trophy" className="size-8 text-neutral-600" />
-    <Typography className="text-lg font-semibold">
-      {translate["ratings.empty.title"]()}
-    </Typography>
-    <Typography color="gray" className="text-sm">
-      {translate["ratings.empty.description"]()}
-    </Typography>
-    <Link
-      href="/"
-      className="mt-2 rounded-xl bg-green-600 px-4 py-2 text-sm font-semibold
-        duration-150 hover:bg-green-500"
-    >
-      {translate["ratings.empty.action"]()}
-    </Link>
-  </div>
+  <EmptyState
+    icon="sprite:trophy"
+    title={translate["ratings.empty.title"]()}
+    description={translate["ratings.empty.description"]()}
+    action={
+      <Link href="/" className={emptyActionClass}>
+        {translate["ratings.empty.action"]()}
+      </Link>
+    }
+  />
 )
 
 const RatingsError = reatomComponent(({ ctx }) => {

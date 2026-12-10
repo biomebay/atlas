@@ -9,7 +9,7 @@ const createEditNewsParams = action(async (ctx) => {
   const id = ctx.get(newsSingleState.data)?.id;
   if (!id) return;
 
-  const { configLink } = await import("../../private/models/actions.model");
+  const { configLink } = await import("../../private/shared/models/actions.model");
 
   newsSingleState.editParams(ctx, configLink({ parent: "news", type: "edit", target: id }))
 }, "createEditNewsParams")

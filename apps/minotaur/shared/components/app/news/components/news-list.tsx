@@ -1,6 +1,7 @@
 import { reatomComponent } from "@reatom/npm-react"
 import { Icon } from "@/shared/ui/icon"
 import { Button } from "@/shared/ui/button"
+import { EmptyState } from "@/shared/ui/empty-state"
 import { Typography } from "@/shared/ui/typography"
 import { Avatar } from "@/shared/ui/avatar"
 import { ErrorBlock } from "@/shared/ui/error-block"
@@ -112,20 +113,15 @@ const NewsEmpty = reatomComponent(({ ctx }) => {
   const query = ctx.spy(newsState.filters.searchQuery)
 
   return (
-    <div className="flex flex-col items-center gap-3 rounded-xl bg-neutral-900 px-6 py-14 text-center">
-      <div className="flex size-12 items-center justify-center rounded-full bg-neutral-800">
-        <Icon name="sprite:search" className="size-5 text-neutral-400" />
-      </div>
-      <div className="flex flex-col gap-1">
-        <Typography className="font-semibold">{ctx.spy(newsNotFoundTitleAtom)}</Typography>
-        <Typography color="gray" className="text-sm">
-          {query ? translate["news.search-empty-hint"]() : translate["news.empty-hint"]()}
-        </Typography>
-      </div>
-      {query && (
+    <EmptyState
+      icon={query ? "sprite:search" : "sprite:book"}
+      title={ctx.spy(newsNotFoundTitleAtom)}
+      description={query ? translate["news.search-empty-hint"]() : translate["news.empty-hint"]()}
+      className="rounded-xl bg-neutral-900"
+      action={query && (
         <Button
-          background="default"
-          className="h-9 px-4 text-sm font-semibold"
+          background="white"
+          className="h-9 px-4 text-sm"
           onClick={() => {
             newsState.filters.searchQuery(ctx, "")
             news.applyFilters(ctx)
@@ -134,7 +130,7 @@ const NewsEmpty = reatomComponent(({ ctx }) => {
           {translate["news.reset"]()}
         </Button>
       )}
-    </div>
+    />
   )
 }, "NewsEmpty")
 

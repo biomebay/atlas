@@ -2,7 +2,7 @@ import { menuVariant } from "@/shared/ui/menu"
 import { Menu } from "@ark-ui/react/menu"
 import { Portal } from "@ark-ui/react/portal"
 import { reatomComponent } from "@reatom/npm-react"
-import { lands } from "../../private/models/lands.model"
+import { lands } from "../../private/content/models/lands.model"
 import { Icon } from "@/shared/ui/icon"
 import { translate } from "@/shared/locales/helpers"
 

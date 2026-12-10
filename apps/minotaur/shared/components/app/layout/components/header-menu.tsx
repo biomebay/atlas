@@ -11,7 +11,7 @@ import { createLink } from "@/shared/components/config/link/link.model";
 import { Link } from "@/shared/components/config/link/link";
 import { Avatar } from "@/shared/ui/avatar";
 import { lazy, Suspense } from "react";
-import cn from "cnfast";
+import { cn } from "cnfast";
 
 const UserMenuContent = lazy(() => import("./header-menu-content")
   .then(m => ({ default: m.UserMenuContent })))

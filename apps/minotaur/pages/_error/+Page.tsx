@@ -1,48 +1,39 @@
 import { Link } from "@/shared/components/config/link/link";
-import { getStaticImage } from "@/shared/lib/helpers";
-import { Button } from "@/shared/ui/button";
-import { Typography } from "@/shared/ui/typography";
 import { type ReactNode } from "react";
 import { usePageContext } from "vike-react/usePageContext";
-import { Icon } from "@/shared/ui/icon"
 import { translate } from "@/shared/locales/helpers";
+import { Typography } from "@/shared/ui/typography";
+import { EmptyState, emptyActionClass } from "@/shared/ui/empty-state";
 
-const Back = () => {
-  return (
-    <Link href="/">
-      <Button className="gap-2 md:w-max bg-neutral-50 text-neutral-950">
-        <Typography className='text-center font-semibold'>
-          {translate["shared.error-page.to-back"]()}
-        </Typography>
-        <Icon name="sprite:arrow-right" className="size-[18px]" />
-      </Button>
-    </Link>
-  )
-}
+const Back = () => (
+  <Link href="/" className={emptyActionClass}>
+    {translate["shared.error-page.to-back"]()}
+  </Link>
+)
 
-const NotFoundPage = () => {
-  return (
-    <>
-      <Typography className="text-xl lg:text-2xl text-center font-semibold">
-        {translate["shared.error-page.404.description"]()}
-      </Typography>
-    </>
-  )
-}
+const NotFoundPage = () => (
+  <EmptyState
+    icon="sprite:search"
+    title={translate["shared.error-page.404.title"]()}
+    description={translate["shared.error-page.404.description"]()}
+    action={<Back />}
+  />
+)
 
 const ErrorPage = () => {
   const { abortReason } = usePageContext();
   const msg = typeof abortReason === 'string' ? abortReason : ""
 
   return (
-    <>
+    <div className="flex flex-col items-center gap-4">
       <Typography className="text-xl lg:text-2xl text-center font-semibold">
         {translate["shared.error-page.500.description"]()}
       </Typography>
       {import.meta.env.DEV && (
         <span className="text-red text-[12px]">{msg}</span>
       )}
-    </>
+      <Back />
+    </div>
   )
 }
 
@@ -55,18 +46,8 @@ export default function Page() {
   const { is404 } = usePageContext();
 
   return (
-    <div className="flex flex-col h-[80vh] justify-center items-center gap-4">
-      <div className="w-full lg:w-2/3 h-72 lg:h-96 rounded-xl overflow-hidden">
-        <img
-          src={getStaticImage("images/marketplace_art.webp")}
-          fetchPriority="high"
-          alt=""
-          className="object-cover w-full h-full"
-          draggable={false}
-        />
-      </div>
+    <div className="flex min-h-[80vh] items-center justify-center px-4">
       {VARIANTS[is404 ? "404" : "500"]}
-      <Back />
     </div>
   );
 }

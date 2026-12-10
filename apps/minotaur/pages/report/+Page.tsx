@@ -1,5 +1,5 @@
 import { reatomComponent } from "@reatom/npm-react"
-import { clsx } from "cnfast"
+import { cn } from "cnfast"
 import { CardWithBorder } from "@/shared/ui/card-with-border"
 import { Icon, type IconName } from "@/shared/ui/icon"
 import { PageHeaderImage } from "@/shared/ui/header-image"
@@ -42,7 +42,7 @@ const ContactCardBody = ({ icon, title, hint, accent }: {
   accent?: boolean
 }) => (
   <CardWithBorder contentClassName="flex items-center gap-3 p-4 duration-150 group-hover:bg-neutral-800">
-    <span className={clsx(
+    <span className={cn(
       "flex size-10 shrink-0 items-center justify-center rounded-xl",
       accent ? "bg-green-500/15 text-green-400" : "bg-neutral-800 text-neutral-300",
     )}>

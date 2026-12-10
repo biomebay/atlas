@@ -13,13 +13,15 @@ import { atom } from "@reatom/framework"
 import { MasonryGrid } from "@/shared/ui/masonry-grid"
 import { createLink } from "@/shared/components/config/link/link.model"
 import { ErrorBlock } from "@/shared/ui/error-block"
+import { EmptyState } from "@/shared/ui/empty-state"
 import { translate } from "@/shared/locales/helpers"
 import { CardWithBorder } from "@/shared/ui/card-with-border"
 
 const LandsEmpty = () => (
-  <Typography color="gray" className="text-lg">
-    {translate["lands.empty"]()}
-  </Typography>
+  <EmptyState
+    icon="sprite:map"
+    title={translate["lands.empty"]()}
+  />
 )
 
 const landCardVariants = tv({

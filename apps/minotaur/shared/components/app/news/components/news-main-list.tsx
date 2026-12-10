@@ -1,7 +1,7 @@
 import { reatomComponent } from "@reatom/npm-react"
 import { Typography } from "@/shared/ui/typography"
 import { Link } from "@/shared/components/config/link/link"
-import { NotFound } from "@/shared/ui/not-found"
+import { EmptyState } from "@/shared/ui/empty-state"
 import { tv } from "tailwind-variants"
 import { newsState, type PublicNewsSingle } from "../models/news.model"
 import { isEmptyArray } from "@/shared/lib/utils"
@@ -50,7 +50,7 @@ export const NewsList = reatomComponent(({ ctx }) => {
   const data = ctx.spy(newsState.data)
 
   if (!data || isEmptyArray(data)) {
-    return <NotFound title={translate["shared.empty"]()} />
+    return <EmptyState icon="sprite:book" title={translate["shared.empty"]()} />
   }
 
   return data.map(news => <NewsItem key={news.id} {...news} />)
