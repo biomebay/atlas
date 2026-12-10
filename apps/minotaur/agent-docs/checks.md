@@ -17,7 +17,7 @@ bun run gen:icons                     # regenerate the SVG sprite
 - `type-check` runs `scripts/fix-sprite.ts` first; it patches the generated
   sprite with `// @ts-nocheck`. Do not remove that patch.
 - `openapi:prod`/`openapi:dev` write into `pkgs/shared/types/gen/{main,panel}`;
-  minotaur re-exports them from `shared/types/gen/api/*.schema.ts`.
+  minotaur imports them from `@repo/shared/types/gen/api/*.schema`.
 - `lint` uses the repo Biome config; match the file's existing quotes/tabs.
 - Run type-check and lint for every change; circular-check when models or the
   server entry change.
@@ -26,8 +26,7 @@ bun run gen:icons                     # regenerate the SVG sprite
 
 - `paraglide/`
 - `shared/types/gen/icon/sprite.gen.ts`
-- `shared/types/gen/api/*.schema.ts` and the source under
-  `pkgs/shared/types/gen/`
+- `pkgs/shared/types/gen/{main,panel}/schema.ts`
 - `dist/`, `node_modules/`, build caches
 - `pnpm-lock.yaml` is tracked: change dependencies with pnpm, never by hand.
 

@@ -9,9 +9,13 @@ atoms and call actions.
   [`atlas/AGENTS.md`](../../../AGENTS.md#react-apps). Use `atom`, `action`,
   `reatomAsync`, `withAssign`, `withReset`, `withDataAtom`, `withStatusesAtom`,
   `withErrorAtom`, `withAbort`, `withCache`, `withSsr`. In components use
-  `reatomComponent`, `useAtom`, `useUpdate` from `@reatom/npm-react`.
-  Vike/TipTap/`useInView` integration hooks are the only exception, at the
-  integration boundary.
+  `reatomComponent`, `useAtom`, `useUpdate`, `useCtx` from `@reatom/npm-react`.
+  `useState` is allowed only for super-simple primitive UI state
+  (boolean/string/number) local to the component; shared, derived or async state
+  belongs to Reatom. Vike/TipTap/`useInView` integration hooks are the boundary
+  exceptions; `useEffect` needs a written justification and explicit user
+  approval. Any other hook is excluded unless it is a boundary connector or
+  explicitly approved.
 - **One model per feature**, under
   `shared/components/app/<feature>/models/<feature>.model.ts` or
   `shared/models/` for cross-feature state.
@@ -19,8 +23,9 @@ atoms and call actions.
   derived names (`${name}.fetch`). Names are used by the devtools and SSR.
 - **Server calls go through the model.** Components never call `client`
   directly; models expose `fetch`/`submit`/`update` async actions.
-- **No side effects at module scope.** No `fetch`, timers or browser APIs on
-  import; use `onConnect`/`onDisconnect` or actions.
+- **No side effects at module scope.** Do not fetch or start timers on import;
+  guard browser APIs with `typeof window`/`ENVIRONMENT`, and register Reatom
+  hooks (`onConnect`, `onDisconnect`, `onChange`) instead of running work.
 
 ## Shape
 
@@ -58,6 +63,10 @@ export const something = atom(null, "something").pipe(
 - `withAbort` cancels in-flight requests when the page/model disconnects or a
   new request supersedes the old one.
 - `withCache` is for repeated list requests; reset the cache after mutations.
+- Optimistic switches use `createOptimisticToggles` from
+  `private/shared/models/factories/optimistic-toggle.ts`: the model passes `set`
+  (optimistic value), `request` and optional `onSuccess`/`onError`; the helper
+  owns the per-key pending flag and rolls the value back on a rejected request.
 
 ## Async mutations
 

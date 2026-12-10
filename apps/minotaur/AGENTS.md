@@ -7,12 +7,21 @@ adds only minotaur specifics.
 
 ## Hard rules
 
-- **Bindings.** `reatomComponent`, `useAtom` and `useUpdate` from
+- **Bindings.** `reatomComponent`, `useAtom`, `useUpdate` and `useCtx` from
   `@reatom/npm-react`; Vike, TipTap and `useInView` are the boundary hooks. See
   the React rules in [`atlas/AGENTS.md`](../../AGENTS.md#react-apps).
-- **Pages are thin.** A `+Page.tsx` renders one feature component from
-  `shared/components/**`; no business logic, fetching or large tree. State lives
-  in a sibling `*.model.ts`.
+- **No local state hooks.** Do not use `useMemo`, `useCallback`, `useReducer`
+  or `useContext` for business/UI state. `useState` is allowed only for
+  super-simple primitive UI state (boolean/string/number) local to the
+  component; anything shared, derived or async goes to Reatom. `useAtom`/
+  `useUpdate`/`useCtx` are boundary connectors; `useRef` is DOM-only.
+  `useEffect` needs a written justification and explicit user approval. Any
+  other React hook is excluded unless it is a boundary connector or explicitly
+  approved.
+- **Pages own the route shell.** A `+Page.tsx` may render the page header,
+  wrappers, its page model and light feature components; heavy feature trees and
+  business logic stay in `shared/components/**` and models. Do not turn the page
+  into a god component.
 - **One feature = model + component + page.** Views read atoms, components
   render, models own state/API/validation. Do not fetch inside JSX or event
   handlers.
@@ -26,11 +35,13 @@ adds only minotaur specifics.
   (base `ru`) and is read through `translate[...]` or paraglide `m`. No hardcoded
   Russian/English strings in new views.
 - **Generated files are off limits**: `paraglide/`, `shared/types/gen/`,
-  `shared/types/gen/icon/sprite.gen.ts`, `dist/`. Regenerate them with the app
+  `pkgs/shared/types/gen/{main,panel}/`, `dist/`. Regenerate them with the app
   scripts.
-- **Private routes need a guard.** Add `+guard.ts` with the route's own
-  permission and mirror the same permission in the sidebar. The client guard is
-  UX only; the API enforces access.
+- **Private routes need a guard.** The inherited `pages/private/+guard.ts`
+  checks panel access. A page with its own permission calls
+  `guardPanelPage(pageCtx, "/private/...")`; the permission lives in the aether
+  panel manifest, not in a duplicated sidebar map. The client guard is UX only;
+  the API enforces access.
 
 ## Formatting
 

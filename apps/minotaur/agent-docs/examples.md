@@ -1,13 +1,18 @@
 # Canonical examples
 
-Copy the shape, not the wording. All examples follow the no-React-hooks rule.
+Copy the shape, not the wording. Examples follow the no-React-hooks rule:
+`useAtom`, `useUpdate` and `useCtx` are boundary connectors, `useRef` is
+DOM-only, and `useState` is allowed only for super-simple primitive UI state
+(boolean/string/number) local to the component. `useEffect` needs a written
+justification and explicit user approval; no other hook is allowed unless it is
+a boundary connector or explicitly approved.
 
 ## Private page + guard + title
 
 ```tsx
 // pages/private/widgets/+Page.tsx
-import { Widgets } from "@/shared/components/app/private/components/widgets";
-import { SectionWrapper, WithHeader } from "@/shared/components/app/private/components/ui";
+import { Widgets } from "@/shared/components/app/private/widgets/widgets";
+import { SectionWrapper, WithHeader } from "@/shared/components/app/private/shared/components/ui";
 
 export default function Page() {
   return (
@@ -27,15 +32,12 @@ export default wrapTitle("Widgets");
 
 ```ts
 // pages/private/widgets/+guard.ts
+// The path must exist in the aether panel manifest guards.
 import { type PageContextServer } from "vike/types";
-import { redirect } from "vike/abort";
-import { WIDGETS_READ_PERMISSION } from "@/shared/components/app/private/models/widgets.model";
-import { getDataFromSnapshot } from "@/shared/models/app/utils";
+import { guardPanelPage } from "@/shared/components/app/private/shared/models/panel-guard";
 
 export function guard(pageCtx: PageContextServer) {
-  const user = getDataFromSnapshot("currentUser", pageCtx.snapshot);
-  if (!user) throw redirect("/");
-  if (!user.meta.permissions.includes(WIDGETS_READ_PERMISSION)) throw redirect("/private/");
+  guardPanelPage(pageCtx, "/private/widgets");
 }
 ```
 
@@ -47,12 +49,10 @@ import {
   withReset, withStatusesAtom,
 } from "@reatom/framework";
 import { client } from "@/shared/lib/client-wrapper";
-import { notifyAboutRestrictRole } from "./actions.model";
+import { notifyAboutRestrictRole } from "@/shared/components/app/private/shared/models/actions.model";
 import { toast } from "sonner";
 
 type Widget = ExtractApiData<"getPrivatedWidgets">["data"][number];
-
-export const WIDGETS_READ_PERMISSION = "widgets.read";
 
 export const widgets = atom(null, "widgets").pipe(
   withAssign((_, name) => ({

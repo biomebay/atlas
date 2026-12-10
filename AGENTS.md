@@ -44,8 +44,14 @@ scripts.
 
 `minotaur` and `wiki` share these rules.
 
-- Do not use `useState`, `useEffect`, `useMemo`, `useCallback`, `useReducer` or
-  `useContext` for business or UI logic.
+- Do not use `useMemo`, `useCallback`, `useReducer` or `useContext` for
+  business or UI logic. `useState` is allowed only for super-simple primitive UI
+  state (boolean/string/number) that is local to the component and has no
+  business meaning; anything shared, derived or async goes to Reatom.
+  `useEffect` is allowed only in rare integration cases with a written
+  justification and explicit user approval; never as a state container. Any
+  other React hook is excluded unless it is a boundary connector or has explicit
+  user approval.
 - Connect components with `reatomComponent` + `ctx.spy`; `useAtom`/`useCtx` from
   `@reatom/npm-react` are for library components that require a hook.
 - `useRef` is for DOM access only (focus, measurements, file inputs, editor

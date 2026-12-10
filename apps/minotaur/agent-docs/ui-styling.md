@@ -7,8 +7,9 @@ Minotaur uses Tailwind CSS v4, `tailwind-variants` (`tv`), `cnfast` and the
 
 - Write Tailwind classes inline; no CSS modules, no styled-components.
 - Use `tv({ base, variants, defaultVariants })` for reusable variants and
-  `clsx`/`cn` from `cnfast` for conditional classes. Keep the variant object
-  next to the component.
+  `cn` from `cnfast` for conditional classes. Keep the variant object next to
+  the component. `clsx` is not used: `cn` already merges conflicting Tailwind
+  utilities. `tv` merges too, so do not wrap its result in `cn`.
 - Match the surrounding scale: `rounded-xl`, `gap-2/3/4`, `p-2/3/4`,
   `text-sm/base/lg`, `bg-neutral-800/900`, `text-neutral-400`,
   `border-neutral-800`, `green-500` for actions, `red` for destructive.
@@ -32,9 +33,10 @@ Import from `@/shared/ui/<name>`:
 | `Select` | Ark UI select with `selectVariant`; use it instead of a native `<select>` for user-facing forms. |
 | `Switch`, `Checkbox`, `Tabs`, `Tooltip` | Ark UI based. |
 | `Skeleton`, `PageLoader` | Loading states. |
+| `EmptyState` | `block` for pages/sections, `inline` for panels/tables; `Noop` is the inline alias. |
 | `ErrorBlock` | `title` string; the standard error state. |
 | `Avatar`, `Icon` | Icons come from the generated sprite. |
-| `SectionWrapper`, `WithHeader` | Private page shell (under `shared/components/app/private/components/ui`). |
+| `SectionWrapper`, `WithHeader` | Private page shell (under `shared/components/app/private/shared/components/ui`). |
 
 Do not restyle a primitive with a parallel implementation; extend its variants
 if the change is reusable, otherwise pass `className`.
@@ -74,7 +76,8 @@ open state with a React hook:
 </Dialog.Root>
 ```
 
-- State belongs to the model (`editor.target`, `editor.form`), not `useState`.
+- State belongs to the model (`editor.target`, `editor.form`), not `useState`;
+  the primitive `useState` exception is for local UI flags, not dialog state.
 - `Dialog.CloseTrigger asChild` closes the dialog; do not toggle a controlled
   `open` from outside without also closing the underlying state.
 - The close X is `DialogClose`.

@@ -7,62 +7,66 @@ Routes are Vike file routes under `pages/`:
 - public pages at `pages/*` (news, store, map, player, ratings, ...);
 - the admin panel at `pages/private/*`;
 - dynamic segments as `@id`, `@nickname`;
-- fallback/error pages `_error`, `not-found`, `banned`, `not-available`.
+- fallback/error pages `_error`, `not-exist`, `banned`, `not-available`.
 
-A private route must provide:
+A private route provides:
 
-1. `+Page.tsx` - a thin render of a feature component.
+1. `+Page.tsx` - the route shell: header, wrapper and page model; heavy feature
+   components stay in `shared/components/**`, light ones may be inline.
 2. `+title.ts` - `export default wrapTitle("Title")`.
-3. `+guard.ts` - permission check.
-4. a sidebar entry with the same permission.
+3. `+guard.ts` - `guardPanelPage(pageCtx, "/private/...")` when the page has its
+   own permission.
+
+The inherited `pages/private/+guard.ts` checks `config.panel.read`.
+`/private/profile` has no own guard and inherits it.
 
 ## Private guard
 
-`pages/private/+guard.ts` already checks `config.panel.read`. Each page that
-needs a narrower permission adds its own guard:
+Use the shared helper; do not repeat permission arrays:
 
 ```ts
 import { type PageContextServer } from "vike/types";
-import { redirect } from "vike/abort";
-import { SERVERS_READ_PERMISSION } from "@/shared/consts/permissions";
-import { getDataFromSnapshot } from "@/shared/models/app/utils";
+import { guardPanelPage } from "@/shared/components/app/private/shared/models/panel-guard";
 
 export function guard(pageCtx: PageContextServer) {
-  const user = getDataFromSnapshot("currentUser", pageCtx.snapshot);
-  if (!user) throw redirect("/");
-
-  if (!user.meta.permissions.includes(SERVERS_READ_PERMISSION)) {
-    throw redirect("/private/");
-  }
+  guardPanelPage(pageCtx, "/private/analytics");
 }
 ```
 
 Rules:
 
 - Guards are server-side; they run before the page renders.
-- Read the user from the SSR snapshot, not from a client store.
-- Redirect to `/` when unauthenticated, to `/private/` when authenticated but
-  lacking the permission. Public pages that need a session use
-  `buildAuthRedirect(pathname, searchOriginal)` so `/auth?next=` returns the
-  player to the requested page after sign-in.
-- Export a `*_PERMISSION` constant from the feature model and reuse it in the
-  guard and the sidebar.
-- Permission names are lowercase (`config.panel.read`, `servers.read`,
-  `servers.update`, `releases.read`, `economy.write`).
+- The helper reads `currentUser` and `panelManifest` from the SSR snapshot.
+- It redirects to `/` without panel access, to `/private/` when the path
+  permission is missing, and fails closed when the manifest has no entry.
+- Add the path and its any-of permissions to `guards` in the aether panel
+  manifest; do not hardcode them in the route.
+- Client-side checks use `PERMISSION` from
+  `@repo/shared/types/gen/api/permissions`.
 - The guard is UX only: the API re-checks the permission and is the real
   boundary.
 
 ## Sidebar
 
-`shared/components/app/private/components/sidebar.tsx` contains the `links`
-array. Add:
+The sidebar, page tabs and action sections are built from the server panel
+manifest (`aether/apps/thunderbird/src/modules/private/panel-manifest.ts`):
+
+- `groups[].links` - sidebar entries and their permissions;
+- `tabs` - page tabs and their permissions;
+- `sections` - form sections with `path` and `actionKey`;
+- `guards` - page path to any-of permissions, derived from the links.
+
+Add the link to the matching group:
 
 ```ts
-{ title: "Servers", value: "/private/servers", permission: "servers.read" }
+{ titleKey: "panel.store", path: "/private/store", permissions: ["store.item.read"], iconKey: "building-store" }
 ```
 
-Use the same permission as the guard. Do not show a link to a page the role
-cannot open.
+Use the same permission as the guard. Links without a permission are hidden, and
+a category with no visible links is not rendered.
+
+The profile and permission list live on `/private/profile`; the user card at the
+top of the sidebar links there instead of opening a dialog.
 
 ## Auth state
 
@@ -83,7 +87,7 @@ cannot open.
 ## Error and fallback pages
 
 - `_error` is the global error boundary.
-- `not-found`/`not-exist` and `not-available` handle 404/503-like states.
+- `not-exist` and `not-available` handle 404/503-like states.
 - Do not render a private page shell for an unauthorized user; guard first.
 
 ## Navigation
@@ -91,10 +95,14 @@ cannot open.
 - Use the shared `Link`/`Button` primitives, not raw `<a>` for internal routes.
 - Keep URL/search state in the page model (`pageState.urlParsed`) or Reatom URL
   atoms; do not parse `window.location` in components.
-- The config panel keeps the open section and mode in `parent`/`type`/`target`
-  on `/private`. Derive them from `pageState.urlParsed` and change them with
-  `actions.open`/`actions.goBack` (`private/models/actions.model.ts`); never
-  mirror the query into a second atom or call `history.pushState` by hand.
+- The config panel keeps the open section and mode in local atoms
+  (`private/shared/models/actions.model.ts`). `actions.open`/`actions.goBack` update the
+  atoms and mirror them into the address bar through `@reatom/url` (`urlAtom`),
+  never through the Vike router. `popstate` restores the atoms, so deep links and
+  the browser back button keep working without a page reload.
+- The store panel follows the same rule: `storeState.openCreate`/`openEdit`/
+  `close` update local state and the URL mirror; do not call `navigate` for
+  create/edit modes.
 - Preserve filters/pagination in the query string when the page supports it.
 
 ## Panel pages and tabs
@@ -103,16 +111,17 @@ The private panel is grouped into pages with `?tab=` deep links:
 
 | Page | Tabs |
 | --- | --- |
-| `/private` | `general`, `roles`, `dictionaries`, `servers` |
-| `/private/content` | `news`, `banner`, `event`, `lands` |
-| `/private/moderation` | `team`, `audit` |
+| `/private` | `general`, `socials`, `roles`, `dictionaries`, `servers` |
+| `/private/content` | `news`, `banner`, `event`, `lands`, `task`, `rules`, `faq` |
 | `/private/analytics` | `players`, `builds` |
-| `/private/api-keys` | single section |
+| `/private/economy` | `player`, `rates`, `reconciliation` |
+| `/private/legal` | `orders`, `player`, `offers`, `providers` |
+| `/private/users`, `/private/moderation`, `/private/anticheat`, `/private/store`, `/private/releases`, `/private/resourcepack`, `/private/api-keys` | single section |
 
-- Tabs and sidebar entries stay visible without a permission: the control is
-  disabled, the click is ignored and the direct URL is normalized to the first
-  allowed tab by the page.
+- Tabs stay visible without a permission: the control is disabled, the click is
+  ignored and the direct URL is normalized to the first allowed tab by the page.
+  Sidebar links are hidden instead, and a category with no visible links is not
+  rendered.
 - Page guards still reject a direct visit when no tab permission matches.
-- Old URLs redirect: `?parent=` to the new page, `/private/servers` to
-  `?tab=servers`, `/private/metrics` to the analytics page, `/private/team`,
-  `/private/audit` and `/private/history` to the moderation page.
+- Legacy `?parent=` links on `/private` redirect to the matching page and tab.
+  Metrics, servers and socials are tabs only and have no separate URLs.

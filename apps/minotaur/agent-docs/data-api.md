@@ -37,34 +37,26 @@ const created = await client.post("/privated/things/create", { json: body });
   manually.
 
 **Undocumented endpoints.** `client.raw` is only for operations the contract
-does not describe: `responses: never` or a missing request body. That currently
-covers the economy and payments routes, the private history list, the public
-rating list (`/server/rating/list`), store item create/edit/get, order
-create/single and private news create/edit. Keep the type explicit:
+does not describe: missing request/response schemas or routes absent from the
+generated spec. Keep the local type explicit:
 
 ```ts
-const wallet = await client.raw.get<EconomyWallet>("/privated/economy/wallet", {
-  params: { query: { nickname } },
-});
+const rates = await client.raw.get<RatesPayload>("/privated/economy/rates");
 ```
 
 Everything else uses the typed methods, including path params with `{placeholders}`.
-
-**Live but untyped routes.** When the API already serves a route while the
-checked-in contract is stale (for example `shared/api/storage.ts`), declare the
-missing `paths`/`operations` members with `declare module
-"@/shared/types/gen/api/main.schema"` and keep using the typed `client`. Delete
-the block after `pnpm openapi:*`; the calls then type-check unchanged.
 
 ## Types
 
 The API contract is generated from the backend OpenAPI spec:
 
-- `shared/types/gen/api/main.schema.ts` and `panel.schema.ts` re-export
-  `@repo/shared/types/gen/{main,panel}/schema`.
+- The generated schemas live in `pkgs/shared/types/gen/{main,panel}/schema.ts`;
+  import them via `@repo/shared/types/gen/api/{main,panel}.schema`.
+- Permission names and the `PERMISSION` map live in
+  `pkgs/shared/types/gen/api/permissions.ts`.
 - Regenerate from the repo root with `pnpm openapi:prod` (or `openapi:dev`
-  against local services). Never hand-edit these files or their source in
-  `pkgs/shared/types/gen`.
+  against local services). Never hand-edit the generated `main`/`panel`
+  schemas; the `api` re-exports and `permissions.ts` are maintained by hand.
 - Operation helpers in `declare.d.ts`:
   `ExtractApiData<"operationId">`, `ExtractApiBody`, `ExtractApiParams`,
   `ExtractApiErr`. The operation IDs are the keys of the generated `operations`
@@ -93,11 +85,13 @@ may resolve to `never`; prefer `client.raw` with a local type.
 
 ## Permissions and auth
 
-- Auth is cookie-based; `/me` is loaded into the SSR snapshot as
-  `currentUser`.
+- Auth is cookie-based; `/me` is loaded into the SSR snapshot as `currentUser`.
+  For users with `config.panel.read`, `/privated/panel/manifest` is loaded as
+  `panelManifest` in the same snapshot.
 - Permission names are lowercase (`servers.read`, `servers.update`,
-  `releases.read`, `economy.write`). Use the constants exported by the feature
-  model (`RELEASES_READ_PERMISSION`, `SERVERS_READ_PERMISSION`, ...).
+  `releases.read`, `economy.write`). Use `PERMISSION` from
+  `@repo/shared/types/gen/api/permissions`; the server catalog lives in
+  `aether/apps/thunderbird/src/shared/constants/permission-catalog.ts`.
 - Guards only decide whether the UI renders. The API is the security boundary;
   do not rely on hiding a button.
 - A denied mutation must still be safe: the backend re-checks the permission.
