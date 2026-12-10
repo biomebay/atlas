@@ -16,7 +16,6 @@
         "description": "Could not find the requested resource"
       },
       "500": {
-        "title": "Something went wrong",
         "description": "An error occurred"
       },
       "to-back": "Back to safety",
@@ -28,9 +27,7 @@
     },
     "empty": "empty",
     "back": "back",
-    "error": "Error",
     "retry": "Retry",
-    "next": "continue",
     "nickname": "Nickname",
     "lands": {
       "list": {
@@ -44,7 +41,6 @@
       }
     },
     "copyed-to-clipboard": "Copied to clipboard",
-    "available-languages": "Available languages",
     "news": {
       "single": {
         "showMore": "read more"
@@ -57,20 +53,13 @@
           "label": "Go to homepage"
         },
         "ratings": {
-          "value": "Rating",
-          "label": "Go to ratings"
+          "value": "Rating"
         },
         "store": {
-          "value": "Store",
-          "label": "Go to store"
+          "value": "Store"
         },
         "map": {
-          "value": "Map",
-          "label": "Open the world map"
-        },
-        "lands": {
-          "value": "Regions",
-          "label": "Go to regions"
+          "value": "Map"
         },
         "ranks": {
           "value": "Ranks",
@@ -149,7 +138,6 @@
       "description": "Official application of the Biomebay Minecraft project. Genre: RP, RPG, semi-vanilla. 1.20.1+. Server versions are on the site. Play at: {IP}"
     },
     "news": "News",
-    "latest-events": "Latest events",
     "lands": "Server territories",
     "intro": {
       "title": "Welcome!",
@@ -165,7 +153,6 @@
       "title": "Authorization",
       "description": "Join the best Minecraft project. Registration on the Biomebay project",
       "heading": "Biomebay account",
-      "subheading": "Sign in or create an account to play and manage your purchases. Server address: play.fasberry.fun.",
       "brand-title": "Welcome!",
       "brand-description": "Join the Biomebay community: play, chat and grow with us.",
       "online": "playing now",
@@ -320,12 +307,7 @@
     }
   },
   "ratings": {
-    "page": {
-      "title": "Project rankings",
-      "description": "Current player rankings across different categories"
-    },
     "title": "Project rankings",
-    "caption": "Leaderboard",
     "columns": {
       "rank": "#",
       "player": "Player",
@@ -413,8 +395,7 @@
   },
   "ranks": {
     "page": {
-      "title": "Ranks",
-      "description": "Biomebay playtime ranks: Authentic, Loyal and Arkhont"
+      "title": "Ranks"
     },
     "title": "Project ranks",
     "subtitle": "Spend time on the server - ranks unlock automatically and stay with you.",
@@ -448,10 +429,7 @@
     "footer": "Ranks are not for sale - they reward time played.",
     "states": {
       "error": "Could not load ranks",
-      "retry": "Retry",
-      "unauthorized": "Session expired",
-      "unauthorized-hint": "Sign in again to see your progress.",
-      "login": "Sign in"
+      "retry": "Retry"
     },
     "perks": {
       "authentic": {
@@ -485,8 +463,7 @@
     "banner": "Banner",
     "similar-lands": "Similar regions",
     "test": {
-      "test-item": "This region may be a test region",
-      "not-impl": "Not added yet... coming soon"
+      "test-item": "This region may be a test region"
     },
     "gallery": {
       "title": "Gallery",
@@ -564,7 +541,6 @@
     },
     "balance": {
       "settings": {
-        "title": "Settings",
         "variants": {
           "animation": "Show animation"
         }
@@ -579,7 +555,6 @@
       "goTo": "Go to"
     },
     "skin": {
-      "title": "Skin",
       "nothing": "Nothing here",
       "upload": {
         "title": "Upload a skin",
@@ -606,8 +581,7 @@
       "toast": {
         "updated": "Skin updated",
         "removed": "Skin removed",
-        "rejoin": "Rejoin if you are in game",
-        "processing": "The skin is being processed, refresh in a minute"
+        "rejoin": "Rejoin if you are in game"
       },
       "delete": {
         "title": "Remove skin",
@@ -681,8 +655,6 @@
     },
     "item": {
       "not-found": "Item not found",
-      "description": "Description",
-      "last-buyers": "Recent buyers",
       "breadcrumb": "Store",
       "about": "About this item",
       "buy-now": "Buy now",
@@ -706,8 +678,6 @@
       "status": {
         "pending": "Awaiting payment",
         "succeeded": "Completed",
-        "canceled": "Canceled",
-        "waiting-for-capture": "Awaiting confirmation",
         "processing": "Processing",
         "refunded": "Refunded",
         "skipped": "Already owned"
@@ -721,12 +691,7 @@
       "skipped": "Some items are already owned and were not charged ({count})",
       "filters": {
         "status": "Status",
-        "type": "Type",
-        "all": "All",
-        "awaiting": "Pending",
-        "completed": "Completed",
-        "game": "In-game",
-        "topup": "Top-up"
+        "all": "All"
       },
       "sort": {
         "label": "Sort",
@@ -742,65 +707,18 @@
     },
     "order": {
       "status": "Status",
-      "pay-link": "Payment link:",
-      "copied": "Copied",
-      "title": "Order",
-      "content": "Contents:",
       "initiator": "Initiator",
       "created": "Created",
       "completed": "completed",
       "in-progress": "in progress",
       "items": "Items",
       "recipient": "Recipient",
-      "state": {
-        "canceled": "Canceled",
-        "pending": "Awaiting payment",
-        "succeeded": "Paid",
-        "waiting-for-capture": "Pending"
-      },
-      "show-qr": "Show the QR code",
-      "pay": "Pay",
-      "amount": "Amount due",
       "delivery": {
         "revoked": "Refunded",
         "pending": "Delivering",
         "failed": "Delivery failed"
       },
       "page-title": "Order {id}"
-    },
-    "topup": {
-      "rules": {
-        "1": "1. Enter the desired amount",
-        "2": "2. Choose a payment method",
-        "3": "3. Pay"
-      },
-      "recipient-placeholder": "Nickname",
-      "currency-placeholder": "Not selected",
-      "back": "Back",
-      "continue": "Continue",
-      "rate": "Current exchange rate",
-      "amount-placeholder": "Amount",
-      "success": "Order created",
-      "failure": "Order was not created",
-      "to-order": "View order",
-      "return": "Go back",
-      "select-method": "Choose a payment method and currency",
-      "wallet": {
-        "charism": "Charism",
-        "belkoin": "Belkoin"
-      },
-      "button": "Top up",
-      "review": {
-        "title": "Check the order",
-        "amount": "You top up",
-        "recipient": "Recipient",
-        "method": "Payment method",
-        "price": "Approximate amount due",
-        "warning": "This is real money. Crypto payments are irreversible. If you are under 18, ask your parents to pay for the order.",
-        "confirm": "I am 18+ or have my parents' permission",
-        "pay": "Create an invoice"
-      },
-      "total": "Amount due"
     },
     "errors": {
       "internal": "Failed to create the order",
@@ -826,11 +744,8 @@
     },
     "content": {
       "title": "Contents",
-      "items": "Items",
-      "selected": "Selected",
       "submit": "Checkout",
       "price": "Total",
-      "top-up": "Top up balance",
       "empty": {
         "title": "Empty",
         "description": "Go to the store to find everything you need.",
@@ -841,13 +756,11 @@
       "remove": "Remove",
       "change-recipient": "Change the recipient",
       "select": "Select the item",
-      "recipient": "Recipient",
       "self": "Yourself"
     },
     "nav": {
       "cart": "Cart",
-      "orders": "Orders",
-      "top-up": "Top up balance"
+      "orders": "Orders"
     },
     "loading": "Preparing your order",
     "title": "Storage",
@@ -855,7 +768,6 @@
       "selectAll": "Select all",
       "deselectAll": "Deselect all",
       "clear": "Clear the cart",
-      "cleared": "Cart cleared",
       "removed": "Item removed",
       "undo": "Undo"
     },
@@ -878,9 +790,6 @@
     },
     "suggestions": {
       "title": "Often bought together"
-    },
-    "empty": {
-      "suggestions": "You may like"
     },
     "confirm": {
       "clear": "Remove every item from the cart?"
@@ -909,9 +818,6 @@
     },
     "empty": "The map is not available yet",
     "frameTitle": "{server} map",
-    "server": {
-      "label": "Server"
-    },
     "openNewTab": "Open in a new tab",
     "loading": "Loading the map...",
     "back": "All maps",
@@ -929,12 +835,6 @@
       "new": "Newest first",
       "old": "Oldest first"
     },
-    "filters": {
-      "title": "Title"
-    },
-    "author": "Author",
-    "created": "Created",
-    "read": "read",
     "empty": "Nothing here yet",
     "search-empty": "Nothing found for \"{query}\"",
     "heading": "News",
@@ -1014,7 +914,6 @@
       "title": "Tasks",
       "description": "Tasks page description"
     },
-    "reward": "Reward",
     "empty": "No tasks yet",
     "heading": "Tasks",
     "action": {
@@ -1022,28 +921,13 @@
     },
     "sort": {
       "label": "Sort by:",
-      "relevance": "Relevance",
       "reward": "By reward",
       "new": "Newest"
-    },
-    "filter": {
-      "title": "Title"
     }
   },
   "support": {
-    "page": {
-      "title": "Support",
-      "description": "Support page description"
-    },
-    "title": "Support",
-    "in-development": "in development...",
-    "description": "If something is broken or you need help, write to us.",
     "discord": "Discord",
-    "telegram": "Telegram",
-    "contacts": "Contacts",
-    "report-title": "Report a player",
-    "report-description": "Describe the situation and attach a screenshot in Discord or Telegram, the moderators will look into it.",
-    "rules": "Project rules"
+    "telegram": "Telegram"
   },
   "settings": {
     "main": "General settings",
@@ -1079,9 +963,7 @@
           "confirm": "Delete account"
         }
       },
-      "uuid-copy": "Copy UUID",
       "registration": "Registered",
-      "role": "Role",
       "change-password-title": "Change password",
       "delete": {
         "title": "Delete account",
@@ -1198,7 +1080,6 @@
       "title": "Store",
       "sections": {
         "change-recipient": {
-          "title": "Change recipient",
           "current-recipient": "Current recipient",
           "current-recipient-description": "Recipient assigned to all items added to the cart.",
           "save": "Save"
@@ -1299,17 +1180,14 @@
       "forbidden": "For security reasons you cannot end this session. Wait a few hours and try again.",
       "forbidden-rest": "For security reasons you cannot end the other sessions. Wait a few hours and try again.",
       "ok": "OK"
-    },
-    "actions": "Actions"
+    }
   },
   "banned": {
     "logout": "Sign out",
-    "never": "never",
     "connection-lost": "Connection lost",
     "title": "You have been banned",
     "reason": "Reason",
     "reason-not-specified": "not specified",
-    "unban": "Unban",
     "appeal": "Appeal the ban",
     "rules": "Project rules"
   },
@@ -1392,14 +1270,6 @@
     },
     "faq": {
       "title": "FAQ",
-      "q1": "Do I need a Minecraft license?",
-      "a1": "No license is needed: a nickname, a password and play.fasberry.fun are enough. The launcher makes signing in easier.",
-      "q2": "Which versions are supported?",
-      "a2": "The launcher picks the server version. The server list and current versions are on the site.",
-      "q3": "Is playing paid?",
-      "a3": "Playing is free. Donating speeds up progress but gives no combat advantage.",
-      "q4": "What are lands?",
-      "a4": "Your own protected territory with members and stats - the core of survival.",
       "a2.link": "Open the server list"
     },
     "season": {
@@ -1410,7 +1280,6 @@
   },
   "private": {
     "tasks": {
-      "title": "Tasks",
       "created": "Task created",
       "updated": "Task updated",
       "deleted": "Task deleted",
@@ -1427,8 +1296,6 @@
         "link": "Link",
         "linkHint": "Where the \"Complete\" button leads",
         "reward": "Reward",
-        "currency": "Currency",
-        "expires": "Expires",
         "expiresHint": "Empty means no deadline",
         "submit": "Save",
         "cancel": "Cancel"
@@ -1600,7 +1467,6 @@
     "resourcepacks": "Resource packs",
     "resourcepack-hint": "Pack from /iazip: upload generated.zip, then publish the version.",
     "resourcepack-current": "Current version",
-    "resourcepack-publish": "Publish",
     "resourcepack-rollback": "Make current",
     "resourcepack-adopt": "Adopt the live pack",
     "resourcepack-upload": "Upload pack",
@@ -1609,7 +1475,6 @@
     "resourcepack-notes": "Note",
     "resourcepack-file": "Pack archive",
     "resourcepack-minecraft": "Client versions",
-    "resourcepack-uploaded": "Pack uploaded, publish the version",
     "without-the-plugin-line": ", without the plugin line",
     "refunded": ", refunded",
     "issued-belkoin": ", issued BELKOIN",
@@ -1641,7 +1506,6 @@
     "actor": "Actor",
     "alerts": "Alerts",
     "analytics": "Analytics",
-    "audit": "Audit",
     "base-the-belkoin-price-in-rubles-other-currencie": "Base - the BELKOIN price in rubles; other currencies go through BELKOIN. The spread is kept on conversion.",
     "the-bucket-is-unavailable": "The bucket is unavailable",
     "the-bucket-is-empty": "The bucket is empty",
@@ -1667,7 +1531,6 @@
     "refund-the-funds": "Refund the funds",
     "loader-version": "Loader version",
     "minecraft-version": "Minecraft version",
-    "on": "On",
     "external-services": "External services",
     "refund": "Refund",
     "belkoin-refund": "Belkoin refund",
@@ -1683,7 +1546,6 @@
     "all": "All",
     "all-providers": "All providers",
     "total": "Total",
-    "total-permissions": "Total permissions",
     "total-2": "total:",
     "logins": "Logins",
     "you": "you",
@@ -1697,7 +1559,6 @@
     "select-a-file": "Select a file",
     "server-grant": "Server grant",
     "sign-out-of-the-session": "Sign out of the session",
-    "off": "Off",
     "revenue": "Revenue:",
     "logouts": "Logouts",
     "global-settings": "Global settings",
@@ -1733,7 +1594,6 @@
     "no-orders": "No orders",
     "closed": "closed",
     "close": "Close",
-    "close-the-login": "Close the login",
     "replace": "Replace",
     "records": "records",
     "write-events-to-the-admin-log": "Write events to the admin log",
@@ -1794,7 +1654,6 @@
     "log-permission-and-session-checks": "Log permission and session checks",
     "log-http-requests": "Log HTTP requests",
     "store": "Store",
-    "metrics": "Metrics",
     "player-metrics-are-not-deployed-yet": "Player metrics are not deployed yet",
     "balance-migration": "Balance migration",
     "balance-migrations": "Balance migrations",
@@ -1802,7 +1661,6 @@
     "at-least-60-seconds-2592000-30-days": "At least 60 seconds, 2592000 = 30 days.",
     "moderation": "Moderation",
     "mute": "Mute",
-    "navigation": "Navigation",
     "back": "Back",
     "title-ru": "Title (RU)",
     "title-en": "Title (EN)",
@@ -1834,7 +1692,6 @@
     "news": "News",
     "news-created": "News created",
     "news-deleted": "News deleted",
-    "new": "New",
     "refresh": "Refresh",
     "pending-2": "Pending",
     "pending-3": "Pending",
@@ -1850,11 +1707,8 @@
     "paid-3": "Paid",
     "main": "Main",
     "main-2": "Main",
-    "from-2": "from",
-    "rejected": "Rejected",
     "reject": "Reject",
     "reject-all": "Reject all",
-    "open-the-login": "Open the login",
     "open-the-preview": "Open the preview",
     "open-the-payment-page": "Open the payment page",
     "cancel": "Cancel",
@@ -1866,13 +1720,10 @@
     "folders": "Folders",
     "pause": "Pause",
     "the-first-selected-player-becomes-the-owner-and-": "The first selected player becomes the owner and gets the chunks. The rest are members with 0 chunks.",
-    "go": "Go",
     "moves-plugin-balances-into-the-wallet-once-a-rep": "Moves plugin balances into the wallet once; a repeated run is safe and skips the already migrated players.",
     "period": "Period:",
     "online-peak": "Online peak",
     "plugin": "Plugin",
-    "payments": "Payments",
-    "payment-methods": "Payment methods",
     "alphabetically": "Alphabetically",
     "ascending-2": "Ascending",
     "by-date": "By date",
@@ -1897,7 +1748,6 @@
     "user-created": "User created",
     "attempts": "attempts)",
     "losses": "Losses",
-    "portfolio": "Portfolio:",
     "latest-events": "Latest events",
     "permissions": "Permissions",
     "no-permissions-assigned": "No permissions assigned",
@@ -1906,7 +1756,6 @@
     "search-results-are-ordered-by-relevance": "Search results are ordered by relevance",
     "invite": "Invite",
     "player-invitation": "Player invitation",
-    "invited": "Invited",
     "apply": "Apply",
     "income": "Income",
     "reason": "Reason",
@@ -1920,7 +1769,6 @@
     "continue": "Continue",
     "an-error-occurred": "An error occurred",
     "view-items": "View items",
-    "viewed": "Viewed",
     "profile-and-permissions": "Profile and permissions",
     "empty": "empty",
     "unban": "Unban",
@@ -1948,7 +1796,6 @@
     "referral-bonus": "Referral bonus",
     "roles": "Roles",
     "role": "Role",
-    "the-role-defines-the-available-sections-of-the-p": "The role defines the available sections of the private panel.",
     "role-2": "Role:",
     "with-an-error": "with an error,",
     "reset": "Reset",
@@ -1965,10 +1812,8 @@
     "no-skin": "No skin",
     "skins": "Skins",
     "skins-rejected": "Skins rejected",
-    "copied": "Copied",
     "copy": "Copy",
     "copy-the-key-now-it-is-not-shown-again-after-the": "Copy the key now: it is not shown again after the window closes.",
-    "hidden": "hidden",
     "the-text-is-too-long-shorten-it": "The text is too long, shorten it",
     "words": "words",
     "random-data": "Random data",
@@ -1999,7 +1844,6 @@
     "the-link-lives-for-7-days-the-account-is-already": "The link lives for 7 days. The account is already created in every database, the player sets a password themselves.",
     "the-link-must-start-with-http-or-https": "The link must start with http:// or https://",
     "image-link": "Image link",
-    "download-link": "Download link",
     "link-copied": "Link copied",
     "links-lists-and-tables-are-supported": "Links, lists and tables are supported",
     "status": "Status",
@@ -2037,7 +1881,6 @@
     "economy": "Economy",
     "no-api-keys-yet": "No API keys yet",
     "api-keys": "API keys",
-    "available-blocks-the-login-until-connected-no-se": "available blocks the login until connected: no server ticket is issued, the reconnect pass is not accepted.",
     "main-latest": "main · latest",
     "png-jpeg-or-webp-up-to-2-mb": "PNG, JPEG or WebP up to 2 MB",
     "remove-player": "Remove {nickname}",
@@ -2056,7 +1899,6 @@
     "confirm-delete": "Delete \"{title}\"?",
     "copy-suffix": "{title} (copy)",
     "refund-description": "{orderId}: {refundable} of {total} BELKOIN is refundable to {nickname}. The spent part of the top-up is not refunded; purchased items stay.",
-    "roles-added": "Added {count} roles to {role}",
     "rules": "Rules",
     "rules-description": "Project rules copy. Categories match the sections of the rules page on the site.",
     "rules-category": "Category",
@@ -2064,14 +1906,11 @@
     "rules-save-error": "Could not save the rules",
     "rules-empty": "No rules yet",
     "rules-select": "Pick a category",
-    "permissions-removed": "Removed {count} permissions from {role}",
     "socials": "Socials",
     "socials-description": "Control which socials players can link. A disabled social disappears from the available list and rejects new links; already linked accounts stay.",
     "socials-empty": "No socials found",
     "socials-updated": "Social settings updated",
     "socials-update-error": "Could not update the social",
-    "move-up": "Move up",
-    "move-down": "Move down",
     "hidden-from-lists": "Hidden from lists",
     "visible-in-lists": "Listed",
     "hide-from-lists": "Hide from lists",
@@ -2114,7 +1953,43 @@
     "faq-deleted": "Question deleted",
     "faq-delete-error": "Could not delete the question",
     "store-loaded": "Loaded: {count}",
-    "back-to-store": "Back to list"
+    "back-to-store": "Back to list",
+    "groups": {
+      "system": "System",
+      "players": "Players",
+      "content": "Content",
+      "economy": "Economy"
+    },
+    "subtitles": {
+      "main": "Global settings and payment methods",
+      "globalSettings": "Project-wide preferences",
+      "roles": "Roles, permissions and panel access",
+      "socials": "Social availability and account linking",
+      "dictionaries": "Project-wide keys and values",
+      "servers": "Servers, client versions and launcher visibility",
+      "news": "Project news and publications",
+      "banners": "Banners on the home page and in the app",
+      "events": "Player events, compensation and notices",
+      "lands": "Player lands and their settings",
+      "tasks": "Tasks, rewards and completion rules",
+      "rules": "Rule texts by category",
+      "faq": "Questions and answers for the site and app",
+      "analyticsPlayers": "Online, activity and player metrics",
+      "analyticsBuilds": "Launcher builds and infrastructure",
+      "externalServices": "Quick links to external services",
+      "history": "Actions and moderation log",
+      "apiKeys": "Keys for integrations and CI",
+      "profile": "Account, role and assigned permissions",
+      "economy": "Balance, rates and operation reconciliation",
+      "store": "Store items, prices and storefront",
+      "releases": "Launcher builds and update channels",
+      "resourcepack": "Resource pack versions and publishing",
+      "anticheat": "Player checks and suspicious activity",
+      "legal": "Offers, providers and consents",
+      "users": "Search, roles and player restrictions"
+    },
+    "application": "Application",
+    "category": "Category"
   },
   "payments": {
     "topup": {
@@ -2161,8 +2036,7 @@
         "accept": "I accept offer v{version}",
         "link": "Read the offer",
         "missing": "The offer has not been published yet",
-        "missing-description": "Top-ups will become available after the offer is published.",
-        "required": "Accept the offer to continue."
+        "missing-description": "Top-ups will become available after the offer is published."
       },
       "submit": "Proceed to payment",
       "submit-pending": "Creating an invoice…",
@@ -2181,9 +2055,7 @@
         "amount": "Amount",
         "belkoin": "BELKOIN",
         "refund": "Refund",
-        "chargeback": "Chargeback",
-        "open": "Open",
-        "error": "Could not load the history."
+        "open": "Open"
       },
       "age": {
         "gate-title": "Confirm your age",
@@ -2266,7 +2138,6 @@
       "belkoin": "BELKOIN",
       "expires": "Expires at",
       "refund": "Refund",
-      "chargeback": "Chargeback",
       "refunded-belkoin": "Refunded BELKOIN",
       "pay": "Proceed to payment",
       "topup": "Top up",
@@ -2302,9 +2173,7 @@
         "daily-limit": "Daily limit",
         "monthly-limit": "Monthly limit",
         "no-limit": "No limit",
-        "consent-active": "Consent active",
         "consent-none": "No consent",
-        "consent-version": "Version: {version}",
         "age-save": "Save age",
         "limits-title": "Purchases and limits",
         "limits-hint": "Limits are in rubles. An empty field means no limit.",
@@ -2313,7 +2182,6 @@
       },
       "consent": {
         "title": "Parental consent",
-        "history": "Consent history",
         "empty": "No consents yet.",
         "version": "Version",
         "version-placeholder": "Consent version",
@@ -2349,9 +2217,7 @@
         "publish": "Publish offer",
         "publish-hint": "Publish only the reviewed offer text.",
         "version-placeholder": "Version",
-        "text-hash-placeholder": "SHA-256 of the offer text",
-        "date-required": "Set the effective date.",
-        "publish-error": "Could not publish the offer."
+        "text-hash-placeholder": "SHA-256 of the offer text"
       },
       "providers": {
         "title": "Payment providers",
