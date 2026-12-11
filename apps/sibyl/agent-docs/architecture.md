@@ -40,7 +40,7 @@ live under a prefix.
 - `/bisquite/...` -> the same path without the prefix (308);
 - `/foo.md` -> rewrite to `/llms.mdx/docs/foo/content.md`;
 - a request with `Accept: text/plain` (`isMarkdownPreferred`) -> the same markdown version + `Vary: Accept`;
-- passes the pathname to server components as `x-wiki-path` (root layouts get no route params);
+- passes the pathname to server components as `x-sibyl-path` (root layouts get no route params);
 - leaves the service prefixes `/_next`, `/api`, `/llms`, `/og` alone;
 - `config.matcher` keeps static assets (`_next/static`, `_next/image`, `/sprites`, images and
   fonts) out of the proxy.
@@ -79,7 +79,7 @@ Writes (`PUT /api/wiki/pages`, `POST /api/wiki/upload`) check `Origin` / `Sec-Fe
 - `getServers()` (`lib/content/servers.ts`) reads the public `/servers-with-map` endpoint and
   caches it for five minutes; a failed call falls back to `bisquite`, so the wiki does not
   depend on the api being up;
-- the pathname from `x-wiki-path` selects the current server (`getRouteContext`),
+- the pathname from `x-sibyl-path` selects the current server (`getRouteContext`),
   `getServerTree(servers, server)` builds one sidebar with a folder per server;
 - `DocsLayout tree={...}` with `nav.mode: 'top'` and a custom `Separator`; `slots.sidebar.root`
   is `shared/ui/wiki-sidebar.tsx`, which keeps the fumadocs sidebar on desktop and renders a
@@ -103,7 +103,7 @@ per server (cached in a module map): every `wiki_pages` row of that server becom
 separators (`---Аспекты игры---`). Non-default servers get the `/<server>` prefix on tree URLs. `loader.pageTree` replaces
 the hand-built tree; icons are resolved by a string key - the slug for pages, `section:<name>`
 for separators (`lib/content/source.ts` `icon`). The file list is cached across requests
-(`unstable_cache`, tag `wiki:tree`); the loader's own one-second memory cache only smooths
+(`unstable_cache`, tag `sibyl:tree`); the loader's own one-second memory cache only smooths
 repeated reads inside one render.
 
 `getPageTree` then turns every separator into a collapsible group and moves the pages before the
@@ -136,9 +136,9 @@ cached across requests with `unstable_cache` (`lib/cache/tags.ts`):
 
 | Data | Tag | TTL |
 | --- | --- | --- |
-| server list (`getServers`) | `wiki:servers` | 5 min |
-| page rows, translations (`getPage`, `getLocalizedPage`, lists) | `wiki:pages` | 1 h |
-| fumadocs file list and localized sidebar names | `wiki:tree` | 1 h |
+| server list (`getServers`) | `sibyl:servers` | 5 min |
+| page rows, translations (`getPage`, `getLocalizedPage`, lists) | `sibyl:pages` | 1 h |
+| fumadocs file list and localized sidebar names | `sibyl:tree` | 1 h |
 
 `unstable_cache` stores JSON, so `updatedAt` comes back as a string: `revivePage` in
 `lib/content/pages.ts` turns it back into a `Date` at the cache boundary.

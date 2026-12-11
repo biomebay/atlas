@@ -4,7 +4,7 @@
  * write path simple and avoids stale sidebar titles.
  */
 export const CACHE_TAGS = {
-  pages: 'wiki:pages',
-  tree: 'wiki:tree',
-  servers: 'wiki:servers',
+  pages: 'sibyl:pages',
+  tree: 'sibyl:tree',
+  servers: 'sibyl:servers',
 } as const;

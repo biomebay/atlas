@@ -18,7 +18,7 @@ const YEAR = 60 * 60 * 24 * 365;
 /** The pathname is not available to server layouts, so pass it along. */
 function withPath(request: NextRequest, pathname: string) {
   const headers = new Headers(request.headers);
-  headers.set('x-wiki-path', pathname);
+  headers.set('x-sibyl-path', pathname);
   return headers;
 }
 

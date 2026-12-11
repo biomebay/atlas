@@ -50,7 +50,7 @@ async function listPagesUncached(server: string = DEFAULT_SERVER): Promise<WikiP
     .orderBy(asc(wikiPages.position), asc(wikiPages.slug));
 }
 
-const cachedListPages = unstable_cache(listPagesUncached, ['wiki:pages:list'], {
+const cachedListPages = unstable_cache(listPagesUncached, ['sibyl:pages:list'], {
   tags: [CACHE_TAGS.pages, CACHE_TAGS.tree],
   revalidate: 60 * 60,
 });

@@ -7,7 +7,7 @@ export async function register(): Promise<void> {
   if (process.env.NEXT_PHASE === 'phase-production-build') return;
 
   const { installProcessHandlers } = await import('@repo/shared/notify/alerts');
-  installProcessHandlers('wiki');
+  installProcessHandlers('sibyl');
 }
 
 type RequestInfo = {
@@ -32,7 +32,7 @@ export async function onRequestError(
   const route = [context.routeType, context.routePath].filter(Boolean).join(' ');
 
   await sendAlert({
-    from: 'wiki',
+    from: 'sibyl',
     severity: 'warning',
     message: `http ${request.method} ${request.path}${route ? ` [${route}]` : ''}: ${messageOf(error)}`,
   });

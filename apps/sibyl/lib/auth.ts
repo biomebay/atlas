@@ -54,7 +54,7 @@ export const getAccess = cache(async (): Promise<Access | null> => {
     return { nickname, canEdit };
   } catch (error) {
     console.warn(
-      '[wiki] access check failed, treating the request as anonymous:',
+      '[sibyl] access check failed, treating the request as anonymous:',
       error instanceof Error ? error.message : error,
     );
     return null;
@@ -79,7 +79,7 @@ async function getAvatar(nickname: string): Promise<string | null> {
 }
 
 /** Skins change rarely: one backend call per nickname per fifteen minutes. */
-const getCachedAvatar = unstable_cache(getAvatar, ['wiki:avatar'], {
+const getCachedAvatar = unstable_cache(getAvatar, ['sibyl:avatar'], {
   revalidate: 15 * 60,
 });
 

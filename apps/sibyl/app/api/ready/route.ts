@@ -20,7 +20,7 @@ export async function GET() {
     return NextResponse.json({ ok: true, db: true });
   } catch (error) {
     console.warn(
-      '[wiki] readiness check failed:',
+      '[sibyl] readiness check failed:',
       error instanceof Error ? error.message : error,
     );
     return NextResponse.json({ ok: false, db: false }, { status: 503 });

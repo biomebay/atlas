@@ -32,7 +32,7 @@ export function getPool() {
     max: getServerEnv().poolMax,
     idleTimeoutMillis: 30_000,
     connectionTimeoutMillis: 5_000,
-    application_name: 'wiki',
+    application_name: 'sibyl',
   });
 
   g.__wikiPool = pool;
@@ -83,7 +83,7 @@ export async function database(): Promise<Database> {
         await backfillContent(db);
       } catch (error) {
         console.warn(
-          '[wiki] content backfill failed, pages keep the previous hash and markdown:',
+          '[sibyl] content backfill failed, pages keep the previous hash and markdown:',
           error instanceof Error ? error.message : error,
         );
       }

@@ -63,7 +63,7 @@ async function fetchServers(): Promise<Server[]> {
     }
   } catch (error) {
     console.warn(
-      '[wiki] server list request failed, falling back to the default server:',
+      '[sibyl] server list request failed, falling back to the default server:',
       error instanceof Error ? error.message : error,
     );
     servers = [];
@@ -80,7 +80,7 @@ async function fetchServers(): Promise<Server[]> {
   return servers;
 }
 
-const cachedServers = unstable_cache(loadServers, ['wiki:servers'], {
+const cachedServers = unstable_cache(loadServers, ['sibyl:servers'], {
   tags: [CACHE_TAGS.servers],
   revalidate: 5 * 60,
 });

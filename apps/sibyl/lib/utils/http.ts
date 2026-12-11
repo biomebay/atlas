@@ -7,5 +7,5 @@ import ky from 'ky';
 export const http = ky.create({
   timeout: 5000,
   retry: 0,
-  headers: { 'user-agent': 'wiki' },
+  headers: { 'user-agent': 'sibyl' },
 });

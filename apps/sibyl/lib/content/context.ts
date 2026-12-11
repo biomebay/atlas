@@ -26,7 +26,7 @@ export const getRouteContext = cache(async () => {
     headers(),
   ]);
 
-  const pathname = requestHeaders.get('x-wiki-path') ?? '/';
+  const pathname = requestHeaders.get('x-sibyl-path') ?? '/';
   const segments = pathname.split('/').filter(Boolean).map(decodeSegment);
   const { server, slug } = resolveRoute(segments, servers);
 
