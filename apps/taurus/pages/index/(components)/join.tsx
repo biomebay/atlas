@@ -32,13 +32,13 @@ const getSteps = () => [
   {
     title: translate["join.steps.1.title"](),
     description: translate["join.steps.1.description"](),
-    icon: getStaticObject("minecraft", "icons/chest_closed.webp")
+    href: `${APP_URL}/auth`,
+    icon: getStaticObject("minecraft", "items/seeking_wolf.png")
   },
   {
     title: translate["join.steps.2.title"](),
     description: translate["join.steps.2.description"](),
-    href: `${APP_URL}/auth`,
-    icon: getStaticObject("minecraft", "items/seeking_wolf.png")
+    icon: getStaticObject("minecraft", "icons/chest_closed.webp")
   },
   {
     title: translate["join.steps.3.title"](),
@@ -144,19 +144,6 @@ export const JoinSection = reatomComponent(({ ctx }) => {
                 </Typography>
               </Button>
             </a>
-            <Button
-              disabled
-              title={translate["shared.soon"]()}
-              class="w-full sm:w-auto"
-            >
-              <Typography color="white" class="text-sm sm:text-base text-nowrap">
-                {translate["join.action-macos"]()}
-                <span class="ml-2 border border-neutral-400/60 px-1 text-[10px]
-                  uppercase tracking-wide text-neutral-200">
-                  {translate["shared.soon"]()}
-                </span>
-              </Typography>
-            </Button>
             <Link href="/start" class="text-sm text-neutral-300 underline
               underline-offset-4 hover:text-white sm:whitespace-nowrap">
               {translate["join.action-guide"]()}

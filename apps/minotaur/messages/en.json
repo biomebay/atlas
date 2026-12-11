@@ -1017,7 +1017,7 @@
         },
         "launcher": {
           "title": "Launcher devices",
-          "description": "Devices allowed to join through the launcher",
+          "description": "The first device activates automatically, new ones after approval here",
           "empty": "No launcher devices yet",
           "pending": "Pending approval",
           "active": "Active",
@@ -1229,16 +1229,27 @@
   },
   "home": {
     "hero": {
-      "welcome": "Welcome back, {nickname}",
+      "welcome": "Welcome back",
       "brand": "Biomebay",
       "title_user": "Your adventure continues",
       "title_guest": "A world you build yourself",
       "text_user": "Tasks, referrals and your land - all in one place. Join the game or catch up on the news.",
-      "text_guest": "Survival, lands, events and a friendly community. Start in a couple of minutes: all you need is a nickname, a password and play.fasberry.fun.",
+      "text_guest": "Survival, lands, events and a friendly community. Create an account on the site and play through the Biomebay launcher.",
       "online": "{count} online",
-      "play": "How to play",
+      "play": "Start playing",
       "register": "Create an account",
       "download": "Download the launcher"
+    },
+    "launcher": {
+      "title": "Start playing",
+      "step1": "Download the Biomebay launcher",
+      "step2": "Install and open it",
+      "step3": "Sign in with your project account",
+      "step4": "Approve a second device in Settings → Devices",
+      "download": "Download the launcher",
+      "note": "* Windows 10/11 x64.",
+      "install": "Installing the launcher",
+      "devices": "First sign-in and devices"
     },
     "balance": {
       "title": "Balance",
@@ -1269,8 +1280,8 @@
       "action": "Create an account",
       "one_title": "Create an account",
       "one_text": "A nickname and a password are all you need.",
-      "two_title": "Install the launcher (recommended)",
-      "two_text": "The launcher picks the server version. Without it, join play.fasberry.fun from a 1.20.1+ client and check the version in the list.",
+      "two_title": "Install the Biomebay launcher",
+      "two_text": "The launcher picks the server version and installs the mods. Sign in with your project account; approve a second device in the settings.",
       "three_title": "Open the launcher",
       "three_text": "Sign in with your account and pick a server."
     },

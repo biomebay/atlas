@@ -5,7 +5,7 @@
     "description": "A cozy Minecraft project with a friendly atmosphere and welcoming players!\nJoin your friends and chill together!",
     "action-text": "Start playing",
     "online": "{count} playing now",
-    "simple": "First time? Download the launcher — it sets everything up. You can also join play.fasberry.fun with your password."
+    "simple": "First time? Download the Biomebay launcher — it installs the version, mods and textures for you."
   },
   "features": {
     "title": "What the project offers",
@@ -279,10 +279,9 @@
       "steps": {
         "title": "How to start playing",
         "luckily-game": "Have a great game!",
-        "download": "Play through the Biomebay launcher: it picks the version, mods and textures for you. A third-party launcher works too: play.fasberry.fun, sign in with your password.",
-        "download-windows": "Download for Windows",
-        "download-macos": "Download for macOS",
-        "download-hint": "Windows 10/11 x64. macOS is not available yet."
+        "download": "Download the Biomebay launcher and install it.",
+        "download-windows": "Download the launcher",
+        "download-hint": "* Windows 10/11 x64."
       }
     }
   },
@@ -294,14 +293,14 @@
   "pages": {
     "index": {
       "title": "Minecraft project Biomebay",
-      "description": "Biomebay is a Minecraft project with vanilla survival, SMP and RP modes. Join through the Biomebay launcher or a third-party client with your password: several servers, cities, events and a friendly community."
+      "description": "Biomebay is a Minecraft project with vanilla survival, SMP and RP. Play only through the Biomebay launcher: it picks the version, mods and textures."
     },
     "gallery": {
       "title": "Gallery",
       "description": "Biomebay gallery: screenshots of cities, events, builds and nature from the Minecraft project."
     },
     "global": {
-      "description": "The official page of the Biomebay Minecraft project. Different servers and modes. Play through the Biomebay launcher or with your password.",
+      "description": "The official page of the Biomebay Minecraft project. Play only through the Biomebay launcher.",
       "description-global": "How many top Minecraft projects do you know? Now you know one more.",
       "site_name": "Official website of the Biomebay Minecraft project."
     },
@@ -419,22 +418,21 @@
   "join": {
     "eyebrow": "Getting in",
     "title": "Three steps to your first day",
-    "description": "A launcher and an account are the easiest path. A third-party launcher works too: play.fasberry.fun, sign in with your password.",
-    "action-windows": "Download for Windows",
-    "action-macos": "Download for macOS",
+    "description": "The game is played only through the Biomebay launcher: it picks the version, mods and textures. Sign in with your project account.",
+    "action-windows": "Download the launcher",
     "action-guide": "Full guide",
     "steps": {
       "1": {
-        "title": "Download the launcher",
-        "description": "Windows 10/11 x64. macOS is not available yet."
-      },
-      "2": {
         "title": "Create an account",
         "description": "One account for the game and the site."
       },
+      "2": {
+        "title": "Download the launcher",
+        "description": "Windows 10/11 x64*."
+      },
       "3": {
         "title": "Join the server",
-        "description": "Launch the app and pick a server. Without the launcher, connect to play.fasberry.fun."
+        "description": "Open the launcher, sign in and pick a server."
       }
     },
     "status": {
@@ -479,7 +477,7 @@
     "items": {
       "1": {
         "question": "Do I need the launcher to play?",
-        "answer": "We recommend the Biomebay launcher: it downloads the version, mods and updates. Without it, join play.fasberry.fun from any 1.20.1+ client with your password."
+        "answer": "The game is played only through the Biomebay launcher: it downloads the version, mods and updates."
       },
       "2": {
         "question": "Which Minecraft version do I need?",

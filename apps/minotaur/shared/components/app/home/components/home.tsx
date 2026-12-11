@@ -24,6 +24,8 @@ import { EmptyState } from "@/shared/ui/empty-state"
 import { WalletChips } from "@/shared/components/app/wallet/components/wallet-chips"
 import { home } from "../models/home.model"
 import { homeFaq } from "../models/faq.model"
+import { launcherDialog } from "../models/launcher-dialog.model"
+import { LauncherDialog } from "./launcher-dialog"
 import { translate } from "@/shared/locales/helpers"
 import { pageState } from "@/shared/models/page-context.model"
 import { CardWithBorder } from "@/shared/ui/card-with-border"
@@ -52,7 +54,7 @@ export const HomeHero = reatomComponent(({ ctx }) => {
   const status = ctx.spy(serverStatus.fetch.dataAtom)
 
   const welcome = user
-    ? translate["home.hero.welcome"]({ nickname: user.nickname })
+    ? translate["home.hero.welcome"]()
     : translate["home.hero.brand"]()
   const title = user ? translate["home.hero.title_user"]() : translate["home.hero.title_guest"]()
   const text = user ? translate["home.hero.text_user"]() : translate["home.hero.text_guest"]()
@@ -88,43 +90,25 @@ export const HomeHero = reatomComponent(({ ctx }) => {
               {translate["home.hero.online"]({ count: status?.proxy.online ?? 0 })}
             </span>
           </div>
-          {user
-            ? <HeroUserActions
-              nickname={user.nickname}
-              avatar={user.avatar}
-              role={user.meta.role.name}
-            />
-            : <HeroGuestActions />
-          }
+          {user ? <HeroUserActions /> : <HeroGuestActions />}
         </div>
       </div>
+      <LauncherDialog />
     </div>
   )
 }, "HomeHero")
 
-const HeroUserActions = ({
-  nickname, avatar, role
-}: {
-  nickname: string; avatar: string; role: string
-}) => (
+const HeroUserActions = reatomComponent(({ ctx }) => (
   <div className="flex flex-wrap items-center gap-2">
-    <Link
-      href={createLink("player", nickname)}
-      className="flex items-center gap-2 rounded-lg bg-black/40 px-2 py-1"
+    <Button
+      background="white"
+      className="h-8 text-sm font-semibold"
+      onClick={() => launcherDialog.open(ctx)}
     >
-      <Avatar url={avatar} nickname={nickname} className="size-6" />
-      <span className="text-sm font-semibold">{nickname}</span>
-    </Link>
-    <span className="rounded-lg bg-black/40 px-2 py-1 text-xs text-neutral-300">
-      {role}
-    </span>
-    <a href={`${env.VITE_LANDING_URL}/start`} target="_blank" rel="noreferrer">
-      <Button background="white" className="h-8 text-sm font-semibold">
-        {translate["home.hero.play"]()}
-      </Button>
-    </a>
+      {translate["home.hero.play"]()}
+    </Button>
   </div>
-)
+), "HeroUserActions")
 
 const HeroGuestActions = () => (
   <div className="flex flex-wrap items-center gap-2">
