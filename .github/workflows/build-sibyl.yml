@@ -78,14 +78,14 @@ jobs:
           IMAGE: ${{ vars.REGISTRY_HOST }}/${{ steps.stage.outputs.stage }}/sibyl:sha-${{ github.sha }}
         run: |
           set -euo pipefail
-          trap 'docker rm -f sibyl-size > /dev/null 2>&1 || true' EXIT
           trap 'status=$?; echo "::error title=Measure build size::failed: $BASH_COMMAND (exit $status)"' ERR
-          docker create --name sibyl-size "$IMAGE"
-          mkdir -p apps/sibyl/.next
-          docker cp sibyl-size:/app/apps/sibyl/.next/. apps/sibyl/.next/
-          test -d apps/sibyl/.next/static
-          test -d apps/sibyl/.next/server
-          node scripts/build-size.mjs --app sibyl --stage ${{ steps.stage.outputs.stage }} --out build-metrics.json
+          # Measure inside the runtime image: no docker cp and no host Node needed.
+          docker run --rm -i --entrypoint node "$IMAGE" \
+            --input-type=module - \
+            --app sibyl --root /app/apps/sibyl/.next \
+            --stage "${{ steps.stage.outputs.stage }}" \
+            --branch "$GITHUB_REF_NAME" --commit "$GITHUB_SHA" --json \
+            < scripts/build-size.mjs > build-metrics.json
           url="${BUILD_METRICS_URL%/}"
           case "$url" in
             */metrics/build) ;;

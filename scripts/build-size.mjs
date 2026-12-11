@@ -52,11 +52,11 @@ function gzipSizeOf(path) {
   return gzipSync(readFileSync(path)).length;
 }
 
-function collect(app) {
+function collect(app, rootOverride) {
   const config = APPS[app];
   if (!config) throw new Error(`Unknown app "${app}"`);
 
-  const root = join(repoRoot, config.dir);
+  const root = rootOverride ? resolve(rootOverride) : join(repoRoot, config.dir);
   const clientRoot = join(root, config.client);
   const serverRoot = join(root, config.server);
 
@@ -99,7 +99,7 @@ if (!app) {
   process.exit(1);
 }
 
-const metrics = collect(app);
+const metrics = collect(app, argument("root"));
 const payload = {
   app,
   stage: argument("stage", "prod"),
@@ -109,9 +109,15 @@ const payload = {
   metrics,
 };
 
-console.log(`${app} build size:`);
-for (const [key, value] of Object.entries(metrics)) {
-  console.log(`  ${key.replace(/Bytes$/, "").padEnd(18)} ${format(value)}`);
+const asJson = process.argv.includes("--json");
+
+if (asJson) {
+  console.log(JSON.stringify(payload));
+} else {
+  console.log(`${app} build size:`);
+  for (const [key, value] of Object.entries(metrics)) {
+    console.log(`  ${key.replace(/Bytes$/, "").padEnd(18)} ${format(value)}`);
+  }
 }
 
 const out = argument("out");
