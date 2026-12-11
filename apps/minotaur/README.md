@@ -9,7 +9,13 @@ React, Vike, Vite, TypeScript, Bun, Reatom v3, Tailwind CSS v4, Ark UI, TipTap.
 
 ## Installation / Setup
 
-See [SETUP.md](./SETUP.md).
+```bash
+bun run dev
+```
+
+Public `VITE_*` values are read from `apps/minotaur/.env` (see `env.d.ts` for the
+full list); CI resolves them in `.github/workflows/build-minotaur.yml` from the
+repository variables, with the prod values as defaults.
 
 ## Deploy
 

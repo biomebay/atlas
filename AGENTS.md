@@ -2,8 +2,7 @@
 
 Monorepo with several web apps and shared packages. Every app is an independent
 deployable with its own stack, build and deploy path. Read the app's README and
-agent docs before changing it; read `standards/MAINTAINING.md` for repo-wide
-scripts.
+agent docs before changing it.
 
 ## Hard rules
 
@@ -118,6 +117,18 @@ manual: `ssh i-m '/opt/main/mc deploy prod <app>'`.
 - `taurus` builds a plain Node server entry and ships as a container image.
 - Verify the public health/status endpoint after a rollout and report the image
   digest, not just "deployed".
+
+## Contracts and build size
+
+- Generated clients live in `pkgs/shared/types/gen/` (`main` and `panel`):
+  regenerate with `pnpm openapi:prod` / `pnpm openapi:dev`, and let
+  `pnpm openapi:check` guard the checked-in types. Prod URLs come from
+  `pkgs/shared/.env.local` (`API_MAIN_OPENAPI_URL`, `API_PANEL_OPENAPI_URL`,
+  optional `API_PANEL_AUTHORIZATION_KEY`); never commit it.
+- `scripts/build-size.mjs` measures the gzipped output of `minotaur`, `taurus`
+  and `sibyl` and posts it to glaux (`build_metrics`). `BUILD_METRICS_TOKEN`
+  must match the host glaux env; `pnpm --filter taurus size` prints a local
+  report.
 
 ## Issue tracking
 
