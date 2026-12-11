@@ -4844,6 +4844,7 @@ export interface operations {
                             ok: boolean;
                             type: "unlogin" | ("ban" | "unban" | "unmute" | "mute" | "kick") | ("change_role" | "reset");
                             payload: string[];
+                            failed?: string[];
                         };
                     };
                 };
@@ -4909,6 +4910,7 @@ export interface operations {
                             ok: boolean;
                             type: "unlogin" | ("ban" | "unban" | "unmute" | "mute" | "kick") | ("change_role" | "reset");
                             payload: string[];
+                            failed?: string[];
                         };
                     };
                 };
@@ -4965,6 +4967,7 @@ export interface operations {
                             ok: boolean;
                             type: "unlogin" | ("ban" | "unban" | "unmute" | "mute" | "kick") | ("change_role" | "reset");
                             payload: string[];
+                            failed?: string[];
                         };
                     };
                 };

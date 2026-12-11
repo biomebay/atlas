@@ -46,9 +46,15 @@ const UsersSelectedLength = reatomComponent(({ ctx }) => {
   if (!ctx.spy(usersSelectedOverAtom)) return null
 
   const data = ctx.spy(usersSelectedLengthAtom)
-  if (data < 2) return null;
+  const progress = ctx.spy(usersRestrictState.progress)
+  if (data < 2 && !progress) return null;
 
-  return <>{translate["panel.selected"]()}{data}</>
+  return (
+    <>
+      {translate["panel.selected"]()}{data}
+      {progress && ` · ${progress.done}/${progress.total}`}
+    </>
+  )
 }, "UsersSelectedLength")
 
 const UsersFiltersLength = reatomComponent(({ ctx }) => {

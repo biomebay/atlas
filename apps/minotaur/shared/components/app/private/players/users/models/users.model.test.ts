@@ -12,6 +12,7 @@ import {
 	usersAuth,
 	usersAuthState,
 	usersDataArrAtom,
+	usersRestrict,
 	usersRestrictState,
 	usersRoles,
 	usersState,
@@ -77,6 +78,45 @@ describe("role change", () => {
 
 		expect(roleOf(ctx, "alex")).toEqual({ id: 2, name: "moderator" });
 		expect(roleOf(ctx, "steve")).toEqual({ id: 1, name: "role-1" });
+	});
+});
+
+describe("restrict batching", () => {
+	it("splits a large selection into 12-player batches", async () => {
+		const ctx = createCtx();
+		const selected = Array.from({ length: 25 }, (_, index) => `player${index}`);
+		const calls: string[][] = [];
+		usersRestrictState.nicknames(ctx, new Set(selected));
+		post.mockImplementation((_url: string, options: { json: { nicknames: string[] } }) => {
+			calls.push(options.json.nicknames);
+			return Promise.resolve({ ok: true, type: "kick", payload: options.json.nicknames });
+		});
+
+		const result = await usersRestrict.submit(ctx, "kick");
+
+		expect(calls.map((batch) => batch.length)).toEqual([12, 12, 1]);
+		expect(calls.flat()).toEqual(selected);
+		expect(result?.failed).toEqual([]);
+		expect(ctx.get(usersRestrictState.nicknames).size).toBe(0);
+	});
+
+	it("keeps only the failed players after a partial batch failure", async () => {
+		const ctx = createCtx();
+		const selected = Array.from({ length: 25 }, (_, index) => `player${index}`);
+		usersRestrictState.nicknames(ctx, new Set(selected));
+		post
+			.mockImplementationOnce((_url: string, options: { json: { nicknames: string[] } }) => {
+				const batch = options.json.nicknames;
+				return Promise.resolve({ ok: false, type: "kick", payload: batch.slice(0, 10), failed: batch.slice(10) });
+			})
+			.mockImplementation((_url: string, options: { json: { nicknames: string[] } }) => (
+				Promise.resolve({ ok: true, type: "kick", payload: options.json.nicknames })
+			));
+
+		const result = await usersRestrict.submit(ctx, "kick");
+
+		expect(result?.failed).toEqual(["player10", "player11"]);
+		expect([...ctx.get(usersRestrictState.nicknames)]).toEqual(["player10", "player11"]);
 	});
 });
 

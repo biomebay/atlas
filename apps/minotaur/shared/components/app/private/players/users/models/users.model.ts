@@ -165,6 +165,9 @@ export const users = atom(null, "users").pipe(
 
 const USERS_GROUP = ["restricts", "auth"] as const
 const USERS_ROLES_TYPE = ["change_role", "reset"] as const;
+/** The API caps one restrict request at 16; keep headroom for the order consumer. */
+const RESTRICT_BATCH_SIZE = 12;
+const RESTRICT_CONFIRM_OVER = 20;
 
 type UsersControlRolesType = typeof USERS_ROLES_TYPE[number]
 type UsersGroupExtended = typeof USERS_GROUP[number]
@@ -182,36 +185,74 @@ export const usersRestrictState = atom(null, "_usersRestrictState").pipe(
     isOpen: atom(false, `${name}.isOpen`),
     selectedId: atom<Nullable<string>>(null, `${name}.selectedId`).pipe(withReset()),
     isCheckedAll: atom(false, `${name}.isCheckedAll`).pipe(withReset()),
-    selectedUser: atom<Nullable<string>>(null, `${name}.selectedUser`).pipe(withReset())
+    selectedUser: atom<Nullable<string>>(null, `${name}.selectedUser`).pipe(withReset()),
+    progress: atom<Nullable<{ done: number, total: number }>>(null, `${name}.progress`).pipe(withReset())
   }))
 )
 export const usersRestrict = atom(null, "_usersRestrict").pipe(
   withAssign((_, name) => ({
     submit: reatomAsync(async (ctx, event: string) => {
       const nicknames = [...ctx.get(usersRestrictState.nicknames)]
+      const batches: string[][] = []
 
-      const body: ExtractApiBody<"postPrivatedUserRestrictCreate">["content"]["application/json"] = {
-        type: event as "ban" | "unban" | "mute" | "unmute" | "kick",
-        nicknames,
-        args: {
-          reason: ctx.get(usersRestrictState.fields.reason) ?? undefined,
-          time: ctx.get(usersRestrictState.fields.duration) ?? undefined
-        }
+      for (let index = 0; index < nicknames.length; index += RESTRICT_BATCH_SIZE) {
+        batches.push(nicknames.slice(index, index + RESTRICT_BATCH_SIZE))
       }
 
-      const result = await client
-        .post("/privated/user/restrict/create", { timeout: 20000, json: body  })
+      const applied: string[] = []
+      const failed: string[] = []
+      usersRestrictState.progress(ctx, { done: 0, total: nicknames.length })
 
-      return { nicknames, result }
+      for (let index = 0; index < batches.length; index++) {
+        const batch = batches[index]
+        const body: ExtractApiBody<"postPrivatedUserRestrictCreate">["content"]["application/json"] = {
+          type: event as "ban" | "unban" | "mute" | "unmute" | "kick",
+          nicknames: batch,
+          args: {
+            reason: ctx.get(usersRestrictState.fields.reason) ?? undefined,
+            time: ctx.get(usersRestrictState.fields.duration) ?? undefined
+          }
+        }
+
+        try {
+          const result = await client
+            .post("/privated/user/restrict/create", { timeout: 20000, json: body })
+
+          const accepted = result?.ok
+            ? batch
+            : result?.payload ?? []
+          const rejected = result?.ok
+            ? []
+            : result?.failed ?? batch.filter((nickname) => !accepted.includes(nickname))
+
+          applied.push(...accepted)
+          failed.push(...rejected)
+        } catch (error) {
+          // The current and all remaining batches were not confirmed by this
+          // request; keep them selected for a retry.
+          failed.push(...batches.slice(index).flat())
+          break
+        }
+
+        usersRestrictState.progress(ctx, {
+          done: applied.length + failed.length,
+          total: nicknames.length,
+        })
+      }
+
+      return { nicknames, applied, failed }
     }, {
       name: `${name}.submit`,
       onFulfill: (ctx, res) => {
         if (!res) return;
 
-        const { result } = res;
+        const { failed } = res;
+        usersRestrictState.progress.reset(ctx);
 
-        if (!result.ok) {
-          console.warn("Is not updated", result)
+        if (failed.length > 0) {
+          usersRestrictState.nicknames(ctx, new Set(failed));
+          usersRestrictState.isCheckedAll(ctx, false);
+          toast.error(translate["panel.restrictions-failed"]());
           return;
         }
 
@@ -222,7 +263,8 @@ export const usersRestrict = atom(null, "_usersRestrict").pipe(
         usersRestrictState.nicknames.reset(ctx)
       },
       onReject: (ctx, e) => {
-        usersRestrictState.nicknames.reset(ctx)
+        // Keep the selection: the operator can retry the failed batch.
+        usersRestrictState.progress.reset(ctx)
         notifyAboutRestrictRole(e)
         logError(e, { type: "combined" })
       }
@@ -232,6 +274,17 @@ export const usersRestrict = atom(null, "_usersRestrict").pipe(
     handleEvent: action((ctx, event: string, nicknames: string[]) => {
       for (const nickname of nicknames) {
         usersRestrictState.nicknames.add(ctx, nickname);
+      }
+
+      const selected = [...ctx.get(usersRestrictState.nicknames)]
+
+      if (selected.length > RESTRICT_CONFIRM_OVER) {
+        alertDialog.open(ctx, {
+          title: translate["panel.apply-to-selected"](),
+          description: translate["panel.apply-to-selected-description"]({ count: selected.length }),
+          onConfirm: () => usersRestrict.submit(ctx, event),
+        })
+        return
       }
 
       spawn(ctx, (spawnCtx) => usersRestrict.submit(spawnCtx, event))
