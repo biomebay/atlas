@@ -29,7 +29,7 @@ server (`bisquite`) is the one with short URLs.
 | `content_hash` | sha256 of title/description/html, copied into translations to detect staleness |
 | `version` | optimistic concurrency counter, bumped on every editor save |
 | `section` | sidebar group, `null` means no group |
-| `position` | order within the list |
+| `position` | order within the list; pages are grouped by `section` first (section order = its first page by position, then the page position), so an interleaved position still groups correctly |
 | `source` | `seed` / `sync` / `editor` / `mdx` |
 | `updated_at`, `updated_by` | time (`timestamptz`) and author of the last edit |
 | `search_vector` | generated `tsvector` over title, description and the tag-stripped HTML (GIN index) |

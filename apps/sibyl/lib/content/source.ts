@@ -21,10 +21,29 @@ async function loadPageFiles(server: string) {
       title: wikiPages.title,
       description: wikiPages.description,
       section: wikiPages.section,
+      position: wikiPages.position,
     })
     .from(wikiPages)
     .where(eq(wikiPages.server, server))
     .orderBy(asc(wikiPages.position), asc(wikiPages.slug));
+
+  // The tree starts a new group whenever the section changes, so rows are
+  // ordered by section first. The section order is the order of its first page
+  // by position; pages keep their position inside the group. Interleaved
+  // positions (a page inserted in the middle of a section) therefore still
+  // group correctly instead of repeating the section headings.
+  const sectionOrder = new Map<string, number>();
+  for (const row of rows) {
+    if (row.section && !sectionOrder.has(row.section)) sectionOrder.set(row.section, sectionOrder.size);
+  }
+
+  const ordered = [...rows].sort((a, b) => {
+    const sectionA = a.section ? sectionOrder.get(a.section)! : -1;
+    const sectionB = b.section ? sectionOrder.get(b.section)! : -1;
+    if (sectionA !== sectionB) return sectionA - sectionB;
+
+    return a.position - b.position || a.slug.localeCompare(b.slug);
+  });
 
   const files: {
     type: 'page' | 'meta';
@@ -40,7 +59,7 @@ async function loadPageFiles(server: string) {
   const meta: string[] = [];
   let current: string | null = null;
 
-  for (const row of rows) {
+  for (const row of ordered) {
     const isRoot = row.slug === '';
     // a meta entry addresses the first path segment of the page
     const name = isRoot ? 'index' : row.slug.split('/')[0];
