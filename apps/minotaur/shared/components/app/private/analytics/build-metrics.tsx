@@ -13,7 +13,7 @@ import { translate } from "@/shared/locales/helpers"
 
 const APPS: { value: BuildMetricApp, label: string }[] = [
 	{ value: "minotaur", label: "minotaur" },
-	{ value: "wiki", label: "wiki" },
+	{ value: "sibyl", label: "sibyl" },
 	{ value: "taurus", label: "taurus" },
 ]
 

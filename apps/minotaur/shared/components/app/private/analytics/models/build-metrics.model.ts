@@ -1,7 +1,7 @@
 import { atom, reatomAsync, withAssign, withDataAtom, withErrorAtom, withStatusesAtom } from "@reatom/framework"
 import { panelClient } from "@/shared/lib/client-wrapper"
 
-export type BuildMetricApp = "minotaur" | "wiki" | "taurus"
+export type BuildMetricApp = "minotaur" | "sibyl" | "taurus"
 
 export const buildMetricsState = atom(null, "buildMetricsState").pipe(
 	withAssign((_, name) => ({

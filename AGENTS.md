@@ -42,7 +42,7 @@ scripts.
 
 ### React apps
 
-`minotaur` and `wiki` share these rules.
+`minotaur` and `sibyl` share these rules.
 
 - Do not use `useMemo`, `useCallback`, `useReducer` or `useContext` for
   business or UI logic. `useState` is allowed only for super-simple primitive UI
@@ -107,7 +107,7 @@ filter for one app.
 
 ## Deploy
 
-Container apps (`minotaur`, `taurus`, `wiki`) deploy by push to `main`.
+Container apps (`minotaur`, `taurus`, `sibyl`) deploy by push to `main`.
 `.github/workflows/build-<app>.yml` builds a `linux/amd64` image and pushes
 `registry.fasberry.fun/prod/<app>:latest` plus `:sha-<commit>`. Rollout is
 manual: `ssh i-m '/opt/main/mc deploy prod <app>'`.

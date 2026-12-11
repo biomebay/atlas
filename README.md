@@ -12,7 +12,7 @@
 
 ## Biomebay Monorepo
 
-Welcome to the Biomebay Monorepo, the primary client-side codebase for the Biomebay web landing, app and wiki.
+Welcome to the Biomebay Monorepo, the primary client-side codebase for the Biomebay web landing, app and sibyl.
 
 This repository contains three primary apps:
 - Taurus - [landing](https://fasberry.fun)
