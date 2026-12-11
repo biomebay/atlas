@@ -1,14 +1,20 @@
 import { reatomComponent, useUpdate } from "@reatom/npm-react"
 import {
-	CartesianGrid,	Legend,	Line,	LineChart,	ResponsiveContainer,	Tooltip,	XAxis,	YAxis,
+  CartesianGrid, Legend, Line, LineChart,
+  ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from "recharts"
-import { Toolbar, ToolbarActions, ToolbarGroup, ToolbarSelect } from "@/shared/ui/toolbar"
+import {
+  Toolbar, ToolbarActions, ToolbarGroup, ToolbarSelect
+} from "@/shared/ui/toolbar"
 import { ErrorBlock } from "@/shared/ui/error-block"
 import { EmptyState } from "@/shared/ui/empty-state"
 import { PageLoader } from "@/shared/ui/page-loader"
 import { Typography } from "@/shared/ui/typography"
 import { dayjs } from "@/shared/lib/dayjs"
-import { buildMetricsState, loadBuildMetrics, type BuildMetricApp } from "./models/build-metrics.model"
+import {
+	buildMetricsState, BUILD_METRIC_RANGES, loadBuildMetrics,
+	type BuildMetricApp, type BuildMetricRange,
+} from "./models/build-metrics.model"
 import { translate } from "@/shared/locales/helpers"
 
 const APPS: { value: BuildMetricApp, label: string }[] = [
@@ -30,9 +36,16 @@ const formatBytes = (bytes: number) => {
 	return `${toMb(bytes).toFixed(2)} MB`
 }
 
-const StatCard = ({ title, value, hint }: { title: string, value: string, hint?: string }) => (
-	<div className="flex flex-col gap-1 rounded-xl border border-neutral-800 bg-neutral-900 p-3">
-		<span className="text-[10px] font-medium uppercase tracking-wide text-neutral-500">{title}</span>
+const StatCard = ({
+  title, value, hint
+}: {
+  title: string, value: string, hint?: string
+}) => (
+  <div className="flex flex-col gap-1 rounded-xl
+    border border-neutral-800 bg-neutral-900 p-3">
+    <span className="text-[10px] font-medium uppercase tracking-wide text-neutral-500">
+      {title}
+    </span>
 		<span className="text-xl font-semibold text-neutral-50">{value}</span>
 		{hint && <span className="text-xs text-neutral-500">{hint}</span>}
 	</div>
@@ -52,9 +65,24 @@ const AppTabs = reatomComponent(({ ctx }) => {
 	)
 }, "BuildMetricsAppTabs")
 
+const RangeSwitch = reatomComponent(({ ctx }) => {
+	const range = ctx.spy(buildMetricsState.range)
+
+	return (
+		<ToolbarSelect
+			label={translate["panel.period"]()}
+			surface="card"
+			items={BUILD_METRIC_RANGES.map(({ label, value }) => ({ label, value }))}
+			value={[range]}
+			onValueChange={(value) => buildMetricsState.range(ctx, value as BuildMetricRange)}
+		/>
+	)
+}, "BuildMetricsRangeSwitch")
+
 export const BuildMetrics = reatomComponent(({ ctx }) => {
 	const app = ctx.spy(buildMetricsState.app)
-	useUpdate(loadBuildMetrics, [app])
+	const range = ctx.spy(buildMetricsState.range)
+	useUpdate(loadBuildMetrics, [app, range])
 
 	const data = ctx.spy(loadBuildMetrics.dataAtom)
 	const status = ctx.spy(loadBuildMetrics.statusesAtom)
@@ -76,24 +104,34 @@ export const BuildMetrics = reatomComponent(({ ctx }) => {
 			<Toolbar>
 				<ToolbarGroup>
 					<AppTabs />
+					<RangeSwitch />
 				</ToolbarGroup>
 				<ToolbarActions>
 					<Typography color="gray" className="text-xs">
-						{translate["panel.main-latest"]()}{data.length} {translate["panel.records"]()}</Typography>
+            {translate["panel.main-latest"]()}{data.length} {translate["panel.records"]()}
+          </Typography>
 				</ToolbarActions>
 			</Toolbar>
 			{latest && (
 				<div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-					<StatCard title={translate["panel.total"]()} value={formatBytes(latest.metrics.totalBytes)} hint={dayjs(latest.createdAt).format("DD.MM.YYYY HH:mm")} />
+          <StatCard
+            title={translate["panel.total"]()}
+            value={formatBytes(latest.metrics.totalBytes)}
+            hint={dayjs(latest.createdAt).format("DD.MM.YYYY HH:mm")}
+          />
 					<StatCard title="Client JS" value={formatBytes(latest.metrics.clientJsBytes)} />
 					<StatCard title="Server JS" value={formatBytes(latest.metrics.serverJsBytes)} />
 					<StatCard title="Commit" value={latest.commitSha.slice(0, 7)} hint={latest.stage} />
 				</div>
 			)}
 			{chartData.length === 0 ? (
-				<EmptyState icon="sprite:stars" title={translate["panel.there-are-no-measurements-for-this-app-yet"]()} />
+        <EmptyState
+          icon="sprite:stars"
+          title={translate["panel.there-are-no-measurements-for-this-app-yet"]()}
+        />
 			) : (
-				<div className="h-90 w-full rounded-xl border border-neutral-800 bg-neutral-900 p-2 sm:p-4">
+          <div className="h-90 w-full rounded-xl
+            border border-neutral-800 bg-neutral-900 p-2 sm:p-4">
 					<ResponsiveContainer width="100%" height="100%">
 						<LineChart data={chartData} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
 							<CartesianGrid stroke="#2b2b2b" strokeDasharray="3 3" />
@@ -105,14 +143,39 @@ export const BuildMetrics = reatomComponent(({ ctx }) => {
 								tickFormatter={(value) => `${Number(value).toFixed(1)} MB`}
 							/>
 							<Tooltip
-								contentStyle={{ background: "#171717", border: "1px solid #2b2b2b", borderRadius: 12 }}
+                  contentStyle={{
+                    background: "#171717",
+                    border: "1px solid #2b2b2b",
+                    borderRadius: 12
+                  }}
 								labelStyle={{ color: "#d4d4d4" }}
 								formatter={(value) => `${Number(value).toFixed(2)} MB`}
 							/>
 							<Legend />
-							<Line type="monotone" dataKey="total" name="total" stroke={COLORS.total} strokeWidth={2} dot={{ r: 2 }} />
-							<Line type="monotone" dataKey="client" name="client JS" stroke={COLORS.client} strokeWidth={2} dot={{ r: 2 }} />
-							<Line type="monotone" dataKey="server" name="server JS" stroke={COLORS.server} strokeWidth={2} dot={{ r: 2 }} />
+                <Line
+                  type="monotone"
+                  dataKey="total"
+                  name="total"
+                  stroke={COLORS.total}
+                  strokeWidth={2}
+                  dot={{ r: 2 }}
+                />
+                <Line
+                  type="monotone"
+                  dataKey="client"
+                  name="client JS"
+                  stroke={COLORS.client}
+                  strokeWidth={2}
+                  dot={{ r: 2 }}
+                />
+                <Line
+                  type="monotone"
+                  dataKey="server"
+                  name="server JS"
+                  stroke={COLORS.server}
+                  strokeWidth={2}
+                  dot={{ r: 2 }}
+                />
 						</LineChart>
 					</ResponsiveContainer>
 				</div>
