@@ -3088,6 +3088,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/devices/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List launcher devices */
+        get: operations["getAuthDevices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/devices/enroll": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Enroll a launcher device */
+        post: operations["postAuthDevicesEnroll"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/devices/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve a pending launcher device */
+        post: operations["postAuthDevicesByIdApprove"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/devices/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Revoke a launcher device */
+        delete: operations["deleteAuthDevicesById"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me": {
         parameters: {
             query?: never;
@@ -10561,12 +10629,24 @@ export interface operations {
             content: {
                 "application/json": {
                     server?: (string | null) | null;
+                    deviceId?: string;
+                    timestamp?: number;
+                    nonce?: string;
+                    signature?: string;
                 };
                 "application/x-www-form-urlencoded": {
                     server?: (string | null) | null;
+                    deviceId?: string;
+                    timestamp?: number;
+                    nonce?: string;
+                    signature?: string;
                 };
                 "multipart/form-data": {
                     server?: (string | null) | null;
+                    deviceId?: string;
+                    timestamp?: number;
+                    nonce?: string;
+                    signature?: string;
                 };
             };
         };
@@ -10672,6 +10752,9 @@ export interface operations {
                     "application/json": {
                         data: {
                             nickname: string;
+                            server: (string | null) | null;
+                            deviceId: (string | null) | null;
+                            publicKey: (string | null) | null;
                         };
                     };
                 };
@@ -13227,6 +13310,317 @@ export interface operations {
             };
             /** @description Response for status 500 */
             500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+        };
+    };
+    getAuthDevices: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Response for status 200 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            deviceId: string;
+                            name: string;
+                            platform: string;
+                            osVersion: (string | null) | null;
+                            launcherVersion: (string | null) | null;
+                            /**
+                             * @default pending
+                             * @enum {string}
+                             */
+                            status: "pending" | "active" | "revoked";
+                            createdAt: string;
+                            lastSeenAt: (string | null) | null;
+                            lastIp: (string | null) | null;
+                            approvedAt: (string | null) | null;
+                            revokedAt: (string | null) | null;
+                        }[];
+                    };
+                };
+            };
+            /** @description Response for status 404 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+        };
+    };
+    postAuthDevicesEnroll: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    deviceId: string;
+                    publicKey: string;
+                    name: string;
+                    platform?: string;
+                    osVersion?: string;
+                    launcherVersion?: string;
+                };
+                "application/x-www-form-urlencoded": {
+                    /** Format: uuid */
+                    deviceId: string;
+                    publicKey: string;
+                    name: string;
+                    platform?: string;
+                    osVersion?: string;
+                    launcherVersion?: string;
+                };
+                "multipart/form-data": {
+                    /** Format: uuid */
+                    deviceId: string;
+                    publicKey: string;
+                    name: string;
+                    platform?: string;
+                    osVersion?: string;
+                    launcherVersion?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Response for status 200 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            deviceId: string;
+                            name: string;
+                            platform: string;
+                            osVersion: (string | null) | null;
+                            launcherVersion: (string | null) | null;
+                            /**
+                             * @default pending
+                             * @enum {string}
+                             */
+                            status: "pending" | "active" | "revoked";
+                            createdAt: string;
+                            lastSeenAt: (string | null) | null;
+                            lastIp: (string | null) | null;
+                            approvedAt: (string | null) | null;
+                            revokedAt: (string | null) | null;
+                        };
+                    };
+                };
+            };
+            /** @description Response for status 400 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description Response for status 401 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description Response for status 404 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description Response for status 409 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+        };
+    };
+    postAuthDevicesByIdApprove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Response for status 200 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            deviceId: string;
+                            name: string;
+                            platform: string;
+                            osVersion: (string | null) | null;
+                            launcherVersion: (string | null) | null;
+                            /**
+                             * @default pending
+                             * @enum {string}
+                             */
+                            status: "pending" | "active" | "revoked";
+                            createdAt: string;
+                            lastSeenAt: (string | null) | null;
+                            lastIp: (string | null) | null;
+                            approvedAt: (string | null) | null;
+                            revokedAt: (string | null) | null;
+                        };
+                    };
+                };
+            };
+            /** @description Response for status 403 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description Response for status 404 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description Response for status 409 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+        };
+    };
+    deleteAuthDevicesById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Response for status 200 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            deviceId: string;
+                            name: string;
+                            platform: string;
+                            osVersion: (string | null) | null;
+                            launcherVersion: (string | null) | null;
+                            /**
+                             * @default pending
+                             * @enum {string}
+                             */
+                            status: "pending" | "active" | "revoked";
+                            createdAt: string;
+                            lastSeenAt: (string | null) | null;
+                            lastIp: (string | null) | null;
+                            approvedAt: (string | null) | null;
+                            revokedAt: (string | null) | null;
+                        };
+                    };
+                };
+            };
+            /** @description Response for status 403 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description Response for status 404 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description Response for status 409 */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

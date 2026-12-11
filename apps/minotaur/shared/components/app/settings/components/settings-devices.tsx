@@ -4,6 +4,7 @@ import { appState } from "@/shared/models/app/index.model";
 import { SettingsContentWrapper, SettingsSection } from "./ui";
 import { type SettingsSectionItem } from "@/shared/components/app/settings/models/settings.model";
 import { SessionsList } from "./settings-sessions";
+import { LauncherDevices } from "./settings-launcher-devices";
 import { ClientOnly } from "vike-react/ClientOnly";
 import { translate } from "@/shared/locales/helpers";
 
@@ -27,6 +28,11 @@ const DEVICES_SECTIONS: SettingsSectionItem[] = [
     title: translate["settings.devices.sections.sessions.title"](),
     description: translate["settings.devices.sections.sessions.description"](),
     children: <SettingsSessions />
+  },
+  {
+    title: translate["settings.devices.sections.launcher.title"](),
+    description: translate["settings.devices.sections.launcher.description"](),
+    children: <LauncherDevices />
   },
 ]
 

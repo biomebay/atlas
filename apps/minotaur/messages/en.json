@@ -1015,6 +1015,22 @@
             "client-launcher": "Launcher"
           }
         },
+        "launcher": {
+          "title": "Launcher devices",
+          "description": "Devices allowed to join through the launcher",
+          "empty": "No launcher devices yet",
+          "pending": "Pending approval",
+          "active": "Active",
+          "revoked": "Revoked",
+          "approve": "Approve",
+          "revoke": "Revoke",
+          "created": "Added: {date}",
+          "last-seen": "Last seen: {date}",
+          "load-error": "Could not load launcher devices",
+          "revoke-title": "Revoke this device?",
+          "revoke-description": "The launcher must enroll the device again.",
+          "unknown-platform": "Unknown device"
+        },
         "add-device": {
           "title": "Link a device to your account by scanning a QR code",
           "start": "Link device",
