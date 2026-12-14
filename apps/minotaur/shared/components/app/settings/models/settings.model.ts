@@ -31,7 +31,7 @@ const getSettings = (): Record<string, SettingsNavigation> => ({
     title: translate["settings.main"](),
     nodes: [
       { title: translate["settings.account.title"](), value: "account" },
-      // { title: "Безопасность", value: "security" },
+      { title: translate["settings.security.title"](), value: "security" },
       { title: translate["settings.devices.title"](), value: "devices" },
       // Temporarily disabled: social connections are not exposed yet.
       // { title: translate["settings.connections.title"](), value: "connections" },
