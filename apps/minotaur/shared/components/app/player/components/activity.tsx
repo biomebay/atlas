@@ -17,6 +17,8 @@ import { Icon } from "@/shared/ui/icon";
 import { Link } from "@/shared/components/config/link/link";
 import { squaremapHash } from "../models/squaremap";
 import { toast } from "sonner";
+import { getLocale } from "@/paraglide/runtime";
+import { formatLastSeen } from "@/shared/lib/last-seen";
 
 export type PlayerLocationData = {
   world: string
@@ -180,17 +182,36 @@ export const PlayerActivity = reatomComponent(({ ctx }) => {
   }
 
   const isOnline = data.type === 'online'
+  const locale = getLocale()
+  const lastSeen = isOnline
+    ? null
+    : formatLastSeen(data.issued_date, locale, Date.now(), {
+      prefix: (when) => translate["player.activity.last-seen.prefix"]({ when }),
+      justNow: translate["player.activity.last-seen.just-now"](),
+      month: translate["player.activity.last-seen.month"](),
+      longAgo: translate["player.activity.last-seen.long-ago"](),
+    })
+  const lastSeenTitle = !isOnline && data.issued_date
+    ? new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(new Date(data.issued_date))
+    : undefined
 
   return (
     <CardWithBorder className="w-full" contentClassName={playerActivityCardClass}>
-      <div className="flex items-center gap-2">
-        {isOnline && <img src={expImage} alt="" width={22} height={22} />}
-        <Typography className="font-semibold text-lg">
-          {isOnline
-            ? translate["player.activity.online"]()
-            : translate["player.activity.offline"]()
-          }
-        </Typography>
+      <div className="flex flex-col gap-1">
+        <div className="flex items-center gap-2">
+          {isOnline && <img src={expImage} alt="" width={22} height={22} />}
+          <Typography className="font-semibold text-lg">
+            {isOnline
+              ? translate["player.activity.online"]()
+              : translate["player.activity.offline"]()
+            }
+          </Typography>
+        </div>
+        {lastSeen && (
+          <Typography color="gray" className="text-xs" title={lastSeenTitle}>
+            {lastSeen}
+          </Typography>
+        )}
       </div>
       {isOnline && <PlayerServer />}
     </CardWithBorder>

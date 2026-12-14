@@ -537,7 +537,13 @@
       },
       "world": "Мир:",
       "server": "на сервере",
-      "location": "Локация игрока"
+      "location": "Локация игрока",
+      "last-seen": {
+        "prefix": "был {when}",
+        "just-now": "был только что",
+        "month": "был месяц назад",
+        "long-ago": "был давно"
+      }
     },
     "balance": {
       "settings": {
