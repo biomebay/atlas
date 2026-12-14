@@ -263,21 +263,30 @@
     },
     "forgot": {
       "title": "Recover access",
-      "description": "If you forgot your password, recover access through the game or support.",
+      "description": "If you forgot your password, recover access with a recovery phrase or through support.",
       "back": "Back to sign in",
-      "game": {
-        "title": "Through the game",
-        "description": "If the launcher or the game still signs you in, change the password in settings.",
-        "step-1": "Open the Biomebay launcher settings.",
-        "step-2": "Find the password change and enter your current password.",
-        "step-3": "Choose a new password and repeat it.",
-        "note": "If you do not remember the current password, this way will not work."
-      },
       "support": {
         "title": "Through support",
         "description": "Email {email} with your nickname, approximate registration date and a payment receipt if you have one.",
         "action": "Email support",
         "telegram": "Or message us on Telegram"
+      },
+      "phrase": {
+        "title": "With a recovery phrase",
+        "description": "Enter the 12 words you saved in the security settings.",
+        "nickname": "Nickname",
+        "words": "12-word phrase",
+        "words-hint": "Words separated by spaces, in the same order.",
+        "password": "New password",
+        "password-repeat": "Repeat the password",
+        "submit": "Change password",
+        "invalid": "The phrase does not match or was already used.",
+        "password-unsafe": "The password is too weak.",
+        "password-mismatch": "Passwords do not match.",
+        "too-many": "Too many attempts, try again later.",
+        "success-title": "Password changed",
+        "success-description": "All sessions are closed and 2FA is disabled. Sign in with the new password and create a new phrase in the settings.",
+        "to-login": "Sign in"
       }
     },
     "widget": {
@@ -1193,6 +1202,29 @@
         "wrong-password": "Wrong password",
         "load-error": "Could not load two-factor settings",
         "too-many": "Too many attempts, try again later"
+      },
+      "recovery": {
+        "title": "Recovery phrase",
+        "description": "12 words that replace support if you forget your password. Keep them offline: the phrase is burned after use.",
+        "none": "No recovery phrase yet.",
+        "active": "Phrase created {date}.",
+        "used": "Phrase used. Create a new one.",
+        "password": "Current password",
+        "code": "2FA code",
+        "create": "Create phrase",
+        "rotate": "Regenerate",
+        "words-title": "Save the phrase",
+        "words-description": "12 words. Do not show them to anyone: download the file or write the words down.",
+        "copy": "Copy",
+        "copied": "Copied",
+        "download": "Download .txt",
+        "done": "I saved the phrase",
+        "file-warning": "Do not show these words to anyone. Whoever has them can reset the password. The phrase is burned after use.",
+        "error-password": "Wrong password.",
+        "error-code": "Wrong 2FA code.",
+        "error-many": "Too many attempts, try again later.",
+        "error-generic": "Could not create the phrase.",
+        "load-error": "Could not load the recovery phrase status."
       }
     },
     "errors": {

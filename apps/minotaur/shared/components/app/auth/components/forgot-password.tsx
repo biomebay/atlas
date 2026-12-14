@@ -1,5 +1,6 @@
-import { type ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import { reatomComponent } from "@reatom/npm-react";
+import { spawn } from "@reatom/framework";
 import { Link } from "@/shared/components/config/link/link";
 import { socialsAtom } from "@/shared/models/shared.model";
 import { pageState } from "@/shared/models/page-context.model";
@@ -7,7 +8,10 @@ import { getNextPath, withAuthNext } from "@/shared/lib/auth-redirect";
 import { env } from "@/shared/env";
 import { Icon } from "@/shared/ui/icon";
 import { Typography } from "@/shared/ui/typography";
+import { Button } from "@/shared/ui/button";
+import { Input } from "@/shared/ui/input";
 import { translate } from "@/shared/locales/helpers";
+import { forgotRecovery, forgotRecoveryState } from "../models/forgot-password.model";
 
 const supportEmail = `support@${env.VITE_MAIN_DOMAIN}`;
 
@@ -26,6 +30,147 @@ const ForgotMethod = ({ icon, title, children }: {
     {children}
   </section>
 );
+
+const phraseInputClass = `
+  w-full min-h-24 rounded-xl bg-neutral-800 px-4 py-2 text-sm sm:text-base
+  placeholder:text-neutral-400 outline-none focus-within:ring-2 focus-within:ring-inset focus-within:ring-green-500
+`
+
+const RecoveryPhraseMethod = reatomComponent(({ ctx }) => {
+  const done = ctx.spy(forgotRecoveryState.done)
+  const pending = ctx.spy(forgotRecovery.statusesAtom).isPending
+  const error = ctx.spy(forgotRecovery.errorAtom)
+  const [nickname, setNickname] = useState("")
+  const [phrase, setPhrase] = useState("")
+  const [password, setPassword] = useState("")
+  const [repeat, setRepeat] = useState("")
+  const [localError, setLocalError] = useState<string | null>(null)
+
+  if (done) {
+    return (
+      <ForgotMethod icon="sprite:device-desktop" title={translate["auth.forgot.phrase.title"]()}>
+        <Typography className="text-base font-semibold">
+          {translate["auth.forgot.phrase.success-title"]()}
+        </Typography>
+        <Typography className="text-sm text-neutral-300">
+          {translate["auth.forgot.phrase.success-description"]()}
+        </Typography>
+        <Link href="/auth" className="w-fit rounded-xl bg-green-600 px-4 py-2 text-sm font-semibold duration-150 hover:bg-green-500">
+          {translate["auth.forgot.phrase.to-login"]()}
+        </Link>
+      </ForgotMethod>
+    );
+  }
+
+  const message = error
+    ? String(error).includes("PASSWORD_IS_UNSAFE")
+      ? translate["auth.forgot.phrase.password-unsafe"]()
+      : String(error).includes("TOO_MANY_REQUESTS")
+        ? translate["auth.forgot.phrase.too-many"]()
+        : translate["auth.forgot.phrase.invalid"]()
+    : localError;
+
+  const submit = (event: React.SubmitEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setLocalError(null);
+
+    if (password.length < 8) {
+      setLocalError(translate["auth.forgot.phrase.password-unsafe"]());
+      return;
+    }
+
+    if (password !== repeat) {
+      setLocalError(translate["auth.forgot.phrase.password-mismatch"]());
+      return;
+    }
+
+    spawn(ctx, (spawnCtx) => forgotRecovery(spawnCtx, {
+      nickname: nickname.trim(),
+      phrase: phrase.trim(),
+      newPass: password,
+    }));
+  };
+
+  return (
+    <ForgotMethod icon="sprite:device-desktop" title={translate["auth.forgot.phrase.title"]()}>
+      <Typography className="text-sm text-neutral-300">
+        {translate["auth.forgot.phrase.description"]()}
+      </Typography>
+      <form className="flex flex-col gap-3" onSubmit={submit}>
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="forgot-nickname" className="text-sm font-medium text-neutral-300">
+            {translate["auth.forgot.phrase.nickname"]()}
+          </label>
+          <Input
+            id="forgot-nickname"
+            value={nickname}
+            onChange={(event) => setNickname(event.target.value)}
+            autoComplete="username"
+            required
+          />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="forgot-phrase" className="text-sm font-medium text-neutral-300">
+            {translate["auth.forgot.phrase.words"]()}
+          </label>
+          <textarea
+            id="forgot-phrase"
+            className={phraseInputClass}
+            value={phrase}
+            onChange={(event) => setPhrase(event.target.value)}
+            placeholder={translate["auth.forgot.phrase.words-hint"]()}
+            spellCheck={false}
+            required
+          />
+          <Typography color="gray" className="text-xs">
+            {translate["auth.forgot.phrase.words-hint"]()}
+          </Typography>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="forgot-password" className="text-sm font-medium text-neutral-300">
+              {translate["auth.forgot.phrase.password"]()}
+            </label>
+            <Input
+              id="forgot-password"
+              type="password"
+              autoComplete="new-password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              required
+            />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="forgot-password-repeat" className="text-sm font-medium text-neutral-300">
+              {translate["auth.forgot.phrase.password-repeat"]()}
+            </label>
+            <Input
+              id="forgot-password-repeat"
+              type="password"
+              autoComplete="new-password"
+              value={repeat}
+              onChange={(event) => setRepeat(event.target.value)}
+              required
+            />
+          </div>
+        </div>
+        {message && (
+          <Typography className="text-sm text-red-300">{message}</Typography>
+        )}
+        <Button
+          type="submit"
+          background="positive"
+          className="self-start"
+          disabled={pending || !nickname.trim() || !phrase.trim() || !password || !repeat}
+          withSpinner
+          isLoading={pending}
+        >
+          {translate["auth.forgot.phrase.submit"]()}
+        </Button>
+      </form>
+    </ForgotMethod>
+  );
+}, "RecoveryPhraseMethod");
 
 export const ForgotPassword = reatomComponent(({ ctx }) => {
   const next = getNextPath(ctx.get(pageState.urlParsed)?.search);
@@ -49,19 +194,7 @@ export const ForgotPassword = reatomComponent(({ ctx }) => {
           {translate["auth.forgot.description"]()}
         </Typography>
       </div>
-      <ForgotMethod icon="sprite:device-desktop" title={translate["auth.forgot.game.title"]()}>
-        <Typography className="text-sm text-neutral-300">
-          {translate["auth.forgot.game.description"]()}
-        </Typography>
-        <ol className="flex flex-col gap-1 text-sm text-neutral-400 list-decimal pl-5">
-          <li>{translate["auth.forgot.game.step-1"]()}</li>
-          <li>{translate["auth.forgot.game.step-2"]()}</li>
-          <li>{translate["auth.forgot.game.step-3"]()}</li>
-        </ol>
-        <Typography className="text-xs text-neutral-500">
-          {translate["auth.forgot.game.note"]()}
-        </Typography>
-      </ForgotMethod>
+      <RecoveryPhraseMethod />
       <ForgotMethod icon="sprite:question-mark" title={translate["auth.forgot.support.title"]()}>
         <Typography className="text-sm text-neutral-300">
           {translate["auth.forgot.support.description"]({ email: supportEmail })}
