@@ -187,6 +187,7 @@ export const PlayerActivity = reatomComponent(({ ctx }) => {
     ? null
     : formatLastSeen(data.issued_date, locale, Date.now(), {
       prefix: (when) => translate["player.activity.last-seen.prefix"]({ when }),
+      never: translate["player.activity.last-seen.never"](),
       justNow: translate["player.activity.last-seen.just-now"](),
       month: translate["player.activity.last-seen.month"](),
       longAgo: translate["player.activity.last-seen.long-ago"](),

@@ -8,6 +8,7 @@ const ago = (ms: number) => new Date(NOW - ms).toISOString()
 
 const ru: LastSeenMessages = {
   prefix: (when) => `был ${when}`,
+  never: "никогда не заходил",
   justNow: "был только что",
   month: "был месяц назад",
   longAgo: "был давно",
@@ -15,16 +16,17 @@ const ru: LastSeenMessages = {
 
 const en: LastSeenMessages = {
   prefix: (when) => `last seen ${when}`,
+  never: "never played",
   justNow: "just now",
   month: "a month ago",
   longAgo: "long ago",
 }
 
 describe("lastSeenKind", () => {
-  it("treats unknown, invalid and future timestamps as just now", () => {
-    expect(lastSeenKind(null, NOW)).toEqual({ kind: "just-now" })
-    expect(lastSeenKind(undefined, NOW)).toEqual({ kind: "just-now" })
-    expect(lastSeenKind("not-a-date", NOW)).toEqual({ kind: "just-now" })
+  it("treats missing and invalid timestamps as never and future ones as just now", () => {
+    expect(lastSeenKind(null, NOW)).toEqual({ kind: "never" })
+    expect(lastSeenKind(undefined, NOW)).toEqual({ kind: "never" })
+    expect(lastSeenKind("not-a-date", NOW)).toEqual({ kind: "never" })
     expect(lastSeenKind(ago(-60_000), NOW)).toEqual({ kind: "just-now" })
   })
 
@@ -51,8 +53,10 @@ describe("lastSeenKind", () => {
 
 describe("formatLastSeen", () => {
   it("formats Russian and English buckets", () => {
-    expect(formatLastSeen(null, "ru", NOW, ru)).toBe("был только что")
-    expect(formatLastSeen(null, "en", NOW, en)).toBe("just now")
+    expect(formatLastSeen(null, "ru", NOW, ru)).toBe("никогда не заходил")
+    expect(formatLastSeen(null, "en", NOW, en)).toBe("never played")
+    expect(formatLastSeen(ago(30_000), "ru", NOW, ru)).toBe("был только что")
+    expect(formatLastSeen(ago(30_000), "en", NOW, en)).toBe("just now")
     expect(formatLastSeen(ago(5 * 60_000), "ru", NOW, ru)).toBe("был 5 минут назад")
     expect(formatLastSeen(ago(5 * 60_000), "en", NOW, en)).toBe("last seen 5 minutes ago")
     expect(formatLastSeen(ago(5 * DAY), "ru", NOW, ru)).toBe("был 5 дней назад")

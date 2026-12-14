@@ -1,9 +1,11 @@
 /**
- * Last-seen bucket for a player profile: "just now" for under a minute (and
- * unknown or future timestamps), minutes/hours/days up to 29 days, "a month"
- * for 30-59 days, the exact date for 60-89 days and "long ago" from 90 days.
+ * Last-seen bucket for a player profile: "never" when the account has no
+ * activity at all, "just now" for under a minute (and future timestamps),
+ * minutes/hours/days up to 29 days, "a month" for 30-59 days, the exact date
+ * for 60-89 days and "long ago" from 90 days.
  */
 export type LastSeenKind =
+  | { kind: "never" }
   | { kind: "just-now" }
   | { kind: "relative"; amount: number; unit: "minute" | "hour" | "day" }
   | { kind: "month" }
@@ -20,10 +22,10 @@ export const LAST_SEEN_DATE_DAYS = 60;
 export const LAST_SEEN_LONG_AGO_DAYS = 90;
 
 export function lastSeenKind(iso: string | null | undefined, now = Date.now()): LastSeenKind {
-  if (!iso) return { kind: "just-now" };
+  if (!iso) return { kind: "never" };
 
   const time = Date.parse(iso);
-  if (!Number.isFinite(time)) return { kind: "just-now" };
+  if (!Number.isFinite(time)) return { kind: "never" };
 
   const diff = now - time;
   if (diff < MINUTE_MS) return { kind: "just-now" };
@@ -44,6 +46,7 @@ export function lastSeenKind(iso: string | null | undefined, now = Date.now()): 
 
 export type LastSeenMessages = {
   prefix: (when: string) => string;
+  never: string;
   justNow: string;
   month: string;
   longAgo: string;
@@ -59,6 +62,8 @@ export function formatLastSeen(
   const bucket = lastSeenKind(iso, now);
 
   switch (bucket.kind) {
+    case "never":
+      return messages.never;
     case "just-now":
       return messages.justNow;
     case "month":

@@ -540,6 +540,7 @@
       "location": "Player location",
       "last-seen": {
         "prefix": "last seen {when}",
+        "never": "never played",
         "just-now": "just now",
         "month": "a month ago",
         "long-ago": "long ago"
