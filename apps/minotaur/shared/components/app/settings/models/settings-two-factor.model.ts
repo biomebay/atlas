@@ -1,6 +1,11 @@
-import { atom, reatomAsync, withAssign, withErrorAtom, withReset, withStatusesAtom } from "@reatom/framework";
+import {
+  atom, reatomAsync,
+  withAssign, withErrorAtom, withReset, withStatusesAtom
+} from "@reatom/framework";
+import { toast } from "sonner";
 import { client } from "@/shared/lib/client-wrapper";
 import { logError } from "@/shared/lib/log";
+import { translate } from "@/shared/locales/helpers";
 
 type TwoFactorStatus = ExtractApiData<"getAuth2faStatus">["data"]
 type SetupPayload = ExtractApiData<"postAuth2faSetup">["data"]
@@ -27,11 +32,13 @@ export const twoFactor = atom(null, "twoFactor").pipe(
       onFulfill: (ctx, res) => {
         twoFactorState.status(ctx, res);
       }
-    }).pipe(withStatusesAtom(), withErrorAtom()),
-
+    }).pipe(
+      withStatusesAtom(),
+      withErrorAtom()
+    ),
     startSetup: reatomAsync(async (ctx, password: string) => {
       return await ctx.schedule(() =>
-        client.raw.post<SetupPayload>("/auth/2fa/setup", { json: { password } })
+        client.post("/auth/2fa/setup", { json: { password } })
       );
     }, {
       name: `${name}.startSetup`,
@@ -39,9 +46,11 @@ export const twoFactor = atom(null, "twoFactor").pipe(
         twoFactorState.setup(ctx, res);
         twoFactorState.step(ctx, "setup");
       },
-      onReject: (ctx, error) => logError(error)
-    }).pipe(withStatusesAtom(), withErrorAtom()),
-
+      onReject: (_, err) => logError(err)
+    }).pipe(
+      withStatusesAtom(),
+      withErrorAtom()
+    ),
     confirm: reatomAsync(async (ctx, code: string) => {
       return await ctx.schedule(() =>
         client.post("/auth/2fa/confirm", { json: { code } })
@@ -54,9 +63,11 @@ export const twoFactor = atom(null, "twoFactor").pipe(
         twoFactorState.step(ctx, "backup");
         twoFactor.fetchStatus(ctx);
       },
-      onReject: (ctx, error) => logError(error)
-    }).pipe(withStatusesAtom(), withErrorAtom()),
-
+      onReject: (_, err) => logError(err)
+    }).pipe(
+      withStatusesAtom(),
+      withErrorAtom()
+    ),
     disable: reatomAsync(async (ctx, { password, code }: { password: string; code: string }) => {
       return await ctx.schedule(() =>
         client.post("/auth/2fa/disable", { json: { password, code } })
@@ -68,15 +79,21 @@ export const twoFactor = atom(null, "twoFactor").pipe(
         twoFactorState.setup(ctx, null);
         twoFactorState.backupCodes(ctx, null);
         twoFactor.fetchStatus(ctx);
+        toast.success(translate["settings.security.two-factor.disabled-toast"]());
       },
-      onReject: (ctx, error) => logError(error)
-    }).pipe(withStatusesAtom(), withErrorAtom()),
-
+      onReject: (_, err) => logError(err)
+    }).pipe(
+      withStatusesAtom(),
+      withErrorAtom()
+    ),
     reset: reatomAsync(async (ctx) => {
       twoFactorState.step(ctx, "idle");
       twoFactorState.setup(ctx, null);
       twoFactorState.backupCodes(ctx, null);
       twoFactor.fetchStatus(ctx);
-    }, `${name}.reset`).pipe(withStatusesAtom(), withErrorAtom()),
+    }, `${name}.reset`).pipe(
+      withStatusesAtom(),
+      withErrorAtom()
+    ),
   }))
 )

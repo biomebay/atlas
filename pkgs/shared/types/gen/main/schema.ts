@@ -2004,57 +2004,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/launcher/session/reconnect": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Verify a reconnect pass for the proxy gate */
-        post: operations["postLauncherSessionReconnect"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/launcher/session/check": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Check the 24h game session for the proxy gate */
-        post: operations["postLauncherSessionCheck"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/launcher/session/limbo": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Authenticate a player from the auth limbo */
-        post: operations["postLauncherSessionLimbo"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/launcher": {
         parameters: {
             query?: never;
@@ -3151,6 +3100,23 @@ export interface paths {
         post?: never;
         /** Revoke a launcher device */
         delete: operations["deleteAuthDevicesById"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/recover": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Recover an account with a recovery phrase */
+        post: operations["postAuthRecover"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -4371,6 +4337,24 @@ export interface paths {
         head?: never;
         /** Change password */
         patch: operations["patchAccountPassword"];
+        trace?: never;
+    };
+    "/account/recovery/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get the recovery phrase status */
+        get: operations["getAccountRecovery"];
+        put?: never;
+        /** Create or rotate the recovery phrase */
+        post: operations["postAccountRecovery"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
 }
@@ -10794,227 +10778,6 @@ export interface operations {
             };
         };
     };
-    postLauncherSessionReconnect: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    nickname: string;
-                    server?: string;
-                };
-                "application/x-www-form-urlencoded": {
-                    nickname: string;
-                    server?: string;
-                };
-                "multipart/form-data": {
-                    nickname: string;
-                    server?: string;
-                };
-            };
-        };
-        responses: {
-            /** @description Response for status 200 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: {
-                            nickname: string;
-                        };
-                    };
-                };
-            };
-            /** @description Response for status 403 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        error: string;
-                    };
-                };
-            };
-            /** @description Response for status 404 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        error: string;
-                    };
-                };
-            };
-            /** @description Response for status 503 */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        error: string;
-                    };
-                };
-            };
-        };
-    };
-    postLauncherSessionCheck: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    nickname: string;
-                };
-                "application/x-www-form-urlencoded": {
-                    nickname: string;
-                };
-                "multipart/form-data": {
-                    nickname: string;
-                };
-            };
-        };
-        responses: {
-            /** @description Response for status 200 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: {
-                            nickname: string;
-                        };
-                    };
-                };
-            };
-            /** @description Response for status 403 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        error: string;
-                    };
-                };
-            };
-            /** @description Response for status 503 */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        error: string;
-                    };
-                };
-            };
-        };
-    };
-    postLauncherSessionLimbo: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    nickname: string;
-                    password: string;
-                };
-                "application/x-www-form-urlencoded": {
-                    nickname: string;
-                    password: string;
-                };
-                "multipart/form-data": {
-                    nickname: string;
-                    password: string;
-                };
-            };
-        };
-        responses: {
-            /** @description Response for status 200 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: {
-                            nickname: string;
-                        };
-                    };
-                };
-            };
-            /** @description Response for status 400 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /**
-                         * @default PASSWORD_OR_LOGIN_INCORRECT
-                         * @enum {string}
-                         */
-                        error: "PASSWORD_OR_LOGIN_INCORRECT";
-                    };
-                };
-            };
-            /** @description Response for status 403 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        error: string;
-                    };
-                };
-            };
-            /** @description Response for status 429 */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /**
-                         * @default TOO_MANY_REQUESTS
-                         * @enum {string}
-                         */
-                        error: "TOO_MANY_REQUESTS";
-                    };
-                };
-            };
-            /** @description Response for status 503 */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        error: string;
-                    };
-                };
-            };
-        };
-    };
     getLauncher: {
         parameters: {
             query?: never;
@@ -11037,7 +10800,7 @@ export interface operations {
                                  * @default windows-x86_64
                                  * @enum {string}
                                  */
-                                platform: "windows-x86_64" | "darwin-aarch64";
+                                platform: "windows-x86_64";
                                 url: (string | null) | null;
                             }[];
                         };
@@ -13627,6 +13390,77 @@ export interface operations {
                 content: {
                     "application/json": {
                         error: string;
+                    };
+                };
+            };
+        };
+    };
+    postAuthRecover: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    nickname: string;
+                    phrase: string;
+                    newPass: string;
+                };
+                "application/x-www-form-urlencoded": {
+                    nickname: string;
+                    phrase: string;
+                    newPass: string;
+                };
+                "multipart/form-data": {
+                    nickname: string;
+                    phrase: string;
+                    newPass: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Response for status 200 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        data: "OK";
+                    };
+                };
+            };
+            /** @description Response for status 400 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @default RECOVERY_INVALID
+                         * @enum {string}
+                         */
+                        error: "RECOVERY_INVALID" | "PASSWORD_IS_UNSAFE";
+                    };
+                };
+            };
+            /** @description Response for status 429 */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @default TOO_MANY_REQUESTS
+                         * @enum {string}
+                         */
+                        error: "TOO_MANY_REQUESTS";
                     };
                 };
             };
@@ -16896,6 +16730,116 @@ export interface operations {
                 content: {
                     "application/json": {
                         error: string;
+                    };
+                };
+            };
+        };
+    };
+    getAccountRecovery: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Response for status 200 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            active: boolean;
+                            createdAt: (string | null) | null;
+                            usedAt: (string | null) | null;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    postAccountRecovery: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    password: string;
+                    code?: string;
+                };
+                "application/x-www-form-urlencoded": {
+                    password: string;
+                    code?: string;
+                };
+                "multipart/form-data": {
+                    password: string;
+                    code?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Response for status 200 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            words: string[];
+                        };
+                    };
+                };
+            };
+            /** @description Response for status 400 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @default PASSWORD_OR_LOGIN_INCORRECT
+                         * @enum {string}
+                         */
+                        error: "PASSWORD_OR_LOGIN_INCORRECT" | "TWO_FACTOR_REQUIRED" | "TWO_FACTOR_INVALID";
+                    };
+                };
+            };
+            /** @description Response for status 404 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @default NOT_FOUND
+                         * @enum {string}
+                         */
+                        error: "NOT_FOUND";
+                    };
+                };
+            };
+            /** @description Response for status 429 */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @default TOO_MANY_REQUESTS
+                         * @enum {string}
+                         */
+                        error: "TOO_MANY_REQUESTS";
                     };
                 };
             };

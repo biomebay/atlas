@@ -71,10 +71,9 @@ export const dict = atom(null, "dict").pipe(
         value: ctx.get(dictState.createValue)
       }
 
-      return await client
-        .raw.post<ExtractApiData<"postPrivatedDictionariesCreate">["data"]>("/privated/dictionaries/create", {
-          json
-        })
+      return await client.post("/privated/dictionaries/create", {
+        json: json as ExtractApiBody<"postPrivatedDictionariesCreate">["content"]["application/json"],
+      })
     }, {
       name: `${name}.create`,
       onFulfill: (ctx, res) => {

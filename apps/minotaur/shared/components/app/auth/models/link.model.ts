@@ -6,15 +6,6 @@ import { getVisitorId } from "./visitor.model";
 
 type LinkKind = "invite" | "referral";
 
-type CheckPayload = {
-  kind: LinkKind;
-  nickname: string | null;
-};
-
-type AcceptPayload = {
-  nickname: string;
-};
-
 export const linkState = atom(null, "linkState").pipe(
   withAssign((_, name) => ({
     token: atom<string | null>(null, `${name}.token`).pipe(withReset()),
@@ -42,7 +33,7 @@ export const linkFlow = atom(null, "linkFlow").pipe(
       linkState.checking(ctx, true);
 
       try {
-        const payload = await client.raw.get<CheckPayload>("/auth/link/check", {
+        const payload = await client.get("/auth/link/check", {
           params: { query: { token } },
         });
 
@@ -89,7 +80,7 @@ export const linkFlow = atom(null, "linkFlow").pipe(
           ? await getVisitorId().catch(() => undefined)
           : undefined;
 
-        const payload = await client.raw.post<AcceptPayload>("/auth/link/accept", {
+        const payload = await client.post("/auth/link/accept", {
           json: kind === "referral" ? { token, nickname, password, visitorId } : { token, password },
         });
 

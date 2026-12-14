@@ -4,15 +4,22 @@ import { dayjs } from "@/shared/lib/dayjs"
 import { translate } from "@/shared/locales/helpers"
 import { Button } from "@/shared/ui/button"
 import { EmptyState } from "@/shared/ui/empty-state"
-import { ErrorBlock } from "@/shared/ui/error-block"
-import { PageLoader } from "@/shared/ui/page-loader"
+import { Icon } from "@/shared/ui/icon"
+import { Skeleton } from "@/shared/ui/skeleton"
 import { Typography } from "@/shared/ui/typography"
+import { SettingsBadge, SettingsCallout } from "./ui"
 import { launcherDevices, type LauncherDevice } from "../models/settings-launcher-devices.model"
 
-const SERVER_STATUS: Record<LauncherDevice["status"], string> = {
-  active: "text-green-400 bg-green-500/10",
-  pending: "text-amber-400 bg-amber-500/10",
-  revoked: "text-red-400 bg-red-500/10",
+const STATUS_TONE: Record<LauncherDevice["status"], "positive" | "warning" | "danger"> = {
+  active: "positive",
+  pending: "warning",
+  revoked: "danger",
+}
+
+const PLATFORM_LABELS: Record<string, string> = {
+  windows: "Windows",
+  linux: "Linux",
+  darwin: "macOS",
 }
 
 const statusKey = (status: LauncherDevice["status"]) => {
@@ -20,6 +27,12 @@ const statusKey = (status: LauncherDevice["status"]) => {
   if (status === "pending") return translate["settings.devices.sections.launcher.pending"]()
 
   return translate["settings.devices.sections.launcher.revoked"]()
+}
+
+const platformLabel = (platform: string) => {
+  const label = PLATFORM_LABELS[platform.toLowerCase()]
+
+  return label ?? (platform || translate["settings.devices.sections.launcher.unknown-platform"]())
 }
 
 const formatDate = (value: string | null) => value ? dayjs(value).format("DD.MM.YYYY HH:mm") : "—"
@@ -33,54 +46,95 @@ const LauncherDeviceItem = reatomComponent<{ device: LauncherDevice }>(({ ctx, d
     alertDialog.open(ctx, {
       title: translate["settings.devices.sections.launcher.revoke-title"](),
       description: translate["settings.devices.sections.launcher.revoke-description"](),
+      confirmLabel: translate["settings.devices.sections.launcher.revoke"](),
       onConfirm: () => launcherDevices.revoke(ctx, device.id),
     })
   }
 
   return (
-    <div className="flex flex-col gap-3 rounded-lg bg-neutral-900 px-3 py-3 sm:flex-row sm:items-center sm:justify-between">
-      <div className="flex min-w-0 flex-col gap-1">
-        <div className="flex min-w-0 items-center gap-2">
-          <Typography className="truncate font-medium">{device.name}</Typography>
-          <span className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase ${SERVER_STATUS[device.status]}`}>
-            {statusKey(device.status)}
-          </span>
+    <div
+      className="flex flex-col gap-3 rounded-xl border border-neutral-800 bg-neutral-900/50 p-3
+        sm:flex-row sm:items-center sm:justify-between"
+    >
+      <div className="flex min-w-0 items-start gap-3">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-neutral-800 text-neutral-300">
+          <Icon name="sprite:device-desktop" className="size-5" />
+        </span>
+        <div className="flex min-w-0 flex-col gap-1">
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <Typography className="truncate text-sm font-medium leading-5">
+              {device.name}
+            </Typography>
+            <SettingsBadge tone={STATUS_TONE[device.status]}>
+              {statusKey(device.status)}
+            </SettingsBadge>
+          </div>
+          <Typography color="gray" className="truncate text-xs leading-4">
+            {platformLabel(device.platform)}
+            {device.launcherVersion ? ` · ${device.launcherVersion}` : ""}
+          </Typography>
+          <Typography color="gray" className="text-xs leading-4">
+            {translate["settings.devices.sections.launcher.created"]({ date: formatDate(device.createdAt) })}
+            {" · "}
+            {translate["settings.devices.sections.launcher.last-seen"]({ date: formatDate(device.lastSeenAt) })}
+          </Typography>
         </div>
-        <Typography color="gray" className="text-xs">
-          {device.platform === "windows" ? "Windows" : device.platform}
-          {device.launcherVersion ? ` · ${device.launcherVersion}` : ""}
-        </Typography>
-        <Typography color="gray" className="text-xs">
-          {translate["settings.devices.sections.launcher.created"]({ date: formatDate(device.createdAt) })}
-          {" · "}
-          {translate["settings.devices.sections.launcher.last-seen"]({ date: formatDate(device.lastSeenAt) })}
-        </Typography>
       </div>
       <div className="flex shrink-0 items-center gap-2">
         {device.status === "pending" && (
           <Button
-            background="white"
-            className="h-8 text-xs font-semibold"
+            background="positive"
+            size="headless"
+            aria-label={translate["settings.devices.sections.launcher.approve"]()}
+            title={translate["settings.devices.sections.launcher.approve"]()}
+            className="size-9 shrink-0 rounded-lg"
             disabled={busy}
             onClick={() => launcherDevices.approve(ctx, device.id)}
           >
-            {translate["settings.devices.sections.launcher.approve"]()}
+            {approving
+              ? <Icon name="sprite:loader-2" className="size-4 animate-spin duration-300" />
+              : <Icon name="sprite:check" className="size-4" />}
           </Button>
         )}
         {device.status !== "revoked" && (
           <Button
             background="default"
-            className="h-8 text-xs font-semibold text-red"
+            size="headless"
+            aria-label={translate["settings.devices.sections.launcher.revoke"]()}
+            title={translate["settings.devices.sections.launcher.revoke"]()}
+            className="size-9 shrink-0 rounded-lg text-red"
             disabled={busy}
             onClick={revoke}
           >
-            {translate["settings.devices.sections.launcher.revoke"]()}
+            {revoking
+              ? <Icon name="sprite:loader-2" className="size-4 animate-spin duration-300" />
+              : <Icon name="sprite:x" className="size-4" />}
           </Button>
         )}
       </div>
     </div>
   )
 }, "LauncherDeviceItem")
+
+const LauncherDevicesError = reatomComponent(({ ctx }) => {
+  return (
+    <SettingsCallout tone="danger" icon="sprite:x">
+      <div className="flex flex-col items-start gap-2">
+        <Typography className="text-sm">
+          {translate["settings.devices.sections.launcher.load-error"]()}
+        </Typography>
+        <Button
+          background="default"
+          size="small"
+          className="text-xs font-semibold"
+          onClick={() => launcherDevices.fetch(ctx)}
+        >
+          {translate["shared.retry"]()}
+        </Button>
+      </div>
+    </SettingsCallout>
+  )
+}, "LauncherDevicesError")
 
 export const LauncherDevices = reatomComponent(({ ctx }) => {
   useUpdate(launcherDevices.fetch, [])
@@ -89,11 +143,20 @@ export const LauncherDevices = reatomComponent(({ ctx }) => {
   const statuses = ctx.spy(launcherDevices.fetch.statusesAtom)
   const error = ctx.spy(launcherDevices.fetch.errorAtom)
 
-  if (statuses.isFirstPending) return <PageLoader />
-  if (error) return <ErrorBlock title={translate["settings.devices.sections.launcher.load-error"]()} />
+  if (statuses.isFirstPending) {
+    return (
+      <div className="flex flex-col gap-2 w-full">
+        {Array.from({ length: 2 }).map((_, idx) => <Skeleton key={idx} className="h-20 w-full rounded-xl" />)}
+      </div>
+    )
+  }
+
+  if (error) return <LauncherDevicesError />
+
   if (!data || data.length === 0) {
     return (
       <EmptyState
+        variant="inline"
         icon="sprite:device-desktop"
         title={translate["settings.devices.sections.launcher.empty"]()}
       />

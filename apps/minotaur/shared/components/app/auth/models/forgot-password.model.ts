@@ -9,7 +9,7 @@ export const forgotRecoveryState = atom(null, "forgotRecoveryState").pipe(
 );
 
 export const forgotRecovery = reatomAsync(async (ctx, body: { nickname: string; phrase: string; newPass: string }) => {
-  return await ctx.schedule(() => client.raw.post<"OK">("/auth/recover", { json: body }));
+  return await ctx.schedule(() => client.post("/auth/recover", { json: body }));
 }, {
   name: "forgotRecovery",
   onFulfill: (ctx) => forgotRecoveryState.done(ctx, true),

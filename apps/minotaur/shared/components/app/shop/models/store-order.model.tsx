@@ -81,7 +81,28 @@ export const order = atom(null, "order").pipe(
 )
 
 export async function getOrder(id: string, init: RequestInit): Promise<OrderSingleGamePayload> {
-  return client.raw.get<OrderSingleGamePayload>(`/store/order/internal/${id}`, init)
+  const data = await client.get("/store/order/internal/{id}", {
+    params: { path: { id } },
+    headers: init.headers,
+    signal: init.signal,
+  })
+
+  return {
+    unique_id: data.unique_id,
+    initiator: data.initiator,
+    created_at: new Date(data.created_at),
+    finished_at: data.finished_at ? new Date(data.finished_at) : null,
+    status: data.status,
+    price: (data.price ?? {}) as Record<string, number>,
+    items: data.items.map((item) => ({
+      id: item.id,
+      store_item_id: item.store_item_id,
+      name: item.name,
+      recipient: item.recipient,
+      ...(item.delivery_status ? { delivery_status: item.delivery_status } : {}),
+      revoked_at: item.revoked_at ? new Date(item.revoked_at) : null,
+    })),
+  }
 }
 
 export const getOrderUrl = (uniqueId: string) => `/store/order/${uniqueId}`;

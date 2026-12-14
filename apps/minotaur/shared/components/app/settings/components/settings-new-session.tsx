@@ -62,6 +62,7 @@ const ConnectNewVerifyIdle = reatomComponent(({ ctx }) => {
     || ctx.spy(qrLogin.verify.confirm.statusesAtom).isPending
 
   const { browser, geo } = data
+  const location = [geo.city, geo.country].filter(Boolean).join(", ")
 
   return (
     <>
@@ -69,26 +70,26 @@ const ConnectNewVerifyIdle = reatomComponent(({ ctx }) => {
         <Typography>
           {translate["settings.devices.new-session.request"]({
             browser,
-            location: `${geo.city} ${geo.country}`
+            location
           })}
         </Typography>
       </div>
       <div className="flex flex-col sm:flex-row mt-4 items-center gap-2 w-full justify-center">
         <Button
-          background="white"
-          className="w-full"
+          background="positive"
+          className="w-full font-semibold"
           onClick={() => spawn(ctx, (spawnCtx) => qrLogin.verify.confirm(spawnCtx))}
           disabled={isPending}
         >
-          <Typography>{translate["settings.devices.sections.add-device.it-is-me"]()}</Typography>
+          {translate["settings.devices.sections.add-device.it-is-me"]()}
         </Button>
         <Button
           variant="danger"
-          className="w-full"
+          className="w-full font-semibold"
           onClick={() => spawn(ctx, (spawnCtx) => qrLogin.verify.decline(spawnCtx))}
           disabled={isPending}
         >
-          <Typography>{translate["settings.devices.sections.add-device.it-is-not-me"]()}</Typography>
+          {translate["settings.devices.sections.add-device.it-is-not-me"]()}
         </Button>
       </div>
     </>
@@ -183,7 +184,7 @@ const ConnectNewConfirmDialog = reatomComponent(({ ctx }) => {
       <Portal>
         <Dialog.Backdrop className={dialogVariant.backdrop()} />
         <Dialog.Positioner className={dialogVariant.positioner()}>
-          <Dialog.Content className={dialogVariant.content()}>
+          <Dialog.Content className={dialogVariant.content("sm:max-w-sm")}>
             <Dialog.Title className={dialogVariant.title()}>
               {translate["settings.devices.sections.add-device.confirming"]()}
             </Dialog.Title>
@@ -200,13 +201,23 @@ const ConnectNewConfirmDialog = reatomComponent(({ ctx }) => {
 
 export const ConnectNewSession = reatomComponent(({ ctx }) => {
   return (
-    <div className="flex flex-col gap-2 w-full">
-      <Typography className="leading-5">
-        {translate["settings.devices.sections.add-device.title"]()}
-      </Typography>
+    <div className="flex flex-col gap-3 rounded-xl border border-neutral-800 bg-neutral-900/50 p-4 w-full">
+      <div className="flex items-start gap-3">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-neutral-800 text-neutral-300">
+          <Icon name="sprite:qrcode" className="size-4" />
+        </span>
+        <div className="flex min-w-0 flex-col gap-1">
+          <Typography className="text-sm font-medium leading-5">
+            {translate["settings.devices.sections.add-device.title"]()}
+          </Typography>
+          <Typography color="gray" className="text-xs leading-4">
+            {translate["settings.devices.sections.add-device.description"]()}
+          </Typography>
+        </div>
+      </div>
       <Button
-        background="white"
-        className="gap-2 font-semibold"
+        background="positive"
+        className="gap-2 font-semibold w-full"
         onClick={() => scan.start(ctx)}
       >
         <Icon name="sprite:qrcode" className="size-4" />

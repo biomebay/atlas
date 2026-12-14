@@ -1007,7 +1007,7 @@
       "sections": {
         "sessions": {
           "title": "Sessions",
-          "description": "Active sessions of your account",
+          "description": "Active sessions of your account.",
           "current-session": "Current session",
           "active-sessions": "Active sessions",
           "end-all-sessions": "Log out of all other sessions",
@@ -1033,7 +1033,7 @@
         },
         "launcher": {
           "title": "Launcher devices",
-          "description": "The first device activates automatically, new ones after approval here",
+          "description": "The first device activates automatically, new ones after approval here.",
           "empty": "No launcher devices yet",
           "pending": "Pending approval",
           "active": "Active",
@@ -1048,7 +1048,7 @@
           "unknown-platform": "Unknown device"
         },
         "add-device": {
-          "title": "Link a device to your account by scanning a QR code",
+          "title": "Link a device to your account",
           "start": "Link device",
           "confirming": "Confirm new login",
           "scanning-qr": "Scanning QR code",
@@ -1058,7 +1058,8 @@
           "request-confirmed": "Request accepted",
           "request-confirmed-description": "You can now close this window",
           "request-rejected": "Request rejected",
-          "request-rejected-description": "You can now close this window"
+          "request-rejected-description": "You can now close this window",
+          "description": "Scan the QR code from the launcher sign-in screen to confirm the new sign-in."
         }
       },
       "error": "Something went wrong",
@@ -1070,10 +1071,15 @@
       "title": "Connections",
       "sections": {
         "add-connection": {
-          "title": "Add accounts to your profile"
+          "title": "Connect a social network",
+          "description": "Choose a social network to link to your profile."
+        },
+        "connected": {
+          "title": "Connected accounts",
+          "description": "Accounts visible in your profile."
         }
       },
-      "discord-warning": "You will be redirected to the Discord connection page",
+      "discord-warning": "The Discord connection page will open.",
       "continue-confirm": "Continue?",
       "go": "Continue",
       "remove-error": "Failed to remove the social connection.",
@@ -1084,7 +1090,7 @@
       },
       "connected-at": "Connected {date}",
       "connected": "Account connected",
-      "not-connected": "Not connected yet - send the code to the bot and check again",
+      "not-connected": "Not connected yet - send the code to the bot and check again.",
       "remove-confirm": "Unlink the account?",
       "remove-description": "The social account will be removed from your profile. Continue?",
       "remove": "Unlink",
@@ -1100,10 +1106,10 @@
       },
       "dialog": {
         "title": "Connecting {social}",
-        "subtitle": "Confirm the account in the social network",
+        "subtitle": "Confirm the account in the social network.",
         "waiting": "Creating a code...",
         "send-code": "Send this code to the bot",
-        "expires": "The code is valid for 5 minutes",
+        "expires": "The code is valid for 5 minutes.",
         "copy": "Copy code",
         "check": "Check"
       }
@@ -1178,52 +1184,88 @@
     "title": "Settings",
     "security": {
       "title": "Security",
+      "notice": {
+        "both-title": "Account protected by password only",
+        "both-description": "Enable 2FA and create a recovery phrase so you do not lose access even if you forget your password.",
+        "recovery-title": "No recovery phrase",
+        "recovery-description": "Create a 12-word phrase to recover your password without support.",
+        "two-factor-title": "Two-factor authentication is off",
+        "two-factor-description": "Enable 2FA to protect sign-in with a code from your app."
+      },
       "two-factor": {
         "title": "Two-factor authentication",
-        "description": "A code from your authenticator app when signing in.",
-        "enabled": "2FA is on",
-        "disabled": "2FA is off",
+        "description": "Extra sign-in protection: a code from your authenticator app.",
+        "status-enabled": "Enabled",
+        "status-disabled": "Disabled",
+        "backup-remaining": "Backup codes: {count} of 10",
+        "backup-low": "You are running out of backup codes.",
+        "backup-empty": "No backup codes left. If you lose your phone, use the recovery phrase to regain access.",
         "enable": "Enable 2FA",
-        "setup-title": "Connect the app",
-        "setup-description": "Scan the QR with Google Authenticator, Aegis or 1Password and enter the code.",
+        "step-1": "Step 1 of 2",
+        "setup-title": "Connect your app",
+        "setup-description": "Scan the QR code with Google Authenticator, Aegis or 1Password and enter the code from the app.",
+        "secret-label": "Manual entry key",
+        "copy-secret": "Copy key",
         "code": "Authenticator code",
         "confirm": "Confirm",
-        "invalid": "Invalid code",
+        "invalid": "Invalid code.",
+        "cancel": "Cancel",
+        "step-2": "Step 2 of 2",
         "backup-title": "Backup codes",
-        "backup-description": "Save them: each code works once if you lose your phone.",
-        "backup-remaining": "Backup codes left: {count}",
+        "backup-warning": "Each code works once. These codes are shown only now - save them in a safe place.",
+        "backup-download": "Download .txt",
         "copy": "Copy",
         "copied": "Copied",
         "done": "Done",
-        "cancel": "Cancel",
         "disable-title": "Disable 2FA",
+        "disable-description": "You will need your password and an app code or a backup code.",
+        "disable-confirm": {
+          "title": "Disable two-factor authentication?",
+          "description": "Code protection will be removed and backup codes deleted.",
+          "confirm": "Disable"
+        },
+        "code-or-backup": "App code or backup code",
         "password": "Password",
         "disable": "Disable",
-        "wrong-password": "Wrong password",
-        "load-error": "Could not load two-factor settings",
-        "too-many": "Too many attempts, try again later"
+        "wrong-password": "Wrong password or code.",
+        "load-error": "Could not load two-factor settings.",
+        "too-many": "Too many attempts, try again later.",
+        "already-enabled": "2FA is already enabled.",
+        "disabled-toast": "2FA disabled.",
+        "enabled-toast": "2FA enabled."
       },
       "recovery": {
         "title": "Recovery phrase",
-        "description": "12 words that replace support if you forget your password. Keep them offline: the phrase is burned after use.",
-        "none": "No recovery phrase yet.",
-        "active": "Phrase created {date}.",
-        "used": "Phrase used. Create a new one.",
+        "description": "12 words that restore access if you forget your password. Keep them offline: the phrase is burned after recovery.",
+        "status-active": "Active",
+        "status-used": "Used",
+        "status-none": "Not created",
+        "created-at": "Created {date}",
+        "used-at": "Used {date}",
         "password": "Current password",
-        "code": "2FA code",
+        "code-or-backup": "2FA code or backup code",
         "create": "Create phrase",
         "rotate": "Regenerate",
+        "rotate-confirm": {
+          "title": "Regenerate the recovery phrase?",
+          "description": "The old phrase will stop working. The new phrase will be shown once.",
+          "confirm": "Regenerate"
+        },
         "words-title": "Save the phrase",
-        "words-description": "12 words. Do not show them to anyone: download the file or write the words down.",
+        "words-warning": "These words are shown once. Do not show them to anyone: whoever has the phrase can reset the password.",
         "copy": "Copy",
         "copied": "Copied",
         "download": "Download .txt",
         "done": "I saved the phrase",
-        "file-warning": "Do not show these words to anyone. Whoever has them can reset the password. The phrase is burned after use.",
+        "saved-check": "I saved the phrase in a safe place",
+        "saved-toast": "Recovery phrase created.",
+        "file-warning": "Do not show these words to anyone. Whoever has the phrase can reset the password. The phrase is burned after use.",
+        "forgot-hint": "If you forgot your password, enter the phrase on the",
+        "forgot-link": "recovery page",
         "error-password": "Wrong password.",
-        "error-code": "Wrong 2FA code.",
+        "error-code": "Wrong 2FA or backup code.",
         "error-many": "Too many attempts, try again later.",
-        "error-generic": "Could not create the phrase.",
+        "error-generic": "Could not create the phrase. Try again.",
         "load-error": "Could not load the recovery phrase status."
       }
     },

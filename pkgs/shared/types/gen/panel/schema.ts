@@ -209,6 +209,7 @@ export interface operations {
             query?: {
                 app?: string;
                 branch?: string;
+                days?: number;
                 limit?: number;
             };
             header?: never;
@@ -279,7 +280,7 @@ export interface operations {
             content: {
                 "application/json": {
                     /** @enum {string} */
-                    app: "minotaur" | "wiki" | "taurus";
+                    app: "minotaur" | "sibyl" | "taurus";
                     stage: string;
                     branch: string;
                     commitSha: string;
@@ -295,7 +296,7 @@ export interface operations {
                 };
                 "application/x-www-form-urlencoded": {
                     /** @enum {string} */
-                    app: "minotaur" | "wiki" | "taurus";
+                    app: "minotaur" | "sibyl" | "taurus";
                     stage: string;
                     branch: string;
                     commitSha: string;
@@ -311,7 +312,7 @@ export interface operations {
                 };
                 "multipart/form-data": {
                     /** @enum {string} */
-                    app: "minotaur" | "wiki" | "taurus";
+                    app: "minotaur" | "sibyl" | "taurus";
                     stage: string;
                     branch: string;
                     commitSha: string;

@@ -99,7 +99,7 @@ export const login = atom(null, "login").pipe(
 
       authState.isProcessing(ctx, true);
 
-      return await client.raw.post("/auth/login/2fa", {
+      return await client.post("/auth/login/2fa", {
         json: { challenge, code },
         timeout: 10000,
       });

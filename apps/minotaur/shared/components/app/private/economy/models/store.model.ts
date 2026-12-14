@@ -29,7 +29,7 @@ export type AdminStoreItemsParams = {
 
 /** Admin page size; same payload as the shop. */
 async function getAdminStoreItems(params: AdminStoreItemsParams) {
-  return client.raw.get<StoreItemsPayload>("/privated/store/item/list", {
+  return client.get("/privated/store/item/list", {
     params: { query: params },
   })
 }

@@ -533,7 +533,7 @@ export const usersAuth = atom(null, "usersAuth").pipe(
 
       const nickname = ctx.get(usersAuthState.invite.nickname)
 
-      return await client.raw.post<{ token: string }>("/privated/user/auth/invite", {
+      return await client.post("/privated/user/auth/invite", {
         json: { nickname },
       })
     }, {

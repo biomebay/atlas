@@ -156,8 +156,7 @@ export const economy = atom(null, "economy").pipe(
       const amount = Number(ctx.get(economyState.form.amount));
       const reason = ctx.get(economyState.form.reason).trim();
 
-      const result = await ctx.schedule(() => client.raw
-        .post<{ nickname: string; currency: EconomyCurrency; balance: number; duplicate: boolean }>("/privated/economy/adjust", {
+      const result = await ctx.schedule(() => client.post("/privated/economy/adjust", {
           json: {
             nickname: wallet.nickname,
             currency: ctx.get(economyState.form.currency),
@@ -165,7 +164,7 @@ export const economy = atom(null, "economy").pipe(
             amount,
             reason,
             idempotencyKey: crypto.randomUUID(),
-          }
+          },
         })
       );
 
@@ -202,11 +201,9 @@ export const economy = atom(null, "economy").pipe(
 
       const reason = ctx.get(economyState.refundReason).trim() || translate["panel.refund-at-the-player-s-request"]();
 
-      await ctx.schedule(() => client
-        .raw.post<unknown>("/privated/economy/refund", {
-          json: { orderId, reason }
-        })
-      );
+      await ctx.schedule(() => client.post("/privated/economy/refund", {
+        json: { orderId, reason },
+      }));
 
       const [nextWallet, page] = await ctx.schedule(() => Promise.all([
         fetchWallet(wallet.nickname),
@@ -297,10 +294,10 @@ export const economy = atom(null, "economy").pipe(
     }),
     deleteRate: reatomAsync(async (ctx, id: number) => {
       await ctx.schedule(() =>
-        client.raw.delete("/privated/economy/rates/{id}", { params: { path: { id } } })
+        client.delete("/privated/economy/rates/{id}", { params: { path: { id } } })
       );
 
-      const payload = await ctx.schedule(() => client.raw.get<RatesPayload>("/privated/economy/rates"));
+      const payload = await ctx.schedule(() => client.get("/privated/economy/rates"));
       return { id, payload };
     }, {
       name: `${name}.deleteRate`,
@@ -356,10 +353,10 @@ export const economy = atom(null, "economy").pipe(
       const provider = ctx.get(economyState.ordersFilter.provider);
 
       return await ctx.schedule(() =>
-        client.raw.get<OrdersPage>("/privated/economy/orders", {
+        client.get("/privated/economy/orders", {
           params: {
             query: {
-              limit: 50,
+              limit: String(50),
               sort: ctx.get(economyState.ordersFilter.sort),
               order: ctx.get(economyState.ordersFilter.order),
               ...(nickname ? { nickname } : {}),
@@ -391,10 +388,10 @@ export const economy = atom(null, "economy").pipe(
       const provider = ctx.get(economyState.ordersFilter.provider);
 
       return await ctx.schedule(() =>
-        client.raw.get<OrdersPage>("/privated/economy/orders", {
+        client.get("/privated/economy/orders", {
           params: {
             query: {
-              limit: 50,
+              limit: String(50),
               endCursor: meta.endCursor,
               sort: ctx.get(economyState.ordersFilter.sort),
               order: ctx.get(economyState.ordersFilter.order),
@@ -441,8 +438,8 @@ export const economy = atom(null, "economy").pipe(
       );
 
       return await ctx.schedule(() =>
-        client.raw.get<OrdersPage>("/privated/economy/orders", {
-          params: { query: { limit: 50 } }
+        client.get("/privated/economy/orders", {
+          params: { query: { limit: String(50) } }
         })
       );
     }, {

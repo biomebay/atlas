@@ -1,5 +1,10 @@
-import { reatomAsync, withDataAtom, withErrorAtom, withStatusesAtom } from "@reatom/framework"
+import {
+  reatomAsync,
+  withDataAtom, withErrorAtom, withStatusesAtom
+} from "@reatom/framework"
+import { toast } from "sonner"
 import { client } from "@/shared/lib/client-wrapper"
+import { translate } from "@/shared/locales/helpers"
 
 export type LauncherDevice = ExtractApiData<"getAuthDevices">["data"][number]
 
@@ -21,7 +26,10 @@ export const launcherDevices = {
   }, {
     name: "launcherDevices.approve",
     onFulfill: (ctx) => launcherDevices.fetch(ctx),
-  }).pipe(withStatusesAtom()),
+    onReject: () => toast.error(translate["settings.devices.error"]()),
+  }).pipe(
+    withStatusesAtom()
+  ),
   revoke: reatomAsync(async (ctx, id: string) => {
     return await client.delete("/auth/devices/{id}", {
       params: { path: { id } },
@@ -29,5 +37,8 @@ export const launcherDevices = {
   }, {
     name: "launcherDevices.revoke",
     onFulfill: (ctx) => launcherDevices.fetch(ctx),
-  }).pipe(withStatusesAtom()),
+    onReject: () => toast.error(translate["settings.devices.error"]()),
+  }).pipe(
+    withStatusesAtom()
+  ),
 }
