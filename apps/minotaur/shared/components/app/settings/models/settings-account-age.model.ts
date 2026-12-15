@@ -1,4 +1,7 @@
-import { atom, reatomAsync, withAssign, withErrorAtom, withStatusesAtom } from "@reatom/framework"
+import {
+  atom, reatomAsync,
+  withAssign, withErrorAtom, withStatusesAtom
+} from "@reatom/framework"
 import { client } from "@/shared/lib/client-wrapper"
 import { translate } from "@/shared/locales/helpers"
 import { toast } from "sonner"

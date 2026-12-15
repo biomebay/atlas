@@ -1,7 +1,13 @@
-import { action, atom, onConnect, type Atom, type Ctx, type CtxSpy } from "@reatom/framework";
+import {
+  action, atom, onConnect,
+  type Atom, type Ctx, type CtxSpy
+} from "@reatom/framework";
 import * as z from "zod";
 import { withLocalStorage } from "@reatom/persist-web-storage";
-import { reatomAsync, sleep, withAssign, withReset, withStatusesAtom } from "@reatom/framework";
+import {
+  reatomAsync, sleep,
+  withAssign, withReset, withStatusesAtom
+} from "@reatom/framework";
 import { logError } from "@/shared/lib/log";
 import { toast } from "sonner";
 import { client } from "@/shared/lib/client-wrapper";
@@ -175,7 +181,9 @@ export const changeGlobalRecipient = atom(null, "changeGlobalRecipient").pipe(
   }))
 )
 
-const schema = z.object({ oldRecipient: z.string(), newRecipient: z.string() }).refine((data) => data.oldRecipient !== data.newRecipient);
+const schema = z
+  .object({ oldRecipient: z.string(), newRecipient: z.string() })
+  .refine((data) => data.oldRecipient !== data.newRecipient);
 
 const getNicknameValidator = (ctx: CtxSpy, oldAtom: Atom<string | null>, newAtom: Atom<string | null>) => {
   const newRecipient = ctx.spy(newAtom);

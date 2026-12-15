@@ -1,6 +1,9 @@
 import { alertDialog } from "@/shared/components/config/alert-dialog/alert-dialog.model"
 import { client } from "@/shared/lib/client-wrapper"
-import { action, atom, reatomAsync, withAssign, withErrorAtom, withReset, withStatusesAtom } from "@reatom/framework"
+import {
+  action, atom, reatomAsync,
+  withAssign, withErrorAtom, withReset, withStatusesAtom
+} from "@reatom/framework"
 import { settings, } from "./settings.model"
 import { toast } from "sonner"
 import { isError } from "@/shared/lib/utils"
@@ -47,7 +50,7 @@ export const settingsAccountModel = () => {
           onConfirm: () => deleteAccount.submit(ctx),
         })
       }, `${name}.before`),
-      submit: reatomAsync(async (ctx) => {
+      submit: reatomAsync(async () => {
         return await client.delete("/account/")
       }, {
         name: `${name}.submit`,

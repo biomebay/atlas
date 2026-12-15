@@ -1,6 +1,9 @@
 import { isEmptyArray, isError } from "@/shared/lib/utils";
 import { client } from "@/shared/lib/client-wrapper";
-import { atom, reatomAsync, withAssign, withCache, withErrorAtom, withReset, withStatusesAtom } from "@reatom/framework";
+import {
+  atom, reatomAsync,
+  withAssign, withCache, withErrorAtom, withReset, withStatusesAtom
+} from "@reatom/framework";
 import { action } from "@reatom/framework";
 import { alertDialog } from "@/shared/components/config/alert-dialog/alert-dialog.model";
 import { toast } from "sonner";
@@ -88,7 +91,7 @@ export const sessions = atom(null, "sessions").pipe(
       sessions.fetchCurrent(ctx)
       sessions.fetchHistory(ctx)
     }),
-    terminateById: reatomAsync(async (ctx, id: string) => {
+    terminateById: reatomAsync(async (_, id: string) => {
       if (!id) throw new Error("SESSION_ID_MISSING");
 
       return await client
@@ -154,7 +157,7 @@ export const sessions = atom(null, "sessions").pipe(
         .delete(`/auth/session/all`)
     }, {
       name: `${name}.terminateAll`,
-      onFulfill: (ctx, res) => {
+      onFulfill: (ctx) => {
         sessions.refetchAll(ctx)
         sessionsState.isConfirmed.reset(ctx)
       },
