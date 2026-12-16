@@ -313,6 +313,19 @@
       "error-nickname-short": "The nickname must be at least 3 characters",
       "error-self": "You cannot refer yourself",
       "error-device": "This browser has already accepted a referral"
+    },
+    "qr-confirm": {
+      "title": "Sign-in confirmation",
+      "request": "Sign-in request from: {browser}. Confirm that this is you.",
+      "confirm": "This is me",
+      "decline": "This is not me",
+      "invalid": "The QR code is expired or invalid",
+      "invalid-description": "Go back to the launcher and refresh the QR code.",
+      "confirmed": "Sign-in confirmed",
+      "confirmed-description": "Return to the launcher - it will sign in automatically.",
+      "declined": "Sign-in declined",
+      "declined-description": "The request was declined. Return to the launcher.",
+      "back": "Home"
     }
   },
   "ratings": {
