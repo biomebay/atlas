@@ -2,7 +2,7 @@
 
 # Wiki app of the atlas monorepo: Next.js 16 standalone + PostgreSQL.
 # The build context is the repository root (see .github/workflows/build-sibyl.yml).
-ARG NODE_VERSION=26
+ARG NODE_VERSION=26.15.1
 
 FROM node:${NODE_VERSION}-alpine AS base
 ENV PNPM_HOME=/pnpm \
