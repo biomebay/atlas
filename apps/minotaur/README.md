@@ -13,9 +13,10 @@ React, Vike, Vite, TypeScript, Bun, Reatom v3, Tailwind CSS v4, Ark UI, TipTap.
 bun run dev
 ```
 
-Public `VITE_*` values are read from `apps/minotaur/.env` (see `env.d.ts` for the
-full list); CI resolves them in `.github/workflows/build-minotaur.yml` from the
-repository variables, with the prod values as defaults.
+Public `VITE_*` values are read from `apps/minotaur/.env` (see `.env.example`
+and `env.d.ts` for the full list); CI resolves them in
+`.github/workflows/build-minotaur.yml` from repository variables, with no
+defaults.
 
 ## Deploy
 

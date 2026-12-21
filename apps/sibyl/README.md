@@ -7,7 +7,7 @@ edit shows up immediately.
 ## Stack
 
 Next.js 16 (App Router), React 19, Fumadocs, Drizzle ORM over PostgreSQL, TipTap,
-Reatom for state, `ky` for HTTP. Node 22 or newer.
+Reatom for state, `ky` for HTTP. Node 24 or newer.
 
 ## Running
 
@@ -25,8 +25,8 @@ Content commands and storage are in [`agent-docs/data.md`](./agent-docs/data.md)
 
 The image is built on push to `main`. Release and rollout are owned by
 `biomebay/infra`; this repository does not describe host steps.
-`NEXT_PUBLIC_SITE_URL` is baked at build time, database/auth settings are read
-at runtime.
+The `NEXT_PUBLIC_*` URLs are baked at build time (see `.env.example`); database
+and auth settings are read at runtime.
 
 ## Development
 

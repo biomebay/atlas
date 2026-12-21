@@ -18,9 +18,9 @@ function SocialGlyph({ name }: { name: 'discord' | 'telegram' }) {
 }
 
 const URLS = {
-  app: 'https://app.fasberry.fun',
-  landing: 'https://fasberry.fun',
-  api: 'https://api.fasberry.fun',
+  app: publicEnv.appUrl,
+  landing: publicEnv.landingUrl,
+  api: publicEnv.apiUrl,
   wiki: publicEnv.siteUrl,
 };
 

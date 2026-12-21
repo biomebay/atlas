@@ -10,6 +10,7 @@ import { Menu } from '@ark-ui/react/menu'
 import { menuVariant } from "@/shared/ui/menu"
 import { editorBar, editorBarState, editorSelectors, type EditorUrlPanel } from "./editor.model"
 import { translate } from "@/shared/locales/helpers"
+import { env } from "@/shared/env"
 
 const controlVariant = tv({
   base: `
@@ -209,7 +210,11 @@ export const EditorMenuBar = reatomComponent<{ editor: Editor }>(({ ctx, editor 
             value={url}
             onChange={(event) => editorBar.setUrl(ctx, event.target.value)}
             aria-label={panel === "link" ? translate["editor.link-url"]() : translate["editor.image-url"]()}
-            placeholder={panel === "link" ? "https://fasberry.su/wiki" : "https://volume.fasberry.fun/..."}
+            placeholder={
+              panel === "link"
+                ? `${env.VITE_LANDING_URL.replace(/\/+$/, "")}/wiki`
+                : `${env.VITE_VOLUME_URL.replace(/\/+$/, "")}/...`
+            }
             className="h-8 min-w-48 flex-1 text-sm"
           />
           <ToolbarButton label={translate["editor.apply"]()} onClick={() => editorBar.submitUrl(ctx, editor)}>

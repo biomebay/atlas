@@ -34,13 +34,11 @@ const DEFAULT_SELECTORS = {
 };
 
 /**
- * Hosts allowed in links and images. Project domains are always allowed with
- * any subdomain (`fasberry.su`, `volume.fasberry.fun`, ...), so the public site
- * links used in news keep working.
+ * Hosts allowed in links and images. The configured project domain is allowed
+ * with any subdomain, so public site links used in news keep working.
  */
 export const ALLOWED_DOMAINS = [
-  "fasberry.fun",
-  "fasberry.su",
+  env.VITE_MAIN_DOMAIN,
   "google.com",
   "github.com",
   "stackoverflow.com",

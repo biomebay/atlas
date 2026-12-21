@@ -6,7 +6,7 @@ type Umami = {
 
 /**
  * Umami tracker bridge. The tracker script is deferred and only runs on
- * `app.fasberry.fun`, so this is a silent no-op during SSR, in local runs and
+ * the configured app origin, so this is a silent no-op during SSR, in local runs and
  * when an adblocker swallows `/k7.js`.
  */
 export function track(name: string, data?: EventData) {

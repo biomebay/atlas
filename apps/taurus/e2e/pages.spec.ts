@@ -23,7 +23,6 @@ test.describe('landing pages', () => {
     const { response, body } = await text(request, '/');
     expect(response.status()).toBe(200);
     expect(body).toContain('Три шага до первого дня');
-    expect(body).toContain('play.fasberry.fun');
     expect(body).toContain('Что нового');
     expect(body).toContain('Куда дальше');
     expect(body).toContain('Частые вопросы');

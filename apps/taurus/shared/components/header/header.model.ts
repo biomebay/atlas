@@ -22,7 +22,7 @@ export const createMainHeaderLinks = () => ([
     name: translate["header.links.world"](),
     childs: [
       { name: translate["header.links.map"](), href: `${APP_URL}/map`, },
-      { name: translate["header.links.wiki"](), href: "https://wiki.fasberry.fun", },
+      { name: translate["header.links.wiki"](), href: env.VITE_WIKI_URL, },
       { name: translate["header.links.gallery"](), href: "/gallery", },
     ],
   },
@@ -31,8 +31,8 @@ export const createMainHeaderLinks = () => ([
     childs: [
       { name: translate["header.links.support"](), href: "/support", },
       { name: translate["header.links.rules"](), href: "/rules", },
-      { name: translate["header.links.discord"](), href: "https://api.fasberry.fun/misc/discord", },
-      { name: translate["header.links.telegram"](), href: "https://api.fasberry.fun/misc/telegram", },
+      { name: translate["header.links.discord"](), href: `${env.VITE_API_URL.replace(/\/+$/, "")}/misc/discord`, },
+      { name: translate["header.links.telegram"](), href: `${env.VITE_API_URL.replace(/\/+$/, "")}/misc/telegram`, },
     ],
   },
 ]);

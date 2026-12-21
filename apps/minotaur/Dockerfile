@@ -11,9 +11,9 @@ ENV STAGE=$STAGE
 
 WORKDIR /
 
-COPY apps/minotaur/dist ./dist
-COPY apps/minotaur/package.json ./package.json
-COPY apps/minotaur/entrypoint.sh /entrypoint.sh
+COPY dist ./dist
+COPY package.json ./package.json
+COPY entrypoint.sh /entrypoint.sh
 
 RUN chmod +x /entrypoint.sh
 

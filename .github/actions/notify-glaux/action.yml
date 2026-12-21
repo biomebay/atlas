@@ -1,0 +1,42 @@
+name: Notify glaux
+description: Send a Gotify notification (via glaux) about a pushed image.
+
+inputs:
+  alert_url:
+    description: Glaux alert endpoint URL; the notification is skipped when empty.
+    required: false
+    default: ""
+  alert_key:
+    description: Glaux alert bearer token; the notification is skipped when empty.
+    required: false
+    default: ""
+  stage:
+    description: Image stage, for example prod.
+    required: true
+  app:
+    description: App and image name.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Send notification
+      shell: bash
+      env:
+        ALERT_URL: ${{ inputs.alert_url }}
+        ALERT_KEY: ${{ inputs.alert_key }}
+        STAGE: ${{ inputs.stage }}
+        APP: ${{ inputs.app }}
+      run: |
+        if [ -z "$ALERT_URL" ] || [ -z "$ALERT_KEY" ]; then
+          echo "ALERT_URL/ALERT_KEY not set; skipping notification"
+          exit 0
+        fi
+        TITLE="image pushed: ${STAGE}/${APP}"
+        MESSAGE=$(printf 'image: %s/%s:latest\ncommit: %s\nby: %s\nrun: https://github.com/%s/actions/runs/%s' \
+          "$STAGE" "$APP" "${GITHUB_SHA:0:7}" "$GITHUB_ACTOR" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID")
+        payload=$(python3 -c 'import json,sys; print(json.dumps({"from":"ci","title":sys.argv[1],"message":sys.argv[2],"severity":"info"}))' "$TITLE" "$MESSAGE")
+        curl -fsS -X POST "$ALERT_URL" \
+          -H "Authorization: Bearer $ALERT_KEY" \
+          -H "content-type: application/json" \
+          --data "$payload"

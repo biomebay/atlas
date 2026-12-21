@@ -4,7 +4,9 @@ import { translate } from "@/shared/locales/helpers";
 
 const image = getStaticObject("backgrounds", "donate_background.png")
 
-const landing = env.VITE_LANDING_ENDPOINT
+const landing = env.VITE_LANDING_URL
+const umamiUrl = env.VITE_UMAMI_URL.replace(/\/+$/, "")
+const analyticsDomains = `${env.VITE_MAIN_DOMAIN},www.${env.VITE_MAIN_DOMAIN}`
 
 /** Organization and WebSite nodes are stable for the whole domain. */
 const organizationLd = {
@@ -55,9 +57,9 @@ export default function HeadDefault() {
       {/* Without domains, local runs and preview hosts report into the live site. */}
       <script
         defer
-        src="https://umami.fasberry.fun/k7.js"
+        src={`${umamiUrl}/k7.js`}
         data-website-id="e94a6edf-fb13-4699-9fb3-48eb2efa2e02"
-        data-domains="fasberry.fun,www.fasberry.fun"
+        data-domains={analyticsDomains}
         data-exclude-search="true"
         data-exclude-hash="true"
         data-performance="true"
@@ -66,7 +68,7 @@ export default function HeadDefault() {
       {/* Session replay and heatmaps; the toggles in the dashboard only act once this loads. */}
       <script
         defer
-        src="https://umami.fasberry.fun/recorder.js"
+        src={`${umamiUrl}/recorder.js`}
         data-website-id="e94a6edf-fb13-4699-9fb3-48eb2efa2e02"
       />
       {__STAGE__ === "prod" ? (
@@ -77,7 +79,7 @@ export default function HeadDefault() {
       <meta name="googlebot" content="index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1" />
       <script type="application/ld+json" innerHTML={JSON.stringify(organizationLd)} />
       <script type="application/ld+json" innerHTML={JSON.stringify(websiteLd)} />
-      <link rel="preconnect" href={env.PUBLIC_ENV__API_URL} crossOrigin="" />
+      <link rel="preconnect" href={env.VITE_API_URL} crossOrigin="" />
       <link rel="preconnect" href={env.VITE_VOLUME_URL} crossOrigin="" />
       <link
         rel="preload"

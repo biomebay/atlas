@@ -1,7 +1,7 @@
 import type { PageContext } from "vike/types";
 import { env } from "../env";
 
-export const getUrl = (pageCtx: PageContext) => `${env.VITE_LANDING_ENDPOINT}${pageCtx.urlPathname}`
+export const getUrl = (pageCtx: PageContext) => `${env.VITE_LANDING_URL}${pageCtx.urlPathname}`
 export const getStaticObject = (path: string, target: string) => `${env.VITE_VOLUME_URL}/static/${path}/${target}`
 /** A key that already contains the folder, e.g. `images/offenburg-1.webp`. */
 export const getStaticAsset = (key: string) => `${env.VITE_VOLUME_URL}/static/${key.replace(/^\/+/, "")}`
@@ -16,7 +16,7 @@ type LauncherPlatform = "windows-x86_64" | "darwin-aarch64"
  * landing never carries a channel, version or file name.
  */
 export const getLauncherDownloadUrl = (platform: LauncherPlatform) =>
-  `${env.PUBLIC_ENV__API_URL}/releases/download/${platform}`
+  `${env.VITE_API_URL}/releases/download/${platform}`
 
 /**
  * Title suffix. A title that already carries the brand stays as is, so the

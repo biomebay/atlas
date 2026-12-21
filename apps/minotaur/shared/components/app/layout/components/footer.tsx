@@ -27,8 +27,6 @@ const getHrefs = (data: AtomState<typeof socialsAtom>) => {
   return { telegramHref, discordHref }
 }
 
-const WIKI_URL = "https://wiki.fasberry.fun"
-
 export const Footer = reatomComponent(({ ctx }) => {
   const data = getHrefs(ctx.spy(socialsAtom));
 
@@ -83,7 +81,7 @@ export const Footer = reatomComponent(({ ctx }) => {
         app: "",
         landing: env.VITE_LANDING_URL,
         api: env.VITE_API_URL,
-        wiki: WIKI_URL,
+        wiki: env.VITE_WIKI_URL,
       }}
       socials={socials}
       warning={translate["shared.footer.warning"]()}

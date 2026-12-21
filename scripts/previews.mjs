@@ -9,6 +9,9 @@
  * The output paths are fixed, so the README never has to change: `.github/workflows/previews.yml`
  * runs this on demand and commits the refreshed images. `PREVIEW_STORAGE_STATE` is optional and
  * only needed when the app preview should be captured as a signed-in user.
+ *
+ * `PREVIEW_URL_LANDING`, `PREVIEW_URL_APP` and `PREVIEW_URL_SIBYL` are required
+ * for the selected apps; there are no built-in URLs.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -23,12 +26,12 @@ const VIEWPORT = { width: 1440, height: 900 };
 
 const APPS = {
 	landing: {
-		url: process.env.PREVIEW_URL_LANDING ?? "https://fasberry.fun/",
+		urlEnv: "PREVIEW_URL_LANDING",
 		file: "preview-landing.webp",
 		ready: "main",
 	},
 	app: {
-		url: process.env.PREVIEW_URL_APP ?? "https://app.fasberry.fun/",
+		urlEnv: "PREVIEW_URL_APP",
 		file: "preview-app.webp",
 		ready: "main",
 		prepare: async (page) => {
@@ -43,7 +46,7 @@ const APPS = {
 		},
 	},
 	sibyl: {
-		url: process.env.PREVIEW_URL_SIBYL ?? "https://wiki.fasberry.fun/",
+		urlEnv: "PREVIEW_URL_SIBYL",
 		file: "preview-sibyl.webp",
 		ready: "main",
 	},
@@ -71,6 +74,16 @@ for (const name of names) {
 	}
 }
 
+const targets = names.map((name) => {
+	const app = APPS[name];
+	const url = process.env[app.urlEnv];
+	if (!url) {
+		console.error(`${app.urlEnv} is required for ${name}`);
+		process.exit(1);
+	}
+	return { ...app, name, url };
+});
+
 const storageState = process.env.PREVIEW_STORAGE_STATE
 	? JSON.parse(
 			process.env.PREVIEW_STORAGE_STATE.trim().startsWith("{")
@@ -80,9 +93,9 @@ const storageState = process.env.PREVIEW_STORAGE_STATE
 	: undefined;
 
 const readme = fs.readFileSync(path.join(ROOT, "README.md"), "utf8");
-for (const name of names) {
-	if (!readme.includes(APPS[name].file)) {
-		console.error(`README.md does not reference ${APPS[name].file}`);
+for (const app of targets) {
+	if (!readme.includes(app.file)) {
+		console.error(`README.md does not reference ${app.file}`);
 		process.exit(1);
 	}
 }
@@ -93,8 +106,8 @@ const browser = await chromium.launch({
 const images = [];
 const failures = [];
 
-for (const name of names) {
-	const app = APPS[name];
+for (const app of targets) {
+	const { name } = app;
 	const context = await browser.newContext({
 		viewport: VIEWPORT,
 		deviceScaleFactor: 1,

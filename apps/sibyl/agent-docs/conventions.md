@@ -69,10 +69,10 @@ and stores content in PostgreSQL.
 pnpm --filter sibyl type-check
 ```
 
-`NEXT_PUBLIC_SITE_URL` is a repo variable (default `https://wiki.fasberry.fun`)
-and is baked into the image at build time; database and auth settings are read
-at runtime. `NODE_AUTH_TOKEN` is optional and is mounted as a BuildKit secret
-for private packages.
+`NEXT_PUBLIC_SITE_URL` is a required repo variable baked into the image at
+build time; there is no default. Database and auth settings are read at runtime.
+`NODE_AUTH_TOKEN` is optional and is mounted as a BuildKit secret for private
+packages.
 
 The app lives in the pnpm workspace, so the build context is the repository root and
 `next.config.mjs` sets `outputFileTracingRoot` to it. Dependencies come from the root

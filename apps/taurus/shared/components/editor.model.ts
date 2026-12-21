@@ -15,8 +15,8 @@ const ALLOWED_DOMAINS = [
   'linkedin.com',
   'discord.gg',
   env.VITE_MAIN_DOMAIN,
-  env.PUBLIC_ENV__API_URL,
-  env.VITE_VOLUME_URL
+  new URL(env.VITE_API_URL).hostname,
+  new URL(env.VITE_VOLUME_URL).hostname
 ];
 
 const domainPattern = ALLOWED_DOMAINS.map(d => d.replace(/\./g, '\\.')).join('|');

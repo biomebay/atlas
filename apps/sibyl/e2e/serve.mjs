@@ -23,6 +23,11 @@ const env = {
   WIKI_API_URL: `http://127.0.0.1:${mockPort}`,
   WIKI_REVALIDATE_TOKEN: 'e2e-revalidate-token',
   NEXT_PUBLIC_SITE_URL: `http://127.0.0.1:${port}`,
+  NEXT_PUBLIC_LANDING_URL: 'https://example.test',
+  NEXT_PUBLIC_APP_URL: 'https://app.example.test',
+  NEXT_PUBLIC_API_URL: `http://127.0.0.1:${mockPort}`,
+  NEXT_PUBLIC_VOLUME_URL: 'https://volume.example.test',
+  NEXT_PUBLIC_UMAMI_URL: 'https://umami.example.test',
   PORT: port,
 };
 

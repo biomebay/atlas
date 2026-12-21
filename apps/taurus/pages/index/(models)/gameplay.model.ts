@@ -1,5 +1,6 @@
 import { getStaticObject } from "@/shared/lib/helpers";
 import { translate } from "@/shared/locales/helpers";
+import { env } from "@/shared/env";
 import { action, atom, withAssign, type Ctx } from "@reatom/framework";
 
 export const createIdeas = () => ([
@@ -25,7 +26,7 @@ export const createIdeas = () => ([
     image: getStaticObject("images", "casino-barebones.webp"),
     link: {
       title: translate["gameplay.shared.get-more"](),
-      href: "https://wiki.fasberry.fun/"
+      href: `${env.VITE_WIKI_URL.replace(/\/+$/, "")}/`
     },
     description: translate["gameplay.3.description"](),
   },
@@ -35,7 +36,7 @@ export const createIdeas = () => ([
     image: getStaticObject("images", "custom-armor.webp"),
     link: {
       title: translate["gameplay.shared.get-more"](),
-      href: "https://wiki.fasberry.fun/"
+      href: `${env.VITE_WIKI_URL.replace(/\/+$/, "")}/`
     },
     description: translate["gameplay.4.description"](),
   },

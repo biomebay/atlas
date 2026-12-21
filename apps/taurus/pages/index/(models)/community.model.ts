@@ -21,7 +21,7 @@ export const createCommunityItems = (): CommunityItem[] => [
   {
     title: translate["community.items.wiki.title"](),
     description: translate["community.items.wiki.description"](),
-    href: "https://wiki.fasberry.fun/",
+    href: `${env.VITE_WIKI_URL.replace(/\/+$/, "")}/`,
     icon: getStaticObject("minecraft", "icons/book_big.webp"),
     external: true
   },

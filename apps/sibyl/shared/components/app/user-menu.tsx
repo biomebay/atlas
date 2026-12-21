@@ -46,7 +46,7 @@ export const UserMenu = reatomComponent<{ inline?: boolean }>(({ ctx, inline }) 
       </div>
       <Menu.Item asChild value="web-app">
         <a
-          href="https://app.fasberry.fun"
+          href={process.env.NEXT_PUBLIC_APP_URL}
           target="_blank"
           rel="noreferrer"
           aria-label={appLabel}

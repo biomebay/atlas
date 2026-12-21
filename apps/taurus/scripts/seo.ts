@@ -1,15 +1,18 @@
 /**
  * Generates `sitemap.xml` and `robots.txt` for the landing build.
  *
- *   bun run seo            # after `vike build`
+ *   pnpm --filter taurus seo   # after `vike build`
  *
  * URLs are canonical, so redirecting entries (`/info/privacy`, `/info/terms`,
  * `/info/contacts`, `/wiki`, `/discord`, `/telegram`) stay out of the sitemap.
  * `lastmod` comes from the last git commit that touched the page directory, so
  * the file only changes when the page actually changes.
  */
+import { spawnSync } from "node:child_process";
 import { existsSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { loadEnv } from "vite";
 
 type Route = {
   path: string
@@ -18,8 +21,6 @@ type Route = {
   priority: string
   changefreq: "daily" | "weekly" | "monthly" | "yearly" | "hourly"
 }
-
-const BASE_URL = "https://fasberry.fun"
 
 const ROUTES: Route[] = [
   { path: "/", page: "pages/index", priority: "1.0", changefreq: "daily" },
@@ -32,19 +33,25 @@ const ROUTES: Route[] = [
   { path: "/credits", page: "pages/credits", priority: "0.3", changefreq: "yearly" },
 ]
 
-const appRoot = resolve(import.meta.dir, "..")
+const appRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..")
 const repoRoot = resolve(appRoot, "../..")
+const fileEnv = loadEnv("production", appRoot, "VITE_")
+const BASE_URL = (process.env["VITE_LANDING_URL"] ?? fileEnv.VITE_LANDING_URL)?.replace(/\/+$/, "")
+if (!BASE_URL) {
+  throw new Error("VITE_LANDING_URL is required")
+}
 const stage = process.env["STAGE"] ?? "dev"
 const isProd = stage === "prod"
 
 /** Last commit date for a page directory, empty when git is unavailable. */
 function lastModified(page: string): string {
-  const result = Bun.spawnSync(
-    ["git", "-C", repoRoot, "log", "-1", "--format=%cI", "--", `apps/taurus/${page}`],
-    { stderr: "ignore" },
+  const result = spawnSync(
+    "git",
+    ["-C", repoRoot, "log", "-1", "--format=%cI", "--", `apps/taurus/${page}`],
+    { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] },
   )
 
-  return result.success ? result.stdout.toString().trim() : ""
+  return result.status === 0 ? result.stdout.trim() : ""
 }
 
 const urls = ROUTES.map((route) => {
@@ -81,8 +88,8 @@ Disallow: /
 // copies so a plain `vite dev` still serves something sensible.
 const distClient = join(appRoot, "dist/client")
 if (!existsSync(distClient)) {
-  console.log(`[seo] skipped: ${distClient} does not exist, run after vike build`)
-  process.exit(0)
+  console.error(`[seo] ${distClient} does not exist, run after vike build`)
+  process.exit(1)
 }
 
 writeFileSync(join(distClient, "sitemap.xml"), sitemap)

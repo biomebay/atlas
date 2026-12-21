@@ -6,6 +6,7 @@ import { createTabbedPanel, type TabSection } from "../shared/models/factories/t
 import { Icon } from "@/shared/ui/icon"
 import { Typography } from "@/shared/ui/typography"
 import { translate } from "@/shared/locales/helpers"
+import { env } from "@/shared/env"
 
 type AnalyticsTab = "players" | "builds"
 
@@ -28,9 +29,9 @@ const ANALYTICS_SECTIONS: Record<AnalyticsTab, TabSection> = {
 }
 
 const EXTERNAL_SERVICES = [
-  { title: "Umami", description: translate["panel.web-analytics"](), href: "https://umami.fasberry.fun" },
-  { title: "Portainer", description: translate["panel.containers"](), href: "https://portainer.fasberry.fun" },
-  { title: "Gotify", description: translate["panel.alerts"](), href: "https://gotify.fasberry.fun" },
+  { title: "Umami", description: translate["panel.web-analytics"](), href: env.VITE_UMAMI_URL },
+  { title: "Portainer", description: translate["panel.containers"](), href: env.VITE_PORTAINER_URL },
+  { title: "Gotify", description: translate["panel.alerts"](), href: env.VITE_GOTIFY_URL },
 ]
 
 const ExternalServices = () => (

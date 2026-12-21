@@ -5,6 +5,7 @@ import { ImageResponse } from 'next/og';
 import { getPage, pageDescription } from '@/lib/content/pages';
 import { resolveRoute } from '@/lib/content/default-server';
 import { getServers } from '@/lib/content/servers';
+import { publicEnv } from '@/lib/env/public';
 
 export const dynamic = 'force-dynamic';
 
@@ -21,10 +22,10 @@ const plain = (value: string) =>
 const WIDTH = 1200;
 const HEIGHT = 630;
 const BRAND = '#4ade80';
+const SITE_HOST = new URL(publicEnv.siteUrl).hostname;
 /**
- * The hero art is https://volume.fasberry.fun/static/arts/bzzvanet-mp1jpg.jpg,
- * downscaled to the card size once and shipped with the app: no network call and
- * no 900 KB base64 string on every render.
+ * The hero art is downscaled to the card size once and shipped with the app:
+ * no network call and no 900 KB base64 string on every render.
  */
 let hero: Promise<string | null> | null = null;
 
@@ -164,7 +165,7 @@ export async function GET(_req: Request, { params }: RouteContext<'/og/docs/[...
               marginRight: 20,
             }}
           />
-          <div style={{ display: 'flex', color: BRAND }}>wiki.fasberry.fun</div>
+          <div style={{ display: 'flex', color: BRAND }}>{SITE_HOST}</div>
         </div>
       </div>
     </div>,

@@ -3,11 +3,14 @@
 	"version": "1.0.0",
 	"private": true,
 	"license": "MIT",
+	"engines": {
+		"node": ">=24"
+	},
 	"type": "module",
 	"scripts": {
 		"dev": "cross-env STAGE=dev bun --bun run vike dev",
 		"dev:prod": "cross-env STAGE=prod bun --bun run vike dev",
-		"build:prod": "cross-env NODE_ENV=production STAGE=prod bun --bun run vike build",
+		"build:prod": "cross-env NODE_ENV=production STAGE=prod bun --bun run vike build && node scripts/generate-seo.mjs",
 		"start:prod": "cross-env NODE_ENV=production STAGE=prod bun --bun run ./dist/server/index.mjs",
 		"----------------": "",
 		"lint": "bunx biome lint",

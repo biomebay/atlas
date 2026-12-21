@@ -1,6 +1,10 @@
 {
 	"name": "atlas",
 	"private": true,
+	"packageManager": "pnpm@12.4.2",
+	"engines": {
+		"node": ">=24"
+	},
 	"scripts": {
 		"start": "pnpm --filter * start",
 		"build": "pnpm --filter * build",
@@ -13,6 +17,7 @@
 		"openapi:check": "pnpm --filter @repo/shared openapi:check",
 		"circular-check": "pnpm --filter * circular-check",
 		"previews": "node scripts/previews.mjs",
+		"check:domains": "node scripts/check-domain-literals.mjs",
 		"postinstall": "lefthook install"
 	},
 	"devDependencies": {

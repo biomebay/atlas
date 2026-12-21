@@ -8,6 +8,10 @@ import {
 	validateLinkUrl,
 } from "./editor.model";
 
+const MAIN_DOMAIN = import.meta.env.VITE_MAIN_DOMAIN;
+const WIKI_URL = `https://${MAIN_DOMAIN}/wiki`;
+const START_URL = `https://${MAIN_DOMAIN}/start`;
+
 const editors: Editor[] = [];
 
 const createEditor = (content = "<p>hello world</p>") => {
@@ -21,10 +25,9 @@ afterEach(() => {
 });
 
 describe("link whitelist", () => {
-	it("allows project domains and their subdomains", () => {
-		expect(isHostnameAllowed("fasberry.fun")).toBe(true);
-		expect(isHostnameAllowed("fasberry.su")).toBe(true);
-		expect(isHostnameAllowed("volume.fasberry.fun")).toBe(true);
+	it("allows the configured project domain and its subdomains", () => {
+		expect(isHostnameAllowed(MAIN_DOMAIN)).toBe(true);
+		expect(isHostnameAllowed(`volume.${MAIN_DOMAIN}`)).toBe(true);
 		expect(isHostnameAllowed("discord.gg")).toBe(true);
 	});
 
@@ -36,7 +39,7 @@ describe("link whitelist", () => {
 
 describe("validateLinkUrl", () => {
 	it("adds the https scheme to a bare host", () => {
-		expect(validateLinkUrl("fasberry.su/wiki")).toEqual({ ok: true, url: "https://fasberry.su/wiki" });
+		expect(validateLinkUrl(`${MAIN_DOMAIN}/wiki`)).toEqual({ ok: true, url: WIKI_URL });
 	});
 
 	it("rejects empty, malformed and unsafe urls", () => {
@@ -51,11 +54,11 @@ describe("applyLink", () => {
 		const editor = createEditor();
 		editor.commands.selectAll();
 
-		expect(applyLink(editor, "https://fasberry.su/wiki")).toEqual({
+		expect(applyLink(editor, WIKI_URL)).toEqual({
 			ok: true,
-			url: "https://fasberry.su/wiki",
+			url: WIKI_URL,
 		});
-		expect(editor.getHTML()).toContain('href="https://fasberry.su/wiki"');
+		expect(editor.getHTML()).toContain(`href="${WIKI_URL}"`);
 	});
 
 	it("replaces an existing link instead of stacking marks", () => {
@@ -63,10 +66,10 @@ describe("applyLink", () => {
 		editor.commands.selectAll();
 
 		applyLink(editor, "https://discord.gg/X4x6Unj89g");
-		applyLink(editor, "https://fasberry.su/start");
+		applyLink(editor, START_URL);
 
 		const html = editor.getHTML();
-		expect(html).toContain('href="https://fasberry.su/start"');
+		expect(html).toContain(`href="${START_URL}"`);
 		expect(html).not.toContain("discord.gg");
 		expect(html.match(/<a /g)).toHaveLength(1);
 	});
@@ -83,8 +86,8 @@ describe("applyLink", () => {
 		const editor = createEditor("<p>text</p>");
 		editor.commands.setTextSelection(1);
 
-		expect(applyLink(editor, "fasberry.su/wiki").ok).toBe(true);
-		expect(editor.getHTML()).toContain('<a target="_blank" rel="noopener noreferrer nofollow" href="https://fasberry.su/wiki"');
+		expect(applyLink(editor, `${MAIN_DOMAIN}/wiki`).ok).toBe(true);
+		expect(editor.getHTML()).toContain(`<a target="_blank" rel="noopener noreferrer nofollow" href="${WIKI_URL}"`);
 	});
 });
 
@@ -92,7 +95,7 @@ describe("link selection", () => {
 	it("unlinks only the selected part of a link", () => {
 		const editor = createEditor("<p>hello world</p>");
 		editor.commands.selectAll();
-		applyLink(editor, "https://fasberry.su/wiki");
+		applyLink(editor, WIKI_URL);
 
 		editor.commands.setTextSelection({ from: 1, to: 6 });
 		removeLink(editor);
@@ -106,14 +109,14 @@ describe("link selection", () => {
 	it("relinks only the selected part when a new url is applied", () => {
 		const editor = createEditor("<p>hello world</p>");
 		editor.commands.selectAll();
-		applyLink(editor, "https://fasberry.su/wiki");
+		applyLink(editor, WIKI_URL);
 
 		editor.commands.setTextSelection({ from: 1, to: 6 });
 		applyLink(editor, "https://discord.gg/X4x6Unj89g");
 
 		const html = editor.getHTML();
 		expect(html).toContain('href="https://discord.gg/X4x6Unj89g"');
-		expect(html).toContain('href="https://fasberry.su/wiki"');
+		expect(html).toContain(`href="${WIKI_URL}"`);
 	});
 });
 
@@ -121,7 +124,7 @@ describe("removeLink", () => {
 	it("removes the whole link under the cursor", () => {
 		const editor = createEditor();
 		editor.commands.selectAll();
-		applyLink(editor, "https://fasberry.su/wiki");
+		applyLink(editor, WIKI_URL);
 
 		// Cursor inside the link, not a selection: extendMarkRange must cover it.
 		editor.commands.setTextSelection(3);

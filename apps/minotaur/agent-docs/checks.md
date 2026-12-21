@@ -32,8 +32,8 @@ bun run gen:icons                     # regenerate the SVG sprite
 
 ## Local setup
 
-- Build/dev read public `VITE_*` values from `apps/minotaur/.env`; CI resolves
-  them from repository variables with prod defaults.
+- Build/dev read public `VITE_*` values from `apps/minotaur/.env` (see
+  `.env.example`); CI resolves them from repository variables with no defaults.
 - Local `bun --bun run vike build` needs the production `VITE_*` env
   (`VITE_API_URL`, `VITE_APP_URL`, `VITE_PANEL_API_URL`, `VITE_APP_PORT`, ...);
   a missing `VITE_APP_PORT` makes the server start with `NaN`.

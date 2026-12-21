@@ -7,3 +7,5 @@ pre-commit:
       stage_fixed: true
     type-check:
       run: pnpm --filter "*" type-check
+    domain-literals:
+      run: node scripts/check-domain-literals.mjs

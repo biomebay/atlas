@@ -38,7 +38,11 @@ const STAGES = {
 } satisfies Partial<Record<Stage, StageOpts>>
 
 export default defineConfig(({ mode }) => {
-  const env = loadEnv(mode, process.cwd()) as ImportMetaEnv;
+  const fileEnv = loadEnv(mode, process.cwd(), "VITE_");
+  for (const [key, value] of Object.entries(fileEnv)) {
+    if (process.env[key] === undefined) process.env[key] = value;
+  }
+  const env = fileEnv as unknown as ImportMetaEnv;
 
   const host = process.env.NODE_ENV === 'production' ? new URL(env.VITE_API_URL).hostname : "0.0.0.0"
   const port = Number(env.VITE_APP_PORT)
@@ -47,8 +51,8 @@ export default defineConfig(({ mode }) => {
     host, port, allowedHosts: true
   }
 
-  const appOrigin = "https://app.fasberry.fun"
-  const panelOrigin = "https://panel.fasberry.fun"
+  const appOrigin = new URL(env.VITE_APP_URL).origin
+  const panelOrigin = new URL(env.VITE_PANEL_API_URL).origin
 
   /** Secure cookies cannot be read over plain http, so drop the flag in dev. */
   const stripSecureCookie = (proxy: any) => {

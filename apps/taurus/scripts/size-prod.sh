@@ -12,7 +12,13 @@ node ../../scripts/build-size.mjs \
   --out "$out"
 
 if [ -n "${BUILD_METRICS_TOKEN:-}" ]; then
-  curl -fsS -X POST "${BUILD_METRICS_URL:-https://panel.fasberry.fun}/metrics/build" \
+  : "${BUILD_METRICS_URL:?BUILD_METRICS_URL is required when BUILD_METRICS_TOKEN is set}"
+  url="${BUILD_METRICS_URL%/}"
+  case "$url" in
+    */metrics/build) ;;
+    *) url="$url/metrics/build" ;;
+  esac
+  curl -fsS -X POST "$url" \
     -H "Authorization: Bearer ${BUILD_METRICS_TOKEN}" \
     -H "content-type: application/json" \
     --data @"$out"

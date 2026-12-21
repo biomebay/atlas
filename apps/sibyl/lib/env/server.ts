@@ -24,7 +24,7 @@ const schema = z
     /** Backend endpoint that answers whether the current cookie may edit. */
     WIKI_AUTH_CHECK_URL: z.url().optional(),
     /** Public Biomebay api, read for the server switcher. */
-    WIKI_API_URL: z.url().default('https://api.fasberry.fun'),
+    WIKI_API_URL: z.url(),
     /** Bearer token for the internal revalidation endpoint used by sync scripts. */
     WIKI_REVALIDATE_TOKEN: z.string().min(16).optional(),
   })

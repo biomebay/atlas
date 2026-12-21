@@ -21,12 +21,12 @@ type Access = { nickname: string; canEdit: boolean };
 
 /**
  * The backend answers from the cookie whether a user is signed in and may edit
- * (`WIKI_AUTH_CHECK_URL`, for example https://api.fasberry.fun/wiki/access).
+ * (`WIKI_AUTH_CHECK_URL`).
  *
  * The whole incoming `cookie` header is forwarded, like minotaur does: the session
  * cookie name belongs to the backend, so nothing about it is hardcoded here. The
- * httpOnly cookie of the .fasberry.fun domain reaches wiki.fasberry.fun too, and the
- * token never leaves the server. One call per request, shared by the page and the layout.
+ * httpOnly wiki cookie reaches the wiki too, and the token never leaves the server.
+ * One call per request, shared by the page and the layout.
  */
 export const getAccess = cache(async (): Promise<Access | null> => {
   const env = getServerEnv();

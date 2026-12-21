@@ -9,6 +9,8 @@ const OG_LOCALES: Record<string, string> = {
 export default function HeadDefault() {
   const pageCtx = usePageContext();
   const ogLocale = OG_LOCALES[pageCtx.locale] ?? "ru_RU";
+  const appDomain = new URL(env.VITE_APP_URL).hostname;
+  const umamiUrl = env.VITE_UMAMI_URL.replace(/\/+$/, "");
 
   return (
     <>
@@ -60,9 +62,9 @@ export default function HeadDefault() {
       </style>
       <script
         defer
-        src="https://umami.fasberry.fun/k7.js"
+        src={`${umamiUrl}/k7.js`}
         data-website-id="d9222f29-9944-45f7-a127-72cd13dbb7c7"
-        data-domains="app.fasberry.fun"
+        data-domains={appDomain}
         data-exclude-search="true"
         data-exclude-hash="true"
         data-performance="true"
@@ -71,7 +73,7 @@ export default function HeadDefault() {
       {/* Session replay and heatmaps; the toggles in the dashboard only act once this loads. */}
       <script
         defer
-        src="https://umami.fasberry.fun/recorder.js"
+        src={`${umamiUrl}/recorder.js`}
         data-website-id="d9222f29-9944-45f7-a127-72cd13dbb7c7"
       />
       <script>0</script>

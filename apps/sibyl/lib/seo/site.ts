@@ -4,7 +4,7 @@ export const SITE_NAME = 'Biomebay Wiki';
 export const SITE_LOCALE = 'ru_RU';
 export const SITE_LANGUAGE = 'ru';
 export const SITE_PUBLISHER = 'Biomebay';
-export const SITE_PUBLISHER_URL = 'https://fasberry.fun';
+export const SITE_PUBLISHER_URL = publicEnv.landingUrl;
 
 export const SITE_KEYWORDS = [
   'Biomebay',

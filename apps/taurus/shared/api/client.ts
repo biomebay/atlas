@@ -6,5 +6,5 @@ const devProxy = import.meta.env.DEV && typeof window !== "undefined";
 
 export const mainClient = createClient<mainClientPaths>({
   credentials: "include",
-  baseUrl: devProxy ? "/api" : env.PUBLIC_ENV__API_URL,
+  baseUrl: devProxy ? "/api" : env.VITE_API_URL,
 });

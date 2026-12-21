@@ -16,9 +16,10 @@ agent docs before changing it.
   add npm/yarn lockfiles. Apps whose scripts call `bun` run them with bun - use
   what the app's `package.json` declares.
 - **Secrets stay out of the repo, logs and images.** Runtime secrets live in the
-  host env files; public build-time `VITE_*` values come from repo variables and
-  workflow defaults. Private packages need a token passed as a BuildKit secret or
-  a local env var, never as `ARG`/`ENV` and never committed.
+  host env files; public build-time values (`VITE_*`, `PUBLIC_ENV__*`,
+  `NEXT_PUBLIC_*`) come from repo variables with no workflow defaults. Private
+  packages need a token passed as a BuildKit secret or a local env var, never as
+  `ARG`/`ENV` and never committed.
 - **No direct host access.** Never ssh/scp/rsync/docker or docker compose into
   `i-m` or the production host, and do not add such a step. Container deploys are
   CI-built images pulled by the host; host, registry and compose changes belong
@@ -82,6 +83,9 @@ agent docs before changing it.
 
 ## Commands
 
+The supported toolchain is Node 24 (`.nvmrc`) and pnpm 12.4.2
+(`packageManager` in `package.json`).
+
 ```bash
 pnpm install
 pnpm --filter <app> dev
@@ -93,6 +97,14 @@ pnpm type-check        # every workspace that defines the script
 Prefer the app's own scripts: some apps use bun, some have e2e suites. A root
 `pnpm <script>` runs that script in every workspace where it exists; use the
 filter for one app.
+
+## Local image builds
+
+`scripts/build-local.sh <app...>` builds atlas images with buildx using the
+local Docker daemon by default. Public app URLs come from the gitignored
+`apps/<app>/.env` / `.env.local` files (copy the matching `.env.example`);
+`REGISTRY_HOST` is supplied by the environment or the workspace
+`local-build.sh`. Do not point atlas builds at `i-m` from agent-managed commands.
 
 ## Checks before finishing
 

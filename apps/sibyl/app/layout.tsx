@@ -13,6 +13,7 @@ import { getRouteContext } from '@/lib/content/context';
 import { getServerTree } from '@/lib/content/pages';
 import { buildRootMetadata } from '@/lib/seo/metadata';
 import { getServerTheme } from '@/lib/theme';
+import { publicEnv } from '@/lib/env/public';
 import { baseOptions, defaultTranslations, translations } from '@/lib/ui/layout';
 import { cn } from '@/lib/utils/cn';
 import { Footer } from '@/shared/components/app/footer';
@@ -46,6 +47,8 @@ export default async function Layout({ children }: LayoutProps<'/'>) {
   ]);
 
   const options = baseOptions();
+  const siteDomain = new URL(publicEnv.siteUrl).hostname;
+  const umamiUrl = publicEnv.umamiUrl.replace(/\/+$/, '');
 
   return (
     <html
@@ -56,9 +59,9 @@ export default async function Layout({ children }: LayoutProps<'/'>) {
     >
       <body className="flex flex-col min-h-screen">
         <Script
-          src="https://umami.fasberry.fun/k7.js"
+          src={`${umamiUrl}/k7.js`}
           data-website-id="dd3d8a0c-1c06-4a52-b00d-29ca926d949e"
-          data-domains="wiki.fasberry.fun"
+          data-domains={siteDomain}
           data-exclude-search="true"
           data-exclude-hash="true"
           data-performance="true"
@@ -67,7 +70,7 @@ export default async function Layout({ children }: LayoutProps<'/'>) {
         />
         {/* Session replay and heatmaps; the dashboard toggles only act once this loads. */}
         <Script
-          src="https://umami.fasberry.fun/recorder.js"
+          src={`${umamiUrl}/recorder.js`}
           data-website-id="dd3d8a0c-1c06-4a52-b00d-29ca926d949e"
           strategy="afterInteractive"
         />

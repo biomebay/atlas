@@ -9,7 +9,7 @@
   every request.
 - Editor: TipTap 3 (`StarterKit` + `Image` + `TableKit`).
 - UI state: Reatom v3 (`@reatom/core` 3.10.3, `@reatom/npm-react` 3.10.6).
-- Node >= 22; PostgreSQL access through `pg` + Drizzle (`lib/db/index.ts`), HTTP through `ky`.
+- Node >= 24; PostgreSQL access through `pg` + Drizzle (`lib/db/index.ts`), HTTP through `ky`.
 
 ## Routes
 

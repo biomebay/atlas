@@ -19,13 +19,13 @@ export const copySupportLink = action((ctx) => {
   if (typeof navigator === "undefined" || !navigator.clipboard) return
 
   void navigator.clipboard
-    .writeText(env.VITE_LANDING_ENDPOINT)
+    .writeText(env.VITE_LANDING_URL)
     .then(() => toast.success(translate["shared.copy-success"]()))
     .catch(() => toast.error(translate["shared.copy-failed"]()))
 }, "copySupportLink")
 
 export const telegramShareLink = () => {
-  const url = encodeURIComponent(env.VITE_LANDING_ENDPOINT)
+  const url = encodeURIComponent(env.VITE_LANDING_URL)
   const text = encodeURIComponent(translate["support.share-text"]())
 
   return `https://telegram.me/share/url?url=${url}&text=${text}`

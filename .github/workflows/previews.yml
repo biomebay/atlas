@@ -22,19 +22,24 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
       - uses: pnpm/action-setup@v4
-        with:
-          version: 12.4.2
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 24
+          node-version-file: .nvmrc
           cache: pnpm
 
-      - run: pnpm install --frozen-lockfile
+      # previews.mjs only needs root devDependencies (@playwright/test, sharp).
+      - run: pnpm install --frozen-lockfile --filter atlas --ignore-scripts
+
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-playwright-
 
       - name: Install Chromium
         run: pnpm exec playwright install --with-deps chromium
@@ -42,6 +47,10 @@ jobs:
       - name: Capture previews
         env:
           PREVIEW_STORAGE_STATE: ${{ secrets.PREVIEW_STORAGE_STATE }}
+          # Reuse the public app URLs; the script has no domain defaults.
+          PREVIEW_URL_LANDING: ${{ vars.VITE_LANDING_URL }}
+          PREVIEW_URL_APP: ${{ vars.VITE_APP_URL }}
+          PREVIEW_URL_SIBYL: ${{ vars.NEXT_PUBLIC_SITE_URL }}
         run: pnpm previews --apps "${{ inputs.apps }}"
 
       - name: Upload failed captures

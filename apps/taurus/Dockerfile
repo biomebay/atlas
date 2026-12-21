@@ -11,9 +11,9 @@ ENV STAGE=$STAGE
 WORKDIR /
 
 # The client bundle is built in CI; the image only carries the runtime.
-COPY apps/taurus/dist ./dist
-COPY apps/taurus/package.json ./package.json
-COPY apps/taurus/entrypoint.sh /entrypoint.sh
+COPY dist ./dist
+COPY package.json ./package.json
+COPY entrypoint.sh /entrypoint.sh
 
 RUN chmod +x /entrypoint.sh
 

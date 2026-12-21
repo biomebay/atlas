@@ -1,6 +1,7 @@
 import { For, Show, type JSX } from "solid-js"
 import { Link } from "@/shared/components/link"
 import { getStaticObject } from "@/shared/lib/helpers"
+import { env } from "@/shared/env"
 import { Typography } from "@/shared/ui/typography"
 import { Button } from "@/shared/ui/button"
 import { translate } from "@/shared/locales/helpers"
@@ -104,7 +105,7 @@ export const SupportCards = reatomComponent(({ ctx }) => {
             {translate["support.cards.help.ideas"]()} →
           </Link>
           <a
-            href="https://wiki.fasberry.fun/"
+            href={`${env.VITE_WIKI_URL.replace(/\/+$/, "")}/`}
             target="_blank"
             rel="noreferrer"
             class="text-sm text-green-400 underline-offset-4 hover:underline"

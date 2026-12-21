@@ -2,10 +2,13 @@
   "name": "taurus",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "dev": "cross-env STAGE=dev vike dev --port 3005 --host",
-    "build:prod": "cross-env STAGE=prod vike build && cross-env STAGE=prod bun run seo",
-    "seo": "bun run scripts/seo.ts",
+    "build:prod": "cross-env STAGE=prod vike build && cross-env STAGE=prod node scripts/seo.ts",
+    "seo": "node scripts/seo.ts",
     "start:prod": "cross-env STAGE=prod node ./dist/server/index.mjs --port 3005",
     "preview": "vike preview --port 3005 --host",
     "--------------": "",

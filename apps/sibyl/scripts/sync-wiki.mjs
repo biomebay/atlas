@@ -5,13 +5,14 @@
  *   pnpm sync:wiki
  *   pnpm sync:wiki --force          # also overwrite pages edited in the editor
  *   pnpm sync:wiki --server muffin  # write into the muffin page tree (bisquite by default)
- *   WIKI_API_URL=https://api.fasberry.fun pnpm sync:wiki
+ *   WIKI_API_URL=https://api.example.test pnpm sync:wiki
  *
  * The script pulls /wiki/categories and /wiki/category/{slug}, converts TipTap JSON
  * into HTML/markdown and writes pages straight into PostgreSQL. Pages saved by the
  * editor are left alone unless `--force` is passed. Images stay in the
- * public bucket: legacy addresses are normalised to volume.fasberry.fun and the
- * skipped nodes are listed in content/wiki-sync-report.json.
+ * public bucket: local editor URLs and optional legacy hosts are normalised to
+ * NEXT_PUBLIC_VOLUME_URL and the skipped nodes are listed in
+ * content/wiki-sync-report.json.
  */
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -22,7 +23,17 @@ import { wikiPages } from '../lib/db/schema.ts';
 import { jsxToHtml } from './lib/content.mjs';
 import { DEFAULT_SERVER, openDb, upsertPage } from './lib/db.mjs';
 
-const API = (process.env.WIKI_API_URL || 'https://api.fasberry.fun').replace(/\/$/, '');
+const apiUrl = (process.env.WIKI_API_URL ?? '').trim();
+if (!apiUrl) throw new Error('WIKI_API_URL is required');
+const API = apiUrl.replace(/\/+$/, '');
+const volumeUrl = (process.env.NEXT_PUBLIC_VOLUME_URL ?? '').trim();
+if (!volumeUrl) throw new Error('NEXT_PUBLIC_VOLUME_URL is required');
+const VOLUME_URL = volumeUrl.replace(/\/+$/, '');
+const VOLUME_HOST = new URL(VOLUME_URL).host;
+const LEGACY_VOLUME_HOSTS = (process.env.WIKI_LEGACY_VOLUME_HOSTS ?? '')
+  .split(',')
+  .map((host) => host.trim())
+  .filter(Boolean);
 const ROOT = process.cwd();
 const REPORT_FILE = path.join(ROOT, 'content/wiki-sync-report.json');
 const force = process.argv.includes('--force');
@@ -45,17 +56,16 @@ async function fetchJson(url, attempt = 1) {
 
 function normalizeUrl(url) {
   if (typeof url !== 'string') return '';
-  return (
-    url
-      // typo in the content: https://volume/fasberry.su/...
-      .replace('https://volume/fasberry.su/', 'https://volume.fasberry.fun/')
-      .replace('volume.fasberry.su', 'volume.fasberry.fun')
-      // images saved by the editor with a local MinIO address
-      .replace(
-        /^http:\/\/(?:127\.0\.0\.1|localhost)(?::\d+)?\/static\//,
-        'https://volume.fasberry.fun/static/',
-      )
+  let normalized = url.replace(
+    /^http:\/\/(?:127\.0\.0\.1|localhost)(?::\d+)?\/static\//,
+    `${VOLUME_URL}/static/`,
   );
+  for (const host of LEGACY_VOLUME_HOSTS) {
+    normalized = normalized
+      .replace(`https://${host}/`, `${VOLUME_URL}/`)
+      .replaceAll(host, VOLUME_HOST);
+  }
+  return normalized;
 }
 
 function plainText(node) {

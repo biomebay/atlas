@@ -1,6 +1,5 @@
 /**
- * The embedded map is the LiveAtlas frontend of squaremap
- * (`https://map.fasberry.fun`). It reads its state from
+ * The embedded map is the LiveAtlas frontend of squaremap. It reads its state from
  * `#<world>;<map>;<x>,<y>,<z>;<zoom>`; an empty map segment falls back to the
  * default map of that world.
  */

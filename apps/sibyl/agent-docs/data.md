@@ -74,14 +74,14 @@ pnpm db:export                    # PostgreSQL -> content/seed.json
 pnpm rename:page --from old --to new [--server muffin]  # move a page and keep the old URL
 ```
 
-- `sync-wiki.mjs` calls `WIKI_API_URL` (default `https://api.fasberry.fun`) for
+- `sync-wiki.mjs` requires `WIKI_API_URL` and `NEXT_PUBLIC_VOLUME_URL`; it calls
   `/wiki/categories` and `/wiki/category/{slug}`, converts TipTap JSON into HTML and
   writes pages into PostgreSQL for `--server` (`bisquite` by default). The backend routes are not
   server-scoped yet, so only the default server is synced in practice; other servers are filled
   through the editor. Without `--force` it skips pages with `source = 'editor'`, like
-  `db-import.mjs`. Images stay in the public bucket: the script only normalises
-  legacy addresses (`volume.fasberry.su`, local MinIO) to `volume.fasberry.fun` and reports the
-  skipped nodes in `content/wiki-sync-report.json` (not tracked by git). After a run it calls
+  `db-import.mjs`. Images stay in the public bucket: local MinIO URLs and optional
+  `WIKI_LEGACY_VOLUME_HOSTS` entries are normalised to `NEXT_PUBLIC_VOLUME_URL`; skipped nodes are
+  reported in `content/wiki-sync-report.json` (not tracked by git). After a run it calls
   `WIKI_REVALIDATE_URL` with `WIKI_REVALIDATE_TOKEN` when both are set, so the app drops its
   page and sidebar caches immediately.
 - `db-import.mjs` reads the local `content/seed.json` (ignored by git); if `content/docs/*.mdx` exists next to it (the old
@@ -109,10 +109,10 @@ because `process.env.NEXT_PUBLIC_*` has to be read literally to be inlined.
 | `WIKI_DB_POOL_MAX` | server | pool size, `8` by default |
 | `WIKI_EDITOR_OPEN` | server | `1` opens the editor to everyone (locally, preview); rejected in production |
 | `WIKI_AUTH_CHECK_URL` | server | endpoint that answers from the cookie whether editing is allowed |
-| `WIKI_API_URL` | server | public api for the server folders in the sidebar, `https://api.fasberry.fun` by default |
+| `WIKI_API_URL` | server | required public api for the server folders in the sidebar |
 | `WIKI_REVALIDATE_TOKEN` | server, scripts | bearer token for `POST /api/wiki/revalidate`; the endpoint is disabled without it |
 | `WIKI_REVALIDATE_URL` | `sync:wiki` | full URL of the revalidation endpoint, for example `https://wiki.fasberry.fun/api/wiki/revalidate` |
-| `NEXT_PUBLIC_SITE_URL` | build | base URL for metadata, defaults to `https://wiki.fasberry.fun` |
+| `NEXT_PUBLIC_SITE_URL` | build | required base URL for metadata |
 | `WIKI_API_URL` | `sync:wiki` | content source |
 | `PORT` | standalone | server port |
 

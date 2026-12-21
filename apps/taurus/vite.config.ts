@@ -10,16 +10,19 @@ import { paraglideVitePlugin } from "@inlang/paraglide-js";
 type Stage = "prod" | "staging";
 
 export default defineConfig(({ mode }) => {
-  const env = loadEnv(mode, process.cwd());
+  const env = loadEnv(mode, process.cwd(), "VITE_");
+  for (const key of Object.keys(env)) {
+    if (process.env[key] === undefined) process.env[key] = env[key];
+  }
 
   const stage = process.env["STAGE"] as Maybe<Stage>
   const isProd = stage === 'prod';
 
   let isSSR = false;
 
-  const appOrigin = "https://app.fasberry.fun"
+  const appOrigin = new URL(env.VITE_APP_URL).origin
   // Process env wins so a local mock can replace the API without touching .env.
-  const apiTarget = process.env["PUBLIC_ENV__API_URL"] || env.PUBLIC_ENV__API_URL || "https://api.fasberry.fun"
+  const apiTarget = process.env["VITE_API_URL"] || env.VITE_API_URL
 
   /** Secure cookies cannot be read over plain http, so drop the flag in dev. */
   const stripSecureCookie = (proxy: any) => {

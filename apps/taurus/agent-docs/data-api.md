@@ -15,7 +15,7 @@ const response = await mainClient.GET("/news/list", {
 const items = response.data?.data?.data ?? []
 ```
 
-- Base URL: `PUBLIC_ENV__API_URL`; cookies included (`credentials: "include"`).
+- Base URL: `VITE_API_URL`; cookies included (`credentials: "include"`).
 - The response envelope is `{ data }` or `{ error }`; unwrap explicitly.
 - Paths, query and body are inferred from `shared/types/gen.ts`
   (`@repo/shared/types/gen/main/schema`).
@@ -84,7 +84,7 @@ stored flag; the draft is fetched in the browser, so no reload is needed.
 
 ## Assets
 
-Use helpers from `shared/lib/helpers.ts`; never hardcode `volume.fasberry.fun`:
+Use helpers from `shared/lib/helpers.ts`; never hardcode the volume host:
 
 ```ts
 getStaticObject("arts", "bzzvanet-.jpg")
@@ -95,7 +95,7 @@ getLauncherDownloadUrl("windows-x86_64")
 
 - `VITE_VOLUME_URL` + `/static/<folder>/<file>` for volume assets.
 - `VITE_APP_URL` for app links, `VITE_MAIN_DOMAIN` for project domain,
-  `VITE_LANDING_ENDPOINT` for share/copy links.
+  `VITE_LANDING_URL` for share/copy links.
 - Local files live in `public/` (`/imgs/ui`, `/fonts`, `/sprites`).
 - CSS uses the `_VOLUME_URL` placeholder; Vite replaces it at build. Do not
   hardcode the host in CSS.
