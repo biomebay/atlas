@@ -2,12 +2,14 @@ import { DrawerContent, DrawerRoot } from '@repo/ui';
 import { reatomComponent } from '@reatom/npm-react';
 import { useRouterState } from '@tanstack/react-router';
 import type { Folder, Item, Node, Root } from 'fumadocs-core/page-tree';
+import type { WikiServer } from '@/functions/wiki';
 import { cn } from '@/lib/utils/cn';
 import { m } from '@/paraglide/messages';
 import { $locale } from '@/shared/models/locale.model';
 import { $openSections, $openServers, $sidebarOpen } from '@/shared/models/sidebar.model';
 import { InlineHeaderControls } from '@/shared/ui/header-controls';
 import { Icon } from '@/shared/ui/icon';
+import { serverForPath, WikiLink } from '@/shared/ui/wiki-link';
 
 type WikiFolder = Folder & { sectionName?: string; serverId?: string };
 
@@ -48,13 +50,13 @@ function TreePage({
 }) {
   const active = isUrlActive(item.url, pathname);
   return (
-    <a
+    <WikiLink
       href={item.url}
       className={cn('wiki-tree-item', depth === 0 && 'wiki-tree-root', active && 'active')}
       aria-current={active ? 'page' : undefined}
     >
       {item.name}
-    </a>
+    </WikiLink>
   );
 }
 
@@ -164,17 +166,18 @@ function SidebarTree({
   );
 }
 
-export const WikiSidebar = reatomComponent<{ tree: Root; currentServerId: string }>(
-  ({ ctx, tree, currentServerId }) => {
+export const WikiSidebar = reatomComponent<{ tree: Root; servers: WikiServer[] }>(
+  ({ ctx, tree, servers }) => {
     const locale = ctx.spy($locale);
     const open = ctx.spy($sidebarOpen);
     const openSections = ctx.spy($openSections);
     const openServers = ctx.spy($openServers);
     const pathname = useRouterState({ select: (state) => state.location.pathname });
+    const activeServerId = serverForPath(servers, pathname)?.id ?? '';
     const treeProps = {
       tree,
       pathname,
-      currentServerId,
+      currentServerId: activeServerId,
       openSections,
       openServers,
       onToggleSection: (key: string, fallback: boolean) =>

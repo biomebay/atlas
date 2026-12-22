@@ -85,7 +85,7 @@ export type WikiShellData = {
   theme: Theme;
   viewer: Viewer | null;
   tree: SerializedPageTree;
-  currentServer: WikiServer;
+  servers: WikiServer[];
 };
 
 export const loadWikiShell = createServerFn({ method: 'GET' })
@@ -98,19 +98,18 @@ export const loadWikiShell = createServerFn({ method: 'GET' })
     ]);
     const loader = await getSource(DEFAULT_SERVER).get();
     const tree = await getServerTree(servers, server, locale);
-    const serverInfo = servers.find((item) => item.id === server);
 
     return {
       locale,
       theme,
       viewer,
       tree: await loader.serializePageTree(tree),
-      currentServer: {
-        id: server,
-        name: serverInfo ? serverDisplayName(serverInfo, locale) : server,
-        image: serverInfo?.image ?? null,
-        mapUrl: serverInfo?.mapUrl ?? null,
-      },
+      servers: servers.map((item) => ({
+        id: item.id,
+        name: serverDisplayName(item, locale),
+        image: item.image ?? null,
+        mapUrl: item.mapUrl ?? null,
+      })),
     };
   });
 

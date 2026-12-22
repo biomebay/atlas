@@ -1,3 +1,4 @@
+import { buildVolumeUrl } from '@/lib/volume';
 import { Icon, type IconName } from '@/shared/ui/icon';
 
 const PAGE_ICONS: Record<string, IconName> = {
@@ -39,10 +40,11 @@ export function sectionIcon(name?: string) {
 
 /** Server folder icon: API image or globe. */
 export function serverIcon(image: string | null) {
-  if (image) {
+  const src = image ? buildVolumeUrl(image) : null;
+  if (src) {
     return (
       <img
-        src={image}
+        src={src}
         alt=""
         width={16}
         height={16}

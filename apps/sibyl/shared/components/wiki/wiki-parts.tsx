@@ -2,6 +2,7 @@ import type { Locale } from '@/paraglide/runtime';
 import { DEFAULT_SERVER } from '@/lib/content/default-server';
 import { m } from '@/paraglide/messages';
 import { Icon } from '@/shared/ui/icon';
+import { WikiLink } from '@/shared/ui/wiki-link';
 
 export type TocItem = { title: string; url: string; depth: number };
 
@@ -20,9 +21,9 @@ export function WikiBreadcrumbs({
 }) {
   return (
     <nav className="wiki-breadcrumbs" aria-label={title}>
-      <a href="/">{m['article.wiki']({}, { locale })}</a>
+      <WikiLink href="/">{m['article.wiki']({}, { locale })}</WikiLink>
       <span>/</span>
-      <a href={server === DEFAULT_SERVER ? '/' : `/${server}`}>{serverName}</a>
+      <WikiLink href={server === DEFAULT_SERVER ? '/' : `/${server}`}>{serverName}</WikiLink>
       {sectionName ? (
         <>
           <span>/</span>

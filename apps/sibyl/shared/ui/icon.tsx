@@ -10,13 +10,11 @@ export type IconProps = ComponentProps<'svg'> & {
   invert?: boolean;
 };
 
-const SPRITES_CONFIG = { baseUrl: '/sprites/' };
-
 const getIconMeta = (name: IconName) => {
   const [spriteName, symbolName] = name.split(':');
   if (!spriteName || !symbolName) return null;
 
-  return sprites.experimental_get(spriteName, symbolName, SPRITES_CONFIG);
+  return sprites.experimental_get(spriteName, symbolName);
 };
 
 export function Icon({ name, className, invert, ...props }: IconProps) {
@@ -41,7 +39,7 @@ export function Icon({ name, className, invert, ...props }: IconProps) {
       className={classes}
       {...props}
     >
-      <use href={item.href} />
+      <use href={`#${symbol.id}`} />
     </svg>
   );
 }

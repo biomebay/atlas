@@ -4,6 +4,7 @@ import { CACHE_TAGS } from '@/lib/cache/tags';
 import { DEFAULT_SERVER, type Server } from '@/lib/content/default-server';
 import { getServerEnv } from '@/lib/env/server';
 import { http } from '@/lib/utils/http';
+import { buildVolumeUrl } from '@/lib/volume';
 
 const payloadSchema = z.object({
   data: z.array(
@@ -124,7 +125,7 @@ async function fetchServers(): Promise<Server[]> {
             name: fallback,
             nameEn: fallback,
             mapUrl: item.href || null,
-            image: item.img || null,
+            image: item.img ? buildVolumeUrl(item.img) : null,
           },
           names,
         ),

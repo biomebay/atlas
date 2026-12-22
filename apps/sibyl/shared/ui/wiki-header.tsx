@@ -5,6 +5,7 @@ import { $search } from '@/shared/models/search.model';
 import { $sidebarOpen } from '@/shared/models/sidebar.model';
 import { HeaderControls } from '@/shared/ui/header-controls';
 import { Icon } from '@/shared/ui/icon';
+import { WikiLink } from '@/shared/ui/wiki-link';
 
 export const WikiHeader = reatomComponent(({ ctx }) => {
   const locale = ctx.spy($locale);
@@ -12,13 +13,13 @@ export const WikiHeader = reatomComponent(({ ctx }) => {
   return (
     <header className="wiki-header">
       <div className="wiki-header-inner">
-        <a className="wiki-logo" href="/" aria-label="Biomebay wiki">
+        <WikiLink className="wiki-logo" href="/" aria-label="Biomebay wiki">
           <img src="/favicon-full.png" alt="" width={40} height={40} />
           <span className="wiki-brand">
             <span className="wiki-wordmark">Biomebay</span>
             <span className="wiki-wikisub">wiki</span>
           </span>
-        </a>
+        </WikiLink>
 
         <button
           type="button"

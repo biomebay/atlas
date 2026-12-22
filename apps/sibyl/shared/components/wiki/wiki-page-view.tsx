@@ -2,6 +2,7 @@ import type { WikiPageData } from '@/functions/wiki';
 import { m } from '@/paraglide/messages';
 import { WikiBreadcrumbs, WikiToc } from '@/shared/components/wiki/wiki-parts';
 import { WikiPage } from '@/shared/components/wiki/wiki-page';
+import { WikiLink } from '@/shared/ui/wiki-link';
 
 export function WikiPageView({ data }: { data: WikiPageData }) {
   if (data.kind === 'empty') {
@@ -21,9 +22,9 @@ export function WikiPageView({ data }: { data: WikiPageData }) {
           <h2>{m['server.empty.title']({}, { locale })}</h2>
           <p>{m['server.empty.body']({ name: data.name }, { locale })}</p>
           <div className="wiki-empty-actions">
-            <a className="wiki-btn wiki-btn-primary" href="/">
+            <WikiLink className="wiki-btn wiki-btn-primary" href="/">
               {m['server.empty.open']({ name: data.defaultServerName }, { locale })}
-            </a>
+            </WikiLink>
             {data.serverMapUrl ? (
               <a
                 className="wiki-btn wiki-btn-subtle"

@@ -15,6 +15,7 @@ import { ReatomProvider } from '@/shared/components/app/reatom-provider';
 import { ThemeSync } from '@/shared/components/app/theme-sync';
 import { ViewerSync } from '@/shared/components/app/viewer-sync';
 import { WikiSearchDialog } from '@/shared/ui/search-dialog';
+import { Sprite } from '@/shared/ui/sprite';
 import { WikiHeader } from '@/shared/ui/wiki-header';
 import { WikiSidebar } from '@/shared/ui/wiki-sidebar';
 
@@ -38,7 +39,7 @@ export const Route = createRootRoute({
 
 function RootComponent() {
   const data = Route.useLoaderData();
-  const { locale, theme, viewer, currentServer } = data;
+  const { locale, theme, viewer, servers } = data;
   const tree = deserializePageTree(data.tree);
   const siteDomain = new URL(publicEnv.siteUrl).hostname;
   const umamiUrl = publicEnv.umamiUrl.replace(/\/+$/, '');
@@ -70,6 +71,7 @@ function RootComponent() {
           src={`${umamiUrl}/recorder.js`}
           data-website-id="dd3d8a0c-1c06-4a52-b00d-29ca926d949e"
         />
+        <Sprite />
         <RootProvider
           i18n={i18nProvider(locale === 'ru' ? translations : defaultTranslations)}
           theme={{ enabled: false }}
@@ -81,14 +83,11 @@ function RootComponent() {
             <ThemeSync theme={theme} />
             <WikiHeader />
             <div className="wiki-page-grid">
-              <WikiSidebar tree={tree} currentServerId={currentServer.id} />
+              <WikiSidebar tree={tree} servers={servers} />
               <Outlet />
             </div>
             <Footer locale={locale} />
-            <WikiSearchDialog
-              serverName={currentServer.name}
-              serverImage={currentServer.image}
-            />
+            <WikiSearchDialog servers={servers} />
           </ReatomProvider>
         </RootProvider>
         <Scripts />

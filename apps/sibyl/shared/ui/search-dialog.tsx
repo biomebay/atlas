@@ -1,9 +1,12 @@
 import { reatomComponent } from '@reatom/npm-react';
+import { useRouter, useRouterState } from '@tanstack/react-router';
+import type { WikiServer } from '@/functions/wiki';
 import { m } from '@/paraglide/messages';
 import { $locale } from '@/shared/models/locale.model';
 import { $search } from '@/shared/models/search.model';
 import { Icon } from '@/shared/ui/icon';
 import { serverIcon } from '@/shared/ui/page-icons';
+import { serverForPath, WikiLink } from '@/shared/ui/wiki-link';
 
 function SearchExcerpt({ text }: { text: string }) {
   let highlighted = false;
@@ -24,18 +27,25 @@ function SearchExcerpt({ text }: { text: string }) {
   );
 }
 
-export const WikiSearchDialog = reatomComponent<{
-  serverName: string;
-  serverImage: string | null;
-}>(({ ctx, serverName, serverImage }) => {
+export const WikiSearchDialog = reatomComponent<{ servers: WikiServer[] }>(
+  ({ ctx, servers }) => {
+    const router = useRouter();
+    const pathname = useRouterState({ select: (state) => state.location.pathname });
     const locale = ctx.spy($locale);
     const state = ctx.spy($search);
+    const activeServer = serverForPath(servers, pathname);
 
     if (!state.open) return null;
 
     const select = (url: string) => {
       $search.close(ctx);
-      window.location.assign(url);
+      if (url === '/') void router.navigate({ to: '/' });
+      else {
+        void router.navigate({
+          to: '/$',
+          params: { _splat: url.replace(/^\//, '') },
+        });
+      }
     };
 
     return (
@@ -95,15 +105,12 @@ export const WikiSearchDialog = reatomComponent<{
                   <span>{state.results.length}</span>
                 </div>
                 {state.results.map((result, index) => (
-                  <a
+                  <WikiLink
                     key={result.id}
                     href={result.url}
                     className={`wiki-search-result${index === state.active ? ' active' : ''}`}
                     onMouseEnter={() => $search.setActive(ctx, index)}
-                    onClick={(event) => {
-                      event.preventDefault();
-                      select(result.url);
-                    }}
+                    onClick={() => $search.close(ctx)}
                   >
                     <span className="wiki-search-result-main">
                       <span className="wiki-search-result-title">{result.content}</span>
@@ -116,11 +123,11 @@ export const WikiSearchDialog = reatomComponent<{
                     <span className="wiki-search-result-path">
                       <span className="wiki-search-result-server">
                         {serverIcon(result.serverImage ?? null)}
-                        {result.serverName ?? serverName}
+                        {result.serverName ?? activeServer?.name ?? ''}
                       </span>
                       {result.section ? <span>{result.section}</span> : null}
                     </span>
-                  </a>
+                  </WikiLink>
                 ))}
               </>
             ) : null}
@@ -137,8 +144,8 @@ export const WikiSearchDialog = reatomComponent<{
               <kbd>esc</kbd> {m['search.hint-close']({}, { locale })}
             </span>
             <span className="wiki-search-scope">
-              {serverIcon(serverImage)}
-              {m['search.scope']({ server: serverName }, { locale })}
+              {serverIcon(activeServer?.image ?? null)}
+              {m['search.scope']({ server: activeServer?.name ?? '' }, { locale })}
             </span>
           </div>
         </div>

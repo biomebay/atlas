@@ -18,6 +18,7 @@ import { $locale } from '@/shared/models/locale.model';
 import { $draft, $history, $saveState, uploadImage } from '@/shared/models/wiki-page.model';
 import { Icon } from '@/shared/ui/icon';
 import { serverIcon } from '@/shared/ui/page-icons';
+import { WikiLink } from '@/shared/ui/wiki-link';
 
 type PageLink = { title: string; url: string };
 
@@ -479,24 +480,69 @@ export const WikiPage = reatomComponent<Props>(({ ctx, ...props }) => {
               </p>
             ) : null}
             <WikiMobileToc toc={toc} locale={locale} />
-            <div className="wiki-article-body">
+            <div
+              className="wiki-article-body"
+              onClick={(event) => {
+                if (
+                  event.defaultPrevented ||
+                  event.button !== 0 ||
+                  event.metaKey ||
+                  event.ctrlKey ||
+                  event.shiftKey ||
+                  event.altKey
+                ) {
+                  return;
+                }
+
+                const anchor =
+                  event.target instanceof Element ? event.target.closest('a[href]') : null;
+                if (
+                  !(anchor instanceof HTMLAnchorElement) ||
+                  anchor.target ||
+                  anchor.hasAttribute('download')
+                ) {
+                  return;
+                }
+
+                const url = new URL(anchor.href, window.location.href);
+                if (url.origin !== window.location.origin) return;
+                if (
+                  url.pathname === window.location.pathname &&
+                  url.search === window.location.search &&
+                  url.hash
+                ) {
+                  return;
+                }
+
+                event.preventDefault();
+                const hash = url.hash ? url.hash.slice(1) : undefined;
+                if (url.pathname === '/') void router.navigate({ to: '/', hash });
+                else {
+                  void router.navigate({
+                    to: '/$',
+                    params: { _splat: url.pathname.replace(/^\//, '') },
+                    hash,
+                  });
+                }
+              }}
+            >
               <ArticleHtml html={html} />
             </div>
             {prev || next ? (
               <div className="wiki-pager">
                 {prev ? (
-                  <a className="wiki-pager-card" href={prev.url}>
+                  <WikiLink className="wiki-pager-card" href={prev.url}>
                     <span className="wiki-pager-label">{t(m['article.previous'])}</span>
                     <span className="wiki-pager-title">{prev.title}</span>
-                  </a>
+                  </WikiLink>
                 ) : (
                   <span />
                 )}
                 {next ? (
-                  <a className="wiki-pager-card next" href={next.url}>
+                  <WikiLink className="wiki-pager-card next" href={next.url}>
                     <span className="wiki-pager-label">{t(m['article.next'])}</span>
                     <span className="wiki-pager-title">{next.title}</span>
-                  </a>
+                  </WikiLink>
                 ) : null}
               </div>
             ) : null}
