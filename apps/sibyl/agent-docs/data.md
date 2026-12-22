@@ -101,7 +101,8 @@ Every server variable is declared once in `lib/env/server.ts` (zod 4) and read t
 `getServerEnv()`: the schema is parsed on first use, so a build without secrets passes and a broken
 deploy fails with a readable message. Public values live in `lib/env/public.ts` (`publicEnv.siteUrl`), read from
 `import.meta.env.VITE_*` at build time and overridable by
-runtime `process.env` on the server when set.
+runtime `process.env` on the server when set. The server API URL falls back to `publicEnv.apiUrl`
+when `WIKI_API_URL` is not provided by the host.
 
 | Variable | Where | Meaning |
 | --- | --- | --- |
@@ -110,12 +111,12 @@ runtime `process.env` on the server when set.
 | `WIKI_DB_POOL_MAX` | server | pool size, `8` by default |
 | `WIKI_EDITOR_OPEN` | server | `1` opens the editor to everyone (locally, preview); rejected in production |
 | `WIKI_AUTH_CHECK_URL` | server | endpoint that answers from the cookie whether editing is allowed |
-| `WIKI_API_URL` | server | required public api for the server folders in the sidebar |
+| `WIKI_API_URL` | server | public api for the server folders in the sidebar; defaults to `VITE_API_URL` |
 | `WIKI_REVALIDATE_TOKEN` | server, scripts | bearer token for `POST /api/wiki/revalidate`; the endpoint is disabled without it |
 | `WIKI_REVALIDATE_URL` | `sync:wiki` | full URL of the revalidation endpoint, for example `https://wiki.fasberry.fun/api/wiki/revalidate` |
 | `VITE_SITE_URL` | build | required base URL for metadata |
 | `VITE_LANDING_URL`, `VITE_APP_URL`, `VITE_API_URL`, `VITE_VOLUME_URL`, `VITE_UMAMI_URL` | build | public URLs |
-| `WIKI_API_URL` | `sync:wiki` | content source |
+| `WIKI_API_URL` | `sync:wiki` | required content source |
 | `PORT` | standalone | server port |
 
 Access logic lives in `lib/auth.ts`, `getAccess()`:

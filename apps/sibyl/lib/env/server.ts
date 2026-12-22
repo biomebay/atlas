@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { publicEnv } from './public';
 
 /** Runtime env schema, parsed lazily so builds need no secrets and missing values fail clearly. */
 const schema = z
@@ -19,8 +20,8 @@ const schema = z
       .transform((value) => value === '1'),
     /** Backend endpoint that answers whether the current cookie may edit. */
     WIKI_AUTH_CHECK_URL: z.url().optional(),
-    /** Public Biomebay api, read for the server switcher. */
-    WIKI_API_URL: z.url(),
+    /** Public Biomebay api, read for the server switcher; defaults to VITE_API_URL. */
+    WIKI_API_URL: z.url().optional(),
     /** Bearer token for the internal revalidation endpoint used by sync scripts. */
     WIKI_REVALIDATE_TOKEN: z.string().min(16).optional(),
   })
@@ -89,7 +90,7 @@ function resolve(parsed: ParsedEnv): ServerEnv {
     migrationsDir: parsed.WIKI_MIGRATIONS_DIR ?? null,
     editorOpen: parsed.WIKI_EDITOR_OPEN,
     authCheckUrl: parsed.WIKI_AUTH_CHECK_URL ?? null,
-    apiUrl: parsed.WIKI_API_URL.replace(/\/$/, ''),
+    apiUrl: (parsed.WIKI_API_URL ?? publicEnv.apiUrl).replace(/\/$/, ''),
     revalidateToken: parsed.WIKI_REVALIDATE_TOKEN ?? null,
   };
 }
