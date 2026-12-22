@@ -1,5 +1,3 @@
-'use client';
-
 import { reatomComponent } from '@reatom/npm-react';
 import { Classic } from '@theme-toggles/react';
 import { m } from '@/paraglide/messages';

@@ -1,5 +1,3 @@
-'use client';
-
 import { reatomComponent } from '@reatom/npm-react';
 import { $theme, type Theme } from '@/shared/models/theme.model';
 

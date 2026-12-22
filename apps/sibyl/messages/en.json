@@ -1,7 +1,32 @@
 {
   "$schema": "https://inlang.com/schema/inlang-message-format",
   "sidebar": {
-    "close": "Close"
+    "close": "Close",
+    "title": "Navigation",
+    "open": "Open sidebar",
+    "nav": "Wiki navigation"
+  },
+  "search": {
+    "trigger": "Search the wiki",
+    "dialog": "Search the wiki",
+    "placeholder": "What are you looking for?",
+    "empty": "Nothing found",
+    "error": "Search failed",
+    "results": "Pages",
+    "scope": "Search in {server}",
+    "hint-select": "select",
+    "hint-open": "open",
+    "hint-close": "close"
+  },
+  "article": {
+    "wiki": "Wiki",
+    "updated": "Updated",
+    "reading-time": "min read",
+    "on-this-page": "On this page",
+    "back-to-top": "Back to top",
+    "markdown": "Markdown",
+    "previous": "Previous",
+    "next": "Next"
   },
   "layout": {
     "editor-badge": "Editor"
@@ -83,7 +108,12 @@
   },
   "server": {
     "empty": {
-      "description": "No articles for {name} yet."
+      "description": "No articles for {name} yet.",
+      "lead": "This server has no wiki articles yet.",
+      "title": "No articles yet",
+      "body": "Once {name} has content, it will appear here and in the sidebar. For now, read the shared articles or pick another server.",
+      "open": "Open {name}",
+      "map": "Server map"
     }
   },
   "error": {

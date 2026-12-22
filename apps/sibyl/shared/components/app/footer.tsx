@@ -1,8 +1,8 @@
 import { ProjectFooter, type SiteFooterSocial } from '@repo/ui';
 
 import { publicEnv } from '@/lib/env/public';
-import { getLocale } from '@/lib/i18n/locale';
 import { m } from '@/paraglide/messages';
+import type { Locale } from '@/paraglide/runtime';
 
 function SocialGlyph({ name }: { name: 'discord' | 'telegram' }) {
   return (
@@ -24,8 +24,7 @@ const URLS = {
   wiki: publicEnv.siteUrl,
 };
 
-export async function Footer() {
-  const locale = await getLocale();
+export function Footer({ locale }: { locale: Locale }) {
 
   const socials: SiteFooterSocial[] = [
     {

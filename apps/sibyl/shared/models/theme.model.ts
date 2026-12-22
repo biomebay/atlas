@@ -17,16 +17,16 @@ const BACKGROUND: Record<Theme, string> = {
   dark: '#0a0d0d',
 };
 
-/** Matches `--theme-reveal-feather` and the animation duration in CSS. */
+/** Matches `--theme-reveal-feather` and the CSS animation duration. */
 const FEATHER = 150;
 const DURATION = 620;
 const EASING: [number, number, number, number] = [0.33, 0, 0.2, 1];
 
-/** The current cover and the id of the latest animation - to cancel the previous one. */
+/** Active cover and animation id, used to cancel the previous one. */
 let stopCover: (() => void) | null = null;
 let revealId = 0;
 
-/** The server already put the theme class on `<html>`, so the DOM is the source. */
+/** The server rendered the theme class on `<html>`; the DOM is the source. */
 function readTheme(): Theme {
   return document.documentElement.classList.contains('light') ? 'light' : 'dark';
 }
@@ -43,9 +43,8 @@ function commitTheme(theme: Theme) {
 }
 
 /**
- * View Transitions give a real reveal: the old snapshot stays outside the
- * circle, the new one appears inside, content never disappears. In Gecko a clip
- * on `::view-transition-*` does not render, so the cover path is used there.
+ * View Transitions reveal the new theme inside the circle; Gecko cannot clip
+ * `::view-transition-*`, so it uses the cover path instead.
  */
 function supportsViewTransitionReveal() {
   if (typeof (document as ViewTransitionDocument).startViewTransition !== 'function') return false;
@@ -121,10 +120,8 @@ function clearCover() {
 }
 
 /**
- * A cover in the old colour with the circle cut out: inside the circle the new
- * content is already visible, outside it is the old colour. The edge is blurred
- * and grain runs along it. The radius is updated every frame so we do not depend
- * on @property.
+ * Cover in the old colour with a circular hole revealing the new theme; the edge
+ * is blurred and grained, and the radius is updated per frame.
  */
 function revealWithCover(next: Theme, current: Theme, x: number, y: number) {
   const id = ++revealId;
@@ -142,7 +139,7 @@ function revealWithCover(next: Theme, current: Theme, x: number, y: number) {
     layer.style.setProperty('--theme-reveal-color', BACKGROUND[current]);
   }
 
-  // the cover and the new theme land in the same frame, so there is no flash
+  // cover and theme land in the same frame
   document.body.append(cover, grain);
   commitTheme(next);
 

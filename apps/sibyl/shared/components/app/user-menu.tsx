@@ -1,15 +1,13 @@
-'use client';
-
 import { Menu } from '@ark-ui/react/menu';
 import { Portal } from '@ark-ui/react/portal';
 import { reatomComponent } from '@reatom/npm-react';
 import { Avatar, Chip } from '@repo/ui';
 import { m } from '@/paraglide/messages';
+import { publicEnv } from '@/lib/env/public';
 import { $locale } from '@/shared/models/locale.model';
 import { $viewer } from '@/shared/models/viewer.model';
-import { Icon } from '@/shared/ui/sprite-icon';
+import { Icon } from '@/shared/ui/icon';
 
-/** Player head: nickname, role and a link to the main web app. */
 export const UserMenu = reatomComponent<{ inline?: boolean }>(({ ctx, inline }) => {
   const viewer = ctx.spy($viewer);
   const locale = ctx.spy($locale);
@@ -21,8 +19,9 @@ export const UserMenu = reatomComponent<{ inline?: boolean }>(({ ctx, inline }) 
     <div className="flex items-center gap-2.5">
       <Avatar
         url={viewer.avatar}
+        fallback={viewer.avatarFallback}
         nickname={viewer.nickname}
-        className="size-10 shrink-0 border-fd-border bg-fd-muted"
+        className="size-10 shrink-0 border-0 bg-transparent"
       />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <span className="truncate text-sm font-semibold leading-4">{viewer.nickname}</span>
@@ -46,7 +45,7 @@ export const UserMenu = reatomComponent<{ inline?: boolean }>(({ ctx, inline }) 
       </div>
       <Menu.Item asChild value="web-app">
         <a
-          href={process.env.NEXT_PUBLIC_APP_URL}
+          href={publicEnv.appUrl}
           target="_blank"
           rel="noreferrer"
           aria-label={appLabel}
@@ -91,11 +90,11 @@ export const UserMenu = reatomComponent<{ inline?: boolean }>(({ ctx, inline }) 
       >
         <Avatar
           url={viewer.avatar}
+          fallback={viewer.avatarFallback}
           nickname={viewer.nickname}
-          className="size-8 border-fd-border bg-fd-muted"
+          className="size-8 border-0 bg-transparent"
         />
       </Menu.Trigger>
-      {/* A portal would land outside the modal sheet, where the dialog inerts it. */}
       {inline ? content : <Portal>{content}</Portal>}
     </Menu.Root>
   );

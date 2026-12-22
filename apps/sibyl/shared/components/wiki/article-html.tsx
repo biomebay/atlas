@@ -28,7 +28,7 @@ export function ArticleHtml({ html }: { html: string }) {
           // biome-ignore lint/suspicious/noArrayIndexKey: segments of a split string have no ids
           <Fragment key={index}>
             <ImageZoom src={attrs.src} caption={attrs.alt || undefined}>
-              {/* our own <img>, so no next/image size requirements */}
+              {/* plain <img>: sizes come from the article HTML */}
               <img
                 src={attrs.src}
                 alt={attrs.alt || ''}

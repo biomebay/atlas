@@ -1,5 +1,3 @@
-'use client';
-
 import { reatomContext, useCreateCtx } from '@reatom/npm-react';
 import type { ReactNode } from 'react';
 

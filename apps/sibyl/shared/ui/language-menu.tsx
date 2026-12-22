@@ -1,13 +1,11 @@
-'use client';
-
 import { Menu } from '@ark-ui/react/menu';
 import { Portal } from '@ark-ui/react/portal';
 import { reatomComponent } from '@reatom/npm-react';
-import { IconCheck } from '@tabler/icons-react';
 import type { Locale } from '@/paraglide/runtime';
 import { m } from '@/paraglide/messages';
 import { $locale, setLocale, writeLocaleCookie } from '@/shared/models/locale.model';
-import { Icon, type IconName } from '@/shared/ui/sprite-icon';
+import { cn } from '@/lib/utils/cn';
+import { Icon, type IconName } from '@/shared/ui/icon';
 
 const FLAG_ICON: Record<Locale, IconName> = {
   ru: 'sprite:flag-ru',
@@ -65,11 +63,12 @@ export const LanguageMenu = reatomComponent<{ inline?: boolean }>(({ ctx, inline
               >
                 <Flag locale={item.value} />
                 <span className="flex-1 text-start">{item.label}</span>
-                <IconCheck
-                  size={14}
-                  stroke={2}
-                  className={selected ? 'text-fd-primary opacity-100' : 'opacity-0'}
-                  aria-hidden
+                <Icon
+                  name="sprite:check"
+                  className={cn(
+                    'size-3.5',
+                    selected ? 'text-fd-primary opacity-100' : 'opacity-0',
+                  )}
                 />
               </button>
             </Menu.Item>

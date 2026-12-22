@@ -1,5 +1,3 @@
-'use client';
-
 import { reatomComponent } from '@reatom/npm-react';
 import type { Locale } from '@/paraglide/runtime';
 import { $locale, setLocale } from '@/shared/models/locale.model';

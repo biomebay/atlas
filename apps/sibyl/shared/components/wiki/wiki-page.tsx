@@ -1,61 +1,45 @@
-'use client';
-
 import { reatomComponent } from '@reatom/npm-react';
-import {
-  IconArrowBackUp,
-  IconArrowForwardUp,
-  IconBlockquote,
-  IconBold,
-  IconCheck,
-  IconCode,
-  IconDeviceFloppy,
-  IconH2,
-  IconH3,
-  IconHistory,
-  IconItalic,
-  IconLink,
-  IconList,
-  IconListNumbers,
-  IconPencil,
-  IconPhotoPlus,
-  IconStrikethrough,
-  IconTable,
-  IconTrash,
-  IconX,
-} from '@tabler/icons-react';
 import Image from '@tiptap/extension-image';
 import { TableKit } from '@tiptap/extension-table';
 import { EditorContent, useEditor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
-import {
-  DocsBody,
-  DocsDescription,
-  DocsTitle,
-  MarkdownCopyButton,
-} from 'fumadocs-ui/layouts/notebook/page';
-import { useRouter } from 'next/navigation';
+import { useRouter } from '@tanstack/react-router';
 import { type ReactNode, useRef } from 'react';
 import { cn } from '@/lib/utils/cn';
 import { m } from '@/paraglide/messages';
+import type { Locale } from '@/paraglide/runtime';
 import { ArticleHtml } from '@/shared/components/wiki/article-html';
+import {
+  WikiBreadcrumbs,
+  WikiMobileToc,
+  type TocItem,
+} from '@/shared/components/wiki/wiki-parts';
 import { $locale } from '@/shared/models/locale.model';
 import { $draft, $history, $saveState, uploadImage } from '@/shared/models/wiki-page.model';
+import { Icon } from '@/shared/ui/icon';
+import { serverIcon } from '@/shared/ui/page-icons';
+
+type PageLink = { title: string; url: string };
 
 type Props = {
   server: string;
+  serverName: string;
+  serverImage: string | null;
   slug: string;
-  /** Current page version for optimistic concurrency. */
   version: number;
   title: string;
   description: string;
   html: string;
-  /** The English translation is missing or older than the Russian source. */
+  toc: TocItem[];
   translationStale?: boolean;
-  /** The Russian original: the editor always writes to it, never to a translation. */
   editSource: { title: string; description: string; html: string };
   markdownUrl: string;
   canEdit: boolean;
-  icon?: ReactNode;
+  sectionName: string | null;
+  updatedAt: string;
+  readingMinutes: number;
+  prev: PageLink | null;
+  next: PageLink | null;
 };
 
 const extensions = [
@@ -67,10 +51,10 @@ const extensions = [
   TableKit,
 ];
 
-/**
- * Article with in-place editing: the state lives in the Reatom model,
- * the "Edit" button turns the title, description and body into a form.
- */
+function formatDate(iso: string, locale: Locale) {
+  return new Date(iso).toLocaleDateString(locale === 'en' ? 'en-GB' : 'ru-RU');
+}
+
 export const WikiPage = reatomComponent<Props>(({ ctx, ...props }) => {
   const locale = ctx.spy($locale);
   const router = useRouter();
@@ -84,11 +68,28 @@ export const WikiPage = reatomComponent<Props>(({ ctx, ...props }) => {
     'upload-error': t(m['editor.upload-error']),
     conflict: t(m['editor.conflict']),
   } as const;
-  const { server, slug, version, title, description, html, translationStale, markdownUrl, canEdit, icon, editSource } =
-    props;
+  const {
+    server,
+    serverName,
+    serverImage,
+    slug,
+    version,
+    title,
+    description,
+    html,
+    toc,
+    translationStale,
+    markdownUrl,
+    canEdit,
+    sectionName,
+    updatedAt,
+    readingMinutes,
+    prev,
+    next,
+    editSource,
+  } = props;
 
   const stored = ctx.spy($draft);
-  // the draft atom outlives navigation: ignore a draft that belongs to another page
   const draft = stored?.server === server && stored.slug === slug ? stored : null;
   const saveState = ctx.spy($saveState);
   const history = ctx.spy($history);
@@ -160,6 +161,15 @@ export const WikiPage = reatomComponent<Props>(({ ctx, ...props }) => {
     editor.chain().focus().extendMarkRange('link').setLink({ href: href.trim() }).run();
   }
 
+  async function copyMarkdown() {
+    try {
+      const response = await fetch(markdownUrl);
+      await navigator.clipboard.writeText(await response.text());
+    } catch {
+      // clipboard may be unavailable
+    }
+  }
+
   return (
     <>
       {history.open ? (
@@ -178,7 +188,7 @@ export const WikiPage = reatomComponent<Props>(({ ctx, ...props }) => {
                 aria-label={t(m['history.close'])}
                 className="inline-flex size-7 items-center justify-center rounded-md text-fd-muted-foreground transition-colors hover:bg-fd-accent hover:text-fd-accent-foreground"
               >
-                <IconX size={16} stroke={1.75} aria-hidden />
+                <Icon name="sprite:x" className="size-4" />
               </button>
             </div>
             {history.loading ? (
@@ -217,249 +227,288 @@ export const WikiPage = reatomComponent<Props>(({ ctx, ...props }) => {
           </div>
         </div>
       ) : null}
-      {editing ? (
-        <input
-          data-testid="page-title"
-          value={draft.title}
-          onChange={(event) => $draft.patch(ctx, { title: event.target.value })}
-          aria-label={t(m['editor.title-label'])}
-          className="mb-2 w-full rounded-lg border bg-fd-card px-3 py-2 text-[1.75em]
-          font-semibold leading-tight outline-none focus-visible:ring-2 focus-visible:ring-fd-ring"
+
+      <article id="nd-page" className="wiki-article">
+        <WikiBreadcrumbs
+          title={title}
+          server={server}
+          serverName={serverName}
+          sectionName={sectionName}
+          locale={locale}
         />
-      ) : (
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <DocsTitle>
-            <span className="inline-flex items-center gap-2.5">
-              {icon ? <span className="shrink-0 text-fd-primary">{icon}</span> : null}
-              {title}
-            </span>
-          </DocsTitle>
-          {canEdit ? (
-            <div className="flex shrink-0 items-center gap-1.5">
-              <button
-                type="button"
-                data-testid="history-page"
-                onClick={openHistory}
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5
-              py-1.5 text-xs font-medium text-fd-muted-foreground transition-colors hover:bg-fd-accent hover:text-fd-accent-foreground"
-              >
-                <IconHistory size={14} stroke={1.75} aria-hidden />
-                {t(m['editor.history'])}
-              </button>
-              <button
-                type="button"
-                data-testid="edit-page"
-                onClick={startEdit}
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5
-              py-1.5 text-xs font-medium text-fd-muted-foreground transition-colors hover:bg-fd-accent hover:text-fd-accent-foreground"
-              >
-                <IconPencil size={14} stroke={1.75} aria-hidden />
-                {t(m['editor.edit'])}
-              </button>
-            </div>
-          ) : null}
-        </div>
-      )}
-      {editing ? (
-        <input
-          data-testid="page-description"
-          value={draft.description}
-          onChange={(event) => $draft.patch(ctx, { description: event.target.value })}
-          aria-label={t(m['editor.description-label'])}
-          placeholder={t(m['editor.description-placeholder'])}
-          className="mb-4 w-full rounded-lg border bg-fd-card px-3
-          py-2 text-sm text-fd-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-fd-ring"
-        />
-      ) : description && (
-        <DocsDescription className="mb-0">{description}</DocsDescription>
-      )}
-      {!editing && translationStale && locale !== 'ru' ? (
-        <p
-          data-testid="translation-stale"
-          className="mt-4 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-600 dark:text-amber-400"
-        >
-          {t(m['translation.stale'])}
-        </p>
-      ) : null}
-      {editing ? (
-        <div className="mt-4 flex flex-col gap-3">
-          {locale !== 'ru' && (
-            <p className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-600 dark:text-amber-400">
-              {t(m['editor.source-locale'])}
-            </p>
-          )}
-          <div className="sticky top-20 z-10 flex flex-wrap items-center gap-1 rounded-lg border bg-fd-card/95 p-1.5 backdrop-blur">
-            <ToolButton
-              label={t(m['editor.undo'])}
-              disabled={!editor?.can().chain().focus().undo().run()}
-              onClick={() => editor?.chain().focus().undo().run()}
-            >
-              <IconArrowBackUp />
-            </ToolButton>
-            <ToolButton
-              label={t(m['editor.redo'])}
-              disabled={!editor?.can().chain().focus().redo().run()}
-              onClick={() => editor?.chain().focus().redo().run()}
-            >
-              <IconArrowForwardUp />
-            </ToolButton>
-            <Divider />
-            <ToolButton
-              label={t(m['editor.bold'])}
-              active={editor?.isActive('bold') ?? false}
-              onClick={() => editor?.chain().focus().toggleBold().run()}
-            >
-              <IconBold />
-            </ToolButton>
-            <ToolButton
-              label={t(m['editor.italic'])}
-              active={editor?.isActive('italic') ?? false}
-              onClick={() => editor?.chain().focus().toggleItalic().run()}
-            >
-              <IconItalic />
-            </ToolButton>
-            <ToolButton
-              label={t(m['editor.strike'])}
-              active={editor?.isActive('strike') ?? false}
-              onClick={() => editor?.chain().focus().toggleStrike().run()}
-            >
-              <IconStrikethrough />
-            </ToolButton>
-            <ToolButton
-              label={t(m['editor.code'])}
-              active={editor?.isActive('code') ?? false}
-              onClick={() => editor?.chain().focus().toggleCode().run()}
-            >
-              <IconCode />
-            </ToolButton>
-            <Divider />
-            <ToolButton
-              label={t(m['editor.h2'])}
-              active={editor?.isActive('heading', { level: 2 }) ?? false}
-              onClick={() => editor?.chain().focus().toggleHeading({ level: 2 }).run()}
-            >
-              <IconH2 />
-            </ToolButton>
-            <ToolButton
-              label={t(m['editor.h3'])}
-              active={editor?.isActive('heading', { level: 3 }) ?? false}
-              onClick={() => editor?.chain().focus().toggleHeading({ level: 3 }).run()}
-            >
-              <IconH3 />
-            </ToolButton>
-            <ToolButton
-              label={t(m['editor.bullet-list'])}
-              active={editor?.isActive('bulletList') ?? false}
-              onClick={() => editor?.chain().focus().toggleBulletList().run()}
-            >
-              <IconList />
-            </ToolButton>
-            <ToolButton
-              label={t(m['editor.ordered-list'])}
-              active={editor?.isActive('orderedList') ?? false}
-              onClick={() => editor?.chain().focus().toggleOrderedList().run()}
-            >
-              <IconListNumbers />
-            </ToolButton>
-            <ToolButton
-              label={t(m['editor.quote'])}
-              active={editor?.isActive('blockquote') ?? false}
-              onClick={() => editor?.chain().focus().toggleBlockquote().run()}
-            >
-              <IconBlockquote />
-            </ToolButton>
-            <Divider />
-            <ToolButton
-              label={t(m['editor.link'])}
-              active={editor?.isActive('link') ?? false}
-              onClick={setLink}
-            >
-              <IconLink />
-            </ToolButton>
-            <ToolButton label={t(m['editor.image'])} onClick={() => fileInput.current?.click()}>
-              <IconPhotoPlus />
-            </ToolButton>
-            <ToolButton
-              label={t(m['editor.table'])}
-              active={editor?.isActive('table') ?? false}
-              onClick={() =>
-                editor?.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()
-              }
-            >
-              <IconTable />
-            </ToolButton>
-            <ToolButton
-              label={t(m['editor.table-remove'])}
-              disabled={!(editor?.isActive('table') ?? false)}
-              onClick={() => editor?.chain().focus().deleteTable().run()}
-            >
-              <IconTrash />
-            </ToolButton>
+
+        {editing ? (
+          <>
             <input
-              ref={fileInput}
-              type="file"
-              accept="image/png,image/jpeg,image/webp,image/gif"
-              className="hidden"
-              onChange={(event) => {
-                const file = event.target.files?.[0];
-                event.target.value = '';
-                if (file) void insertImage(file);
-              }}
+              data-testid="page-title"
+              value={draft.title}
+              onChange={(event) => $draft.patch(ctx, { title: event.target.value })}
+              aria-label={t(m['editor.title-label'])}
+              className="wiki-edit-title"
             />
-          </div>
-          <div data-testid="editor-content" className="rounded-lg border bg-fd-card px-4 py-3">
-            <EditorContent editor={editor} />
-          </div>
-          <div className="flex flex-wrap items-center justify-end gap-2">
-            {saveState.error &&  (
-              <span className="mr-auto text-xs text-red-500">{errorText[saveState.error]}</span>
-            )}
-            <span className="mr-auto text-xs text-fd-muted-foreground">{t(m['editor.hint'])}</span>
-            <button
-              type="button"
-              data-testid="cancel-edit"
-              onClick={cancelEdit}
-              className="inline-flex items-center gap-1.5 rounded-lg
-              border px-3 py-2 text-sm font-medium transition-colors hover:bg-fd-accent"
-            >
-              <IconX size={16} stroke={1.75} aria-hidden />
-              {t(m['editor.cancel'])}
-            </button>
-            <button
-              type="button"
-              data-testid="save-page"
-              onClick={() =>
-                $draft.save(ctx, { html: editor?.getHTML() ?? editSource.html, onSaved: () => router.refresh() })
-              }
-              disabled={saveState.status === 'saving'}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-fd-primary
-              px-4 py-2 text-sm font-medium text-fd-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
-            >
-              {saveState.status === 'saving' ? (
-                <IconDeviceFloppy size={16} stroke={1.75} aria-hidden />
-              ) : (
-                <IconCheck size={16} stroke={1.75} aria-hidden />
+            <input
+              data-testid="page-description"
+              value={draft.description}
+              onChange={(event) => $draft.patch(ctx, { description: event.target.value })}
+              aria-label={t(m['editor.description-label'])}
+              placeholder={t(m['editor.description-placeholder'])}
+              className="wiki-edit-description"
+            />
+            {translationStale && locale !== 'ru' ? (
+              <p data-testid="translation-stale" className="wiki-notice wiki-notice-warning">
+                {t(m['translation.stale'])}
+              </p>
+            ) : null}
+            <div className="mt-4 flex flex-col gap-3">
+              {locale !== 'ru' && (
+                <p className="wiki-notice wiki-notice-warning">{t(m['editor.source-locale'])}</p>
               )}
-              {saveState.status === 'saving' ? t(m['editor.saving']) : t(m['editor.save'])}
-            </button>
-          </div>
-        </div>
-      ) : (
-        <>
-          <div className="mt-4 flex flex-row flex-wrap items-center gap-2 border-b pb-6">
-            <MarkdownCopyButton markdownUrl={markdownUrl} />
-          </div>
-          <DocsBody>
-            <ArticleHtml html={html} />
-          </DocsBody>
-        </>
-      )}
+              <div className="wiki-editor-toolbar">
+                <ToolButton
+                  label={t(m['editor.undo'])}
+                  disabled={!editor?.can().chain().focus().undo().run()}
+                  onClick={() => editor?.chain().focus().undo().run()}
+                >
+                  <Icon name="sprite:arrow-back-up" />
+                </ToolButton>
+                <ToolButton
+                  label={t(m['editor.redo'])}
+                  disabled={!editor?.can().chain().focus().redo().run()}
+                  onClick={() => editor?.chain().focus().redo().run()}
+                >
+                  <Icon name="sprite:arrow-forward-up" />
+                </ToolButton>
+                <Divider />
+                <ToolButton
+                  label={t(m['editor.bold'])}
+                  active={editor?.isActive('bold') ?? false}
+                  onClick={() => editor?.chain().focus().toggleBold().run()}
+                >
+                  <Icon name="sprite:bold" />
+                </ToolButton>
+                <ToolButton
+                  label={t(m['editor.italic'])}
+                  active={editor?.isActive('italic') ?? false}
+                  onClick={() => editor?.chain().focus().toggleItalic().run()}
+                >
+                  <Icon name="sprite:italic" />
+                </ToolButton>
+                <ToolButton
+                  label={t(m['editor.strike'])}
+                  active={editor?.isActive('strike') ?? false}
+                  onClick={() => editor?.chain().focus().toggleStrike().run()}
+                >
+                  <Icon name="sprite:strikethrough" />
+                </ToolButton>
+                <ToolButton
+                  label={t(m['editor.code'])}
+                  active={editor?.isActive('code') ?? false}
+                  onClick={() => editor?.chain().focus().toggleCode().run()}
+                >
+                  <Icon name="sprite:code" />
+                </ToolButton>
+                <Divider />
+                <ToolButton
+                  label={t(m['editor.h2'])}
+                  active={editor?.isActive('heading', { level: 2 }) ?? false}
+                  onClick={() => editor?.chain().focus().toggleHeading({ level: 2 }).run()}
+                >
+                  <Icon name="sprite:h-2" />
+                </ToolButton>
+                <ToolButton
+                  label={t(m['editor.h3'])}
+                  active={editor?.isActive('heading', { level: 3 }) ?? false}
+                  onClick={() => editor?.chain().focus().toggleHeading({ level: 3 }).run()}
+                >
+                  <Icon name="sprite:h-3" />
+                </ToolButton>
+                <ToolButton
+                  label={t(m['editor.bullet-list'])}
+                  active={editor?.isActive('bulletList') ?? false}
+                  onClick={() => editor?.chain().focus().toggleBulletList().run()}
+                >
+                  <Icon name="sprite:list" />
+                </ToolButton>
+                <ToolButton
+                  label={t(m['editor.ordered-list'])}
+                  active={editor?.isActive('orderedList') ?? false}
+                  onClick={() => editor?.chain().focus().toggleOrderedList().run()}
+                >
+                  <Icon name="sprite:list-numbers" />
+                </ToolButton>
+                <ToolButton
+                  label={t(m['editor.quote'])}
+                  active={editor?.isActive('blockquote') ?? false}
+                  onClick={() => editor?.chain().focus().toggleBlockquote().run()}
+                >
+                  <Icon name="sprite:blockquote" />
+                </ToolButton>
+                <Divider />
+                <ToolButton
+                  label={t(m['editor.link'])}
+                  active={editor?.isActive('link') ?? false}
+                  onClick={setLink}
+                >
+                  <Icon name="sprite:link" />
+                </ToolButton>
+                <ToolButton
+                  label={t(m['editor.image'])}
+                  onClick={() => fileInput.current?.click()}
+                >
+                  <Icon name="sprite:photo-plus" />
+                </ToolButton>
+                <ToolButton
+                  label={t(m['editor.table'])}
+                  active={editor?.isActive('table') ?? false}
+                  onClick={() =>
+                    editor
+                      ?.chain()
+                      .focus()
+                      .insertTable({ rows: 3, cols: 3, withHeaderRow: true })
+                      .run()
+                  }
+                >
+                  <Icon name="sprite:table" />
+                </ToolButton>
+                <ToolButton
+                  label={t(m['editor.table-remove'])}
+                  disabled={!(editor?.isActive('table') ?? false)}
+                  onClick={() => editor?.chain().focus().deleteTable().run()}
+                >
+                  <Icon name="sprite:trash" />
+                </ToolButton>
+                <input
+                  ref={fileInput}
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp,image/gif"
+                  className="hidden"
+                  onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    event.target.value = '';
+                    if (file) void insertImage(file);
+                  }}
+                />
+              </div>
+              <div data-testid="editor-content" className="wiki-editor-surface">
+                <EditorContent editor={editor} />
+              </div>
+              <div className="wiki-editor-actions">
+                {saveState.error && (
+                  <span className="wiki-editor-error">{errorText[saveState.error]}</span>
+                )}
+                <span className="wiki-editor-hint">{t(m['editor.hint'])}</span>
+                <button
+                  type="button"
+                  data-testid="cancel-edit"
+                  onClick={cancelEdit}
+                  className="wiki-btn wiki-btn-secondary"
+                >
+                  {t(m['editor.cancel'])}
+                </button>
+                <button
+                  type="button"
+                  data-testid="save-page"
+                  onClick={() =>
+                    $draft.save(ctx, {
+                      html: editor?.getHTML() ?? editSource.html,
+                      onSaved: () => {
+                        void router.invalidate();
+                      },
+                    })
+                  }
+                  disabled={saveState.status === 'saving'}
+                  className="wiki-btn wiki-btn-primary"
+                >
+                  {saveState.status === 'saving' ? t(m['editor.saving']) : t(m['editor.save'])}
+                </button>
+              </div>
+            </div>
+          </>
+        ) : (
+          <>
+            <h1 className="wiki-title">{title}</h1>
+            {description ? <p className="wiki-lead">{description}</p> : null}
+            <div className="wiki-article-bar">
+              <div className="wiki-meta">
+                <span className="wiki-meta-server">
+                  {serverIcon(serverImage)}
+                  <span>{serverName}</span>
+                </span>
+                <span className="wiki-dot">·</span>
+                <span>
+                  {t(m['article.updated'])} {formatDate(updatedAt, locale)}
+                </span>
+                <span className="wiki-dot">·</span>
+                <span>
+                  {readingMinutes} {t(m['article.reading-time'])}
+                </span>
+              </div>
+              <div className="wiki-actions">
+                {canEdit ? (
+                  <>
+                    <button
+                      type="button"
+                      data-testid="edit-page"
+                      onClick={startEdit}
+                      className="wiki-btn wiki-btn-primary"
+                    >
+                      {t(m['editor.edit'])}
+                    </button>
+                    <button
+                      type="button"
+                      data-testid="history-page"
+                      onClick={openHistory}
+                      className="wiki-btn wiki-btn-subtle"
+                    >
+                      {t(m['editor.history'])}
+                    </button>
+                  </>
+                ) : null}
+                <button
+                  type="button"
+                  className="wiki-btn wiki-btn-subtle"
+                  onClick={() => void copyMarkdown()}
+                >
+                  {t(m['article.markdown'])}
+                </button>
+              </div>
+            </div>
+            {translationStale && locale !== 'ru' ? (
+              <p data-testid="translation-stale" className="wiki-notice wiki-notice-warning">
+                {t(m['translation.stale'])}
+              </p>
+            ) : null}
+            <WikiMobileToc toc={toc} locale={locale} />
+            <div className="wiki-article-body">
+              <ArticleHtml html={html} />
+            </div>
+            {prev || next ? (
+              <div className="wiki-pager">
+                {prev ? (
+                  <a className="wiki-pager-card" href={prev.url}>
+                    <span className="wiki-pager-label">{t(m['article.previous'])}</span>
+                    <span className="wiki-pager-title">{prev.title}</span>
+                  </a>
+                ) : (
+                  <span />
+                )}
+                {next ? (
+                  <a className="wiki-pager-card next" href={next.url}>
+                    <span className="wiki-pager-label">{t(m['article.next'])}</span>
+                    <span className="wiki-pager-title">{next.title}</span>
+                  </a>
+                ) : null}
+              </div>
+            ) : null}
+          </>
+        )}
+      </article>
     </>
   );
-});
+}, 'WikiPage');
 
 function Divider() {
-  return <span className="mx-1 h-5 w-px bg-fd-border" />;
+  return <span className="wiki-editor-divider" />;
 }
 
 function ToolButton({
@@ -484,12 +533,7 @@ function ToolButton({
       disabled={disabled}
       onMouseDown={(event) => event.preventDefault()}
       onClick={onClick}
-      className={cn(
-        `inline-flex size-8 items-center justify-center rounded-md
-        text-fd-muted-foreground transition-colors hover:bg-fd-accent hover:text-fd-accent-foreground disabled:opacity-40`,
-        active && 'bg-fd-accent text-fd-accent-foreground',
-        '[&_svg]:size-4',
-      )}
+      className={cn('wiki-tool-btn', active && 'is-active')}
     >
       {children}
     </button>

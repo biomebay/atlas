@@ -86,7 +86,7 @@ export const $draft = atom<PageDraft | null>(null, 'wikiPage.draft').pipe(
         onFulfill: (ctx, onSaved) => {
           $draft(ctx, null);
           $saveState(ctx, { status: 'idle', error: null });
-          // the title may have changed and it is also shown in the sidebar
+          // the sidebar title may have changed too
           onSaved?.();
         },
         onReject: (ctx, err) => {

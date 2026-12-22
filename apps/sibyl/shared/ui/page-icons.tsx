@@ -1,74 +1,43 @@
-import type { Icon } from '@tabler/icons-react';
-import {
-  IconBriefcase,
-  IconBug,
-  IconCoin,
-  IconDeviceGamepad2,
-  IconDots,
-  IconFileText,
-  IconFlag,
-  IconFolder,
-  IconHome,
-  IconInfoCircle,
-  IconListCheck,
-  IconLock,
-  IconMap,
-  IconPaw,
-  IconRocket,
-  IconShield,
-  IconShirt,
-  IconSparkles,
-  IconStar,
-  IconTool,
-  IconTrain,
-  IconUser,
-  IconUserShield,
-  IconUsersGroup,
-  IconWorld,
-} from '@tabler/icons-react';
+import { Icon, type IconName } from '@/shared/ui/icon';
 
-const PAGE_ICONS: Record<string, Icon> = {
-  '': IconHome,
-  general: IconInfoCircle,
-  armor: IconShield,
-  boosts: IconRocket,
-  economic: IconCoin,
-  jobs: IconBriefcase,
-  regions: IconMap,
-  metro: IconTrain,
-  mobs: IconBug,
-  pets: IconPaw,
-  profile: IconUser,
-  quests: IconListCheck,
-  referals: IconUsersGroup,
-  reputation: IconStar,
-  skills: IconSparkles,
-  skin: IconShirt,
-  reports: IconFlag,
-  safety: IconLock,
-  problems: IconTool,
+const PAGE_ICONS: Record<string, IconName> = {
+  '': 'sprite:home',
+  general: 'sprite:info-circle',
+  armor: 'sprite:shield',
+  boosts: 'sprite:rocket',
+  economic: 'sprite:coin',
+  jobs: 'sprite:briefcase',
+  regions: 'sprite:map',
+  metro: 'sprite:train',
+  mobs: 'sprite:bug',
+  pets: 'sprite:paw',
+  profile: 'sprite:user',
+  quests: 'sprite:list-check',
+  referals: 'sprite:users-group',
+  reputation: 'sprite:star',
+  skills: 'sprite:sparkles',
+  skin: 'sprite:shirt',
+  reports: 'sprite:flag',
+  safety: 'sprite:lock',
+  problems: 'sprite:tool',
 };
 
-const SECTION_ICONS: Record<string, Icon> = {
-  'С чего начать': IconInfoCircle,
-  'Аспекты игры': IconDeviceGamepad2,
-  Аккаунт: IconUserShield,
-  Прочее: IconDots,
+const SECTION_ICONS: Record<string, IconName> = {
+  'С чего начать': 'sprite:info-circle',
+  'Аспекты игры': 'sprite:device-gamepad-2',
+  Аккаунт: 'sprite:user-shield',
+  Прочее: 'sprite:dots',
 };
-
-function render(Component: Icon, size = 16) {
-  return <Component size={size} stroke={1.75} aria-hidden />;
-}
 
 export function pageIcon(slug: string) {
-  return render(PAGE_ICONS[slug] ?? IconFileText);
+  return <Icon name={PAGE_ICONS[slug] ?? 'sprite:file-text'} className="size-4" />;
 }
 
 export function sectionIcon(name?: string) {
-  return render((name && SECTION_ICONS[name]) || IconFolder, 14);
+  return <Icon name={(name && SECTION_ICONS[name]) || 'sprite:folder'} className="size-3.5" />;
 }
 
-/** Server folder: the api image when it has one, otherwise a globe. */
+/** Server folder icon: API image or globe. */
 export function serverIcon(image: string | null) {
   if (image) {
     return (
@@ -82,5 +51,5 @@ export function serverIcon(image: string | null) {
     );
   }
 
-  return render(IconWorld, 16);
+  return <Icon name="sprite:world" className="size-4" />;
 }
