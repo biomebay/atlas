@@ -1,10 +1,6 @@
 import { publicEnv } from '@/lib/env/public';
 
-/**
- * Cookie-authenticated writes must come from the wiki origin. A browser always
- * sends `sec-fetch-site` and `origin` for cross-site requests; a missing origin
- * is a server-to-server call, which still needs a valid session cookie.
- */
+/** Reject cross-site writes; a missing `Origin` is a server-to-server call. */
 export function isSameOrigin(request: Request): boolean {
   const site = request.headers.get('sec-fetch-site');
   if (site && site !== 'same-origin' && site !== 'none') return false;
@@ -17,7 +13,7 @@ export function isSameOrigin(request: Request): boolean {
     try {
       allowed.add(new URL(value).origin);
     } catch {
-      // an invalid site url must not open the check up
+      // ignore an invalid site url
     }
   }
 

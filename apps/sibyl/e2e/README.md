@@ -18,7 +18,7 @@ E2E_DATABASE_URL=postgres://postgres:postgres@127.0.0.1:55432/wiki_e2e \
 
 What happens on start (`e2e/serve.mjs`): the drizzle migrations are applied, `e2e/seed.mjs`
 upserts the fixtures (three pages, one fresh English translation, a translated sidebar group),
-the mock backend listens on `4545` and `next start` serves on `3100`.
+the mock backend listens on `4545` and the built Nitro server serves on `3100`.
 
 The mock answers `/wiki/access` from the `e2e-role` cookie (`editor`, `viewer` or anonymous),
 which is how a test picks the user: `actAs(context, 'editor')` in `e2e/utils.ts`.

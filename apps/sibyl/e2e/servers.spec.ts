@@ -9,12 +9,12 @@ test.describe('servers', () => {
     await expect(page.locator('h1')).toContainText('E2E Обзор');
 
     const sidebar = page.locator('#nd-sidebar');
-    await expect(sidebar).toContainText('Bisquite');
-    await expect(sidebar).toContainText('Muffin');
+    await expect(sidebar).toContainText('Бисквит');
+    await expect(sidebar).toContainText('Маффин');
     await expect(sidebar).toContainText('E2E Броня');
     await expect(sidebar.getByRole('link', { name: 'E2E Броня Маффина' })).toHaveCount(0);
 
-    await sidebar.getByRole('button', { name: /Muffin/ }).click();
+    await sidebar.getByRole('button', { name: /Маффин/ }).click();
     await expect(sidebar.getByRole('link', { name: 'E2E Броня Маффина' })).toBeVisible();
 
     await sidebar.getByRole('link', { name: 'E2E Броня Маффина' }).click();
@@ -26,7 +26,7 @@ test.describe('servers', () => {
     await page.goto('/armor');
     const sidebar = page.locator('#nd-sidebar');
 
-    await sidebar.getByRole('button', { name: /Muffin/ }).click();
+    await sidebar.getByRole('button', { name: /Маффин/ }).click();
     await sidebar.getByRole('link', { name: 'E2E Броня Маффина' }).click();
 
     await expect(page).toHaveURL(/\/muffin\/armor$/);
@@ -73,7 +73,7 @@ test.describe('servers', () => {
       });
 
     try {
-      // muffin loses its only server-scoped page, bisquite keeps the section
+      // muffin loses its only scoped page; bisquite keeps the section
       await client.query(
         `update wiki_pages set section = null
          where server = 'muffin' and slug = 'armor'`,
@@ -82,8 +82,8 @@ test.describe('servers', () => {
 
       await page.goto('/');
       const sidebar = page.locator('#nd-sidebar');
-      await expect(sidebar.getByRole('button', { name: /Bisquite/ })).toBeVisible();
-      await expect(sidebar.getByRole('button', { name: /Muffin/ })).toHaveCount(0);
+      await expect(sidebar.getByRole('button', { name: /Бисквит/ })).toBeVisible();
+      await expect(sidebar.getByRole('button', { name: /Маффин/ })).toHaveCount(0);
       await expect(sidebar.getByRole('link', { name: 'E2E Броня' })).toBeVisible();
     } finally {
       await client.query(
@@ -121,7 +121,7 @@ test.describe('mobile navigation', () => {
     expect((box?.y ?? 0) + (box?.height ?? 0)).toBeGreaterThan(800);
 
     await expect(page.locator('#nd-sidebar-mobile')).toBeHidden();
-    await expect(sheet.getByRole('button', { name: /Bisquite/ })).toBeVisible();
+    await expect(sheet.getByRole('button', { name: /Бисквит/ })).toBeVisible();
     await expect(sheet.getByTestId('theme-toggle')).toBeVisible();
     await expect(sheet.getByTestId('language-menu')).toBeVisible();
   });

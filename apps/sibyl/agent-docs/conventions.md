@@ -30,12 +30,22 @@ refs for DOM only. Below are the wiki naming and model conventions.
   Server props reach the atoms through `*-sync.tsx` components next to it (`ThemeSync`,
   `ServersSync`, `LocaleSync`, `ViewerSync`), never through the provider.
 
-## Next.js
+## TanStack Start
 
-- `app/layout.tsx` and pages that touch the database use `dynamic = 'force-dynamic'`, no caching.
-- Page metadata comes from `generateMetadata` in `app/[[...slug]]/page.tsx`.
-- Route params are a `Promise` in Next 16, they have to be awaited (`PageProps<'/[[...slug]]'>`).
-- Saving an article calls `revalidatePath`, but the UI reloads the page anyway.
+- File routes live in `routes/`; `__root.tsx` renders the document, providers and DocsLayout,
+  `index.tsx` and `$.tsx` load a wiki page, and the remaining files are server routes
+  (`api/$.ts`, `llms*.txt`, `llms.mdx`, `og`, `robots.txt`, `sitemap.xml`).
+- All code is isomorphic by default. Server-only reads and writes stay inside
+  `createServerFn` handlers (`functions/wiki.ts`) or server route handlers
+  (`api.server.ts`); never import database/auth/server env code into route components.
+- Route loaders pass the pathname explicitly to server functions. There is no request header
+  coupling and no React `cache`; caches live in `lib/cache/store.ts` with tags.
+- Page/root head tags come from `lib/seo/metadata.ts` via route `head` functions; do not use
+  framework metadata objects.
+- Client navigation uses `@tanstack/react-router` (`Link`, `useRouterState`, `router.invalidate()`).
+  After saving an article the editor invalidates the router, which re-runs both loaders.
+- Saving an article calls `invalidateTags` and `resetSources()`; the UI reloads through router
+  invalidation.
 
 ## Database
 
@@ -62,21 +72,20 @@ refs for DOM only. Below are the wiki naming and model conventions.
 
 ## Build
 
-Production code: `apps/sibyl` (repo `atlas`). The app runs in standalone mode
-and stores content in PostgreSQL.
+Production code: `apps/sibyl` (repo `atlas`). The app runs as a Nitro node-server bundle
+(`.output/`) and stores content in PostgreSQL.
 
 ```bash
 pnpm --filter sibyl type-check
 ```
 
-`NEXT_PUBLIC_SITE_URL` is a required repo variable baked into the image at
-build time; there is no default. Database and auth settings are read at runtime.
+`VITE_*` URLs are required build-time variables baked into the bundles; server code
+prefers runtime `process.env` overrides when present. Database and auth settings are read at runtime.
 `NODE_AUTH_TOKEN` is optional and is mounted as a BuildKit secret for private
 packages.
 
-The app lives in the pnpm workspace, so the build context is the repository root and
-`next.config.mjs` sets `outputFileTracingRoot` to it. Dependencies come from the root
-`pnpm-lock.yaml`. The root `biome.json` excludes `apps/sibyl` and there is no local config,
+The app lives in the pnpm workspace, so the build context is the repository root;
+Vite/Nitro resolve dependencies from the root `pnpm-lock.yaml` and emit `.output/`. The root `biome.json` excludes `apps/sibyl` and there is no local config,
 so `pnpm lint` in the app runs Biome over zero files and reports nothing.
 
 Everything host-side - service and container names, ports, routes, rollout and
@@ -89,7 +98,7 @@ Notes:
 
 ## Checks
 
-- `pnpm --filter sibyl type-check` - `next typegen` + `tsc --noEmit`.
+- `pnpm --filter sibyl type-check` - generates Paraglide/icons then runs `tsc --noEmit`.
 - `pnpm --filter sibyl test:e2e` - Playwright against a production build; see `e2e/README.md`.
   It needs a throwaway PostgreSQL (`E2E_DATABASE_URL`, the script refuses a URL without `e2e`
   in it) and runs its own mock backend, so the real API and session cookies are never touched.

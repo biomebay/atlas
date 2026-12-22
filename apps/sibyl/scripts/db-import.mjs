@@ -1,13 +1,5 @@
 #!/usr/bin/env node
-/**
- * Import content into PostgreSQL.
- *
- *   pnpm db:import          # from content/docs/*.mdx, otherwise from content/seed.json
- *   pnpm db:import --force  # also overwrites pages edited in the editor
- *
- * content/docs exists only for the one-off migration of old MDX. The main sources are
- * content/seed.json (a database snapshot) and the backend sync (`pnpm sync:wiki`).
- */
+/** Import `content/seed.json` (or legacy `content/docs/*.mdx`) into PostgreSQL; `--force` overwrites editor pages. */
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { marked } from 'marked';

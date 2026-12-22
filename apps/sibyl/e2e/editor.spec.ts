@@ -14,6 +14,43 @@ test.describe('editor access', () => {
     expect(response.status()).toBe(403);
   });
 
+  test('loads the fallback head from the configured volume host', async ({ context, page }) => {
+    await actAs(context, 'viewer');
+    await page.route('https://volume.example.test/static/fallback/steve_head.png', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'image/svg+xml',
+        body: '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>',
+      }),
+    );
+    await page.goto('/armor');
+
+    await expect(page.getByTestId('user-menu').locator('img')).toHaveAttribute(
+      'src',
+      'https://volume.example.test/static/fallback/steve_head.png',
+    );
+  });
+
+  test('falls back to the volume head when the skin fails to load', async ({ context, page }) => {
+    await actAs(context, 'editor');
+    await page.route('https://volume.example.test/avatars/**', (route) =>
+      route.fulfill({ status: 404, body: '' }),
+    );
+    await page.route('https://volume.example.test/static/fallback/steve_head.png', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'image/svg+xml',
+        body: '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>',
+      }),
+    );
+    await page.goto('/armor');
+
+    await expect(page.getByTestId('user-menu').locator('img')).toHaveAttribute(
+      'src',
+      'https://volume.example.test/static/fallback/steve_head.png',
+    );
+  });
+
   test('shows the badge but not the editor chip for a reader', async ({ context, page }) => {
     await actAs(context, 'viewer');
     await page.goto('/armor');
@@ -55,7 +92,7 @@ test.describe('editor access', () => {
       }
     }
 
-    // restore the fixture title, so the page tests keep their expectation
+    // restore fixture
     await page.goto('/armor');
     await page.getByTestId('edit-page').click();
     await page.getByTestId('page-title').fill('E2E Броня');
@@ -97,7 +134,7 @@ test.describe('editor access', () => {
     await expect(page.getByTestId('page-title')).toHaveValue('E2E Броня история');
     await page.getByTestId('cancel-edit').click();
 
-    // restore the fixture title for the following tests
+    // restore fixture
     await page.getByTestId('edit-page').click();
     await page.getByTestId('page-title').fill('E2E Броня');
     await Promise.all([
@@ -134,11 +171,11 @@ test.describe('editor access', () => {
       }
     }
 
-    // the default server keeps its own article
+    // default server keeps its own article
     await page.goto('/armor');
     await expect(page.locator('h1')).toContainText('E2E Броня');
 
-    // restore the fixture title for the next run
+    // restore fixture
     await page.goto('/muffin/armor');
     await page.getByTestId('edit-page').click();
     await page.getByTestId('page-title').fill('E2E Броня Маффина');

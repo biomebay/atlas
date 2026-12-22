@@ -10,6 +10,8 @@ test.describe('locale', () => {
     await page.goto('/armor');
     await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
     await expect(page.locator('h1')).toContainText('E2E Броня');
+    await expect(page.locator('#nd-sidebar')).toContainText('Бисквит');
+    await expect(page.locator('#nd-sidebar')).toContainText('Маффин');
   });
 
   test('serves the fresh translation for the English cookie', async ({ page, context }) => {
@@ -19,6 +21,8 @@ test.describe('locale', () => {
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page.locator('h1')).toContainText('E2E Armour');
     await expect(page.getByText('Game aspects').first()).toBeVisible();
+    await expect(page.locator('#nd-sidebar')).toContainText('Bisquite');
+    await expect(page.locator('#nd-sidebar')).toContainText('Muffin');
   });
 
   test('switches the language from the header flag', async ({ page }) => {
@@ -45,7 +49,7 @@ test.describe('stale translation', () => {
       });
 
     try {
-      // mark the source as changed without touching the stored translation
+      // mark source stale without touching the translation
       await client.query(
         `update wiki_pages set content_hash = 'stale' || content_hash
          where server = 'bisquite' and slug = 'armor'`,

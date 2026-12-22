@@ -1,13 +1,7 @@
 #!/usr/bin/env node
 /**
- * Fills `wiki_page_translations` with machine translations of the Russian pages.
- *
- *   DATABASE_URL=... node scripts/translate-content.mjs [--server bisquite] [--slug armor] [--force]
- *
- * The provider is MyMemory: free, no key, but it caps a request at 500 bytes, so
- * every text node of the article HTML is translated separately and the markup is
- * reassembled as is. Existing translations are skipped unless the russian page
- * changed (source hash) or `--force` is passed.
+ * Fill `wiki_page_translations` via MyMemory (500-byte limit per request, so text
+ * nodes are translated separately). `node scripts/translate-content.mjs [--force]`.
  */
 import crypto from 'node:crypto';
 import pg from 'pg';

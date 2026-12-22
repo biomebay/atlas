@@ -26,15 +26,8 @@ const tsvector = customType<{ data: string }>({
 });
 
 /**
- * Wiki content, one page per server. Tables are prefixed with `wiki_` so the
- * database can be shared with other Biomebay services. Migrations live in
- * `drizzle/` and are applied by `lib/db/index.ts` on start, so this file is the
- * single source of truth.
- *
- * The default server is repeated as a literal here and in the scripts: this file
- * is loaded by Node directly (type stripping), which does not resolve extensionless
- * relative imports. `lib/content/default-server.ts` is the app-side source and must
- * keep the same value (`bisquite`).
+ * Wiki content, one page per server. This file is loaded directly by Node scripts,
+ * so `bisquite` is repeated instead of imported from `lib/content/default-server.ts`.
  */
 export const wikiPages = pgTable(
   'wiki_pages',
@@ -45,9 +38,9 @@ export const wikiPages = pgTable(
     description: text('description').notNull().default(''),
     html: text('html').notNull().default(''),
     markdown: text('markdown').notNull().default(''),
-    /** sha256 of title/description/html at write time, marks translations stale. */
+    /** Source hash at write time; translation staleness check. */
     contentHash: text('content_hash').notNull().default(''),
-    /** Optimistic concurrency: the editor sends the version it started from. */
+    /** Optimistic concurrency version. */
     version: integer('version').notNull().default(1),
     section: text('section'),
     position: integer('position').notNull().default(0),
@@ -72,10 +65,7 @@ export const wikiImages = pgTable('wiki_images', {
   data: bytea('data').notNull(),
 });
 
-/**
- * Editor history: one snapshot per save, newest first. Sync and seed imports do
- * not create revisions; the table is trimmed to the latest 50 rows per page.
- */
+/** Editor revisions: one per save, trimmed to the latest 50 per page. */
 export const wikiPageRevisions = pgTable(
   'wiki_page_revisions',
   {
@@ -100,7 +90,7 @@ export const wikiPageRevisions = pgTable(
   ],
 );
 
-/** Old slugs keep working after a rename: the page route answers with a 308. */
+/** Old slug redirects (308) after a rename. */
 export const wikiPageRedirects = pgTable(
   'wiki_page_redirects',
   {
@@ -117,10 +107,7 @@ export type WikiPageInsert = typeof wikiPages.$inferInsert;
 export type WikiPageRevision = typeof wikiPageRevisions.$inferSelect;
 export type WikiImage = typeof wikiImages.$inferSelect;
 
-/**
- * Machine translations of a page, one row per locale. The Russian page stays the
- * source of truth; `source_hash` marks a translation as stale after an edit.
- */
+/** Machine translations; `source_hash` marks a translation stale after an edit. */
 export const wikiPageTranslations = pgTable(
   'wiki_page_translations',
   {
@@ -148,7 +135,7 @@ export const wikiPageTranslations = pgTable(
 
 export type WikiPageTranslation = typeof wikiPageTranslations.$inferSelect;
 
-/** Sidebar group names translated once per server and locale. */
+/** Translated sidebar group names. */
 export const wikiSectionTranslations = pgTable(
   'wiki_section_translations',
   {

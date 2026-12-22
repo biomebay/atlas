@@ -1,18 +1,7 @@
 #!/usr/bin/env node
 /**
- * Sync of the Biomebay wiki with the backend.
- *
- *   pnpm sync:wiki
- *   pnpm sync:wiki --force          # also overwrite pages edited in the editor
- *   pnpm sync:wiki --server muffin  # write into the muffin page tree (bisquite by default)
- *   WIKI_API_URL=https://api.example.test pnpm sync:wiki
- *
- * The script pulls /wiki/categories and /wiki/category/{slug}, converts TipTap JSON
- * into HTML/markdown and writes pages straight into PostgreSQL. Pages saved by the
- * editor are left alone unless `--force` is passed. Images stay in the
- * public bucket: local editor URLs and optional legacy hosts are normalised to
- * NEXT_PUBLIC_VOLUME_URL and the skipped nodes are listed in
- * content/wiki-sync-report.json.
+ * Pull wiki categories from the backend into PostgreSQL:
+ * `pnpm sync:wiki [--force] [--server muffin]`. Editor pages are kept unless `--force`.
  */
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -26,8 +15,8 @@ import { DEFAULT_SERVER, openDb, upsertPage } from './lib/db.mjs';
 const apiUrl = (process.env.WIKI_API_URL ?? '').trim();
 if (!apiUrl) throw new Error('WIKI_API_URL is required');
 const API = apiUrl.replace(/\/+$/, '');
-const volumeUrl = (process.env.NEXT_PUBLIC_VOLUME_URL ?? '').trim();
-if (!volumeUrl) throw new Error('NEXT_PUBLIC_VOLUME_URL is required');
+const volumeUrl = (process.env.VITE_VOLUME_URL ?? '').trim();
+if (!volumeUrl) throw new Error('VITE_VOLUME_URL is required');
 const VOLUME_URL = volumeUrl.replace(/\/+$/, '');
 const VOLUME_HOST = new URL(VOLUME_URL).host;
 const LEGACY_VOLUME_HOSTS = (process.env.WIKI_LEGACY_VOLUME_HOSTS ?? '')
@@ -478,11 +467,7 @@ async function main() {
   console.log(`Отчёт: ${path.relative(ROOT, REPORT_FILE)}`);
 }
 
-/**
- * The app caches pages and the sidebar across requests. Sync writes to PostgreSQL
- * directly, so it asks the running app to drop those caches. Optional: without
- * the URL and token the caches expire on their own within an hour.
- */
+/** Optional: ask the running app to drop its caches when URL and token are set. */
 async function revalidate() {
   const url = process.env.WIKI_REVALIDATE_URL;
   const token = process.env.WIKI_REVALIDATE_TOKEN;

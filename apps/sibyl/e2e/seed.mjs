@@ -1,11 +1,7 @@
 import { createHash } from 'node:crypto';
 import pg from 'pg';
 
-/**
- * Fixtures for e2e: a couple of pages in the shape the app stores them, one page with a
- * fresh English translation. Every row is upserted, so the seed can run on a dirty e2e
- * database and a stale fixture never breaks the run.
- */
+/** E2E fixtures: upserted pages plus one fresh English translation. */
 const connectionString = process.env.DATABASE_URL;
 if (!connectionString) throw new Error('DATABASE_URL is required');
 if (!/e2e/i.test(connectionString)) {
@@ -93,7 +89,7 @@ try {
     );
   }
 
-  // the armor page has a fresh English translation, the rest stays Russian
+  // armor has a fresh English translation
   const armor = PAGES.find((page) => page.slug === 'armor');
   await client.query(
     `insert into wiki_page_translations (server, slug, locale, title, description, html, source_hash, translated_at)

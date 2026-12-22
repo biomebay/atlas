@@ -1,26 +1,29 @@
 /**
- * The server the wiki belongs to by default. Its pages keep the short URLs
- * (`/armor`), every other server lives under a prefix (`/muffin/armor`).
- *
- * Kept in its own module: the schema, the client switcher and the scripts import
- * it, and they must not pull the api client or the server environment with it.
+ * Default wiki server: short URLs (`/armor`), other servers live under a prefix
+ * (`/muffin/armor`). Standalone so scripts and clients do not pull server code.
  */
 export const DEFAULT_SERVER = 'bisquite';
 
 export type Server = {
-  /** key used in URLs and in the `server` column */
   id: string;
-  /** human readable name from the api */
+  /** Cyrillic display name from `/server/status`. */
   name: string;
-  /** link to the server map, when the api knows one */
+  /** English display name from `/server/status`. */
+  nameEn: string;
   mapUrl: string | null;
   image: string | null;
 };
 
-/**
- * Splits route segments into the server and the page slug. `/muffin/armor` is
- * armor on muffin, `/armor` is armor on the default server.
- */
+/** Display name for the reading locale. */
+export function serverDisplayName(
+  server: Pick<Server, 'id' | 'name' | 'nameEn'>,
+  locale?: string,
+): string {
+  if (locale === 'en') return server.nameEn || server.name || server.id;
+  return server.name || server.nameEn || server.id;
+}
+
+/** Split route segments into `server` and `slug`; `/armor` belongs to the default server. */
 export function resolveRoute(
   segments: string[],
   servers: readonly Pick<Server, 'id'>[],
@@ -33,7 +36,7 @@ export function resolveRoute(
   return { server: DEFAULT_SERVER, slug: segments.join('/') };
 }
 
-/** Public URL of a page: the default server has no prefix. */
+/** Public URL of a page; the default server has no prefix. */
 export function pageUrl(server: string, slug: string): string {
   const path = slug ? `/${slug}` : '';
   return server === DEFAULT_SERVER ? path || '/' : `/${server}${path}`;

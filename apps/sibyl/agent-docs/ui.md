@@ -2,16 +2,16 @@
 
 ## Palette and fonts
 
-`app/global.css` starts with three imports: `tailwindcss`, `fumadocs-ui/css/neutral.css`,
+`global.css` starts with three imports: `tailwindcss`, `fumadocs-ui/css/neutral.css`,
 `fumadocs-ui/css/preset.css`. Then `:root` and `.dark` override the Fumadocs variables
 (`--color-fd-*`): the light theme is a white background with green `#0d9373`; the dark one uses
 `#0a0d0d` background and `#4ade80` accent. The dark sidebar is adjusted separately
 (`.dark #nd-sidebar`).
 
 The project name font is `PIXY` (`@font-face` from `/fonts/PIXY.ttf`), all other text is
-`Golos Text` via `next/font/google` in `app/layout.tsx` - the same family minotaur uses. The
-variable is `--font-golos`, `@theme` maps it to `--font-sans`, so Fumadocs and Tailwind text use it
-too.
+`Golos Text` from `@fontsource-variable/golos-text`, imported in `routes/__root.tsx` - the
+same family minotaur uses. `@theme` maps `"Golos Text Variable"` to `--font-sans`, so Fumadocs and
+Tailwind text use it too.
 
 ## Header
 
@@ -62,7 +62,7 @@ on the light and on the dark theme.
 One scale for the whole app: mid-sized surfaces (`cards`, `search`, `menus`, `drawer`, `footer
 icons`) use `rounded-lg` (8px), small controls (`buttons`, `chips`, `flags`) use `rounded-md`
 (6px), nothing is a pill. Fumadocs ships `rounded-xl` on the header search trigger, dialogs and code
-blocks and a `rounded-full` in one header button - `app/global.css` overrides those to `lg`.
+blocks and a `rounded-full` in one header button - `global.css` overrides those to `lg`.
 
 ## Favicons
 
@@ -70,12 +70,12 @@ The same set as on `app.fasberry.fun`, stored in `public/`:
 `favicon.ico`, `favicon.svg`, `favicon-96x96.png`, `apple-touch-icon.png`, `site.webmanifest`,
 `web-app-manifest-192x192.png`, `web-app-manifest-512x512.png`.
 
-Wired up in `metadata` (`app/layout.tsx`): `icons.icon` (ico + 96 png + svg),
-`icons.shortcut`, `icons.apple`, `manifest`, `appleWebApp.title = 'Biomebay'`.
+Wired up in `rootHead` (`lib/seo/metadata.ts`) and rendered by the root route: icon links
+(ico + 96 png + svg), shortcut, apple touch icon, manifest and apple web app title `Biomebay`.
 
 ## Theme switch
 
-The theme is custom, Fumadocs is disabled: `<RootProvider theme={{ enabled: false }}>`. The
+The theme is custom, Fumadocs is disabled: `<RootProvider theme={{ enabled: false }}>` from `fumadocs-ui/provider/tanstack`. The
 `light`/`dark` class is rendered by the server on `<html>`: `lib/theme.ts` reads the `theme`
 cookie (dark by default) and the layout puts it into `className` and `color-scheme`. No script
 runs before paint, and the switch writes the same cookie. The model is

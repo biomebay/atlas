@@ -27,10 +27,7 @@ function parseAttrs(raw) {
   return attrs;
 }
 
-/**
- * Wiki MDX components -> plain HTML the editor understands:
- * <WikiImage /> becomes <img>, <Cards><Card /></Cards> becomes a list of links.
- */
+/** Convert legacy wiki MDX components to plain HTML. */
 export function jsxToHtml(html) {
   return html
     .replace(/<WikiImage\b([^>]*?)\/>/g, (_, raw) => {

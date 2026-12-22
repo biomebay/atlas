@@ -1,14 +1,7 @@
 #!/usr/bin/env node
 /**
- * Rename a page and keep the old URL alive.
- *
- *   pnpm rename:page --from old/slug --to new/slug
- *   pnpm rename:page --server muffin --from armor --to gear
- *
- * Translations and editor revisions move with the page; the old slug is stored
- * as a redirect and the page route answers 308. Like `sync:wiki`, the script
- * asks the running app to drop its caches when WIKI_REVALIDATE_URL and
- * WIKI_REVALIDATE_TOKEN are set.
+ * Rename a page, keeping the old slug as a 308 redirect and moving translations/revisions:
+ * `pnpm rename:page --from old --to new [--server muffin]`.
  */
 import { sql } from 'drizzle-orm';
 import { openDb } from './lib/db.mjs';

@@ -1,11 +1,22 @@
-import { headers } from 'next/headers';
-import { unstable_cache } from 'next/cache';
-import { cache } from 'react';
+import { getRequestHeaders } from '@tanstack/react-start/server';
+import { cached } from '@/lib/cache/store';
 import { getServerEnv } from '@/lib/env/server';
 import { http } from '@/lib/utils/http';
-import { AVATAR_FALLBACK } from '@repo/ui';
+import { buildVolumeUrl } from '@/lib/volume';
 
-export type Viewer = { nickname: string; canEdit: boolean; avatar: string | null };
+/** Fallback head built against the configured volume host. */
+const FALLBACK_AVATAR = (() => {
+  const url = buildVolumeUrl('static/fallback/steve_head.png');
+  if (!url) throw new Error('VITE_VOLUME_URL must point to the public volume');
+  return url;
+})();
+
+export type Viewer = {
+  nickname: string;
+  canEdit: boolean;
+  avatar: string | null;
+  avatarFallback: string;
+};
 
 type AccessPayload = {
   id?: string | number | null;
@@ -19,16 +30,8 @@ type AccessPayload = {
 
 type Access = { nickname: string; canEdit: boolean };
 
-/**
- * The backend answers from the cookie whether a user is signed in and may edit
- * (`WIKI_AUTH_CHECK_URL`).
- *
- * The whole incoming `cookie` header is forwarded, like minotaur does: the session
- * cookie name belongs to the backend, so nothing about it is hardcoded here. The
- * httpOnly wiki cookie reaches the wiki too, and the token never leaves the server.
- * One call per request, shared by the page and the layout.
- */
-export const getAccess = cache(async (): Promise<Access | null> => {
+/** Forward the incoming cookie to `WIKI_AUTH_CHECK_URL`; one call per request. */
+export async function getAccess(): Promise<Access | null> {
   const env = getServerEnv();
 
   if (env.editorOpen) return { nickname: 'local', canEdit: true };
@@ -36,7 +39,7 @@ export const getAccess = cache(async (): Promise<Access | null> => {
   const checkUrl = env.authCheckUrl;
   if (!checkUrl) return null;
 
-  const cookie = (await headers()).get('cookie');
+  const cookie = getRequestHeaders().get('cookie');
   if (!cookie) return null;
 
   try {
@@ -59,9 +62,9 @@ export const getAccess = cache(async (): Promise<Access | null> => {
     );
     return null;
   }
-});
+}
 
-/** Head of the player skin, served from the public volume; `null` when it cannot be read. */
+/** Player skin from the public volume, or `null`. */
 async function getAvatar(nickname: string): Promise<string | null> {
   const checkUrl = getServerEnv().authCheckUrl;
   if (!checkUrl) return null;
@@ -78,15 +81,17 @@ async function getAvatar(nickname: string): Promise<string | null> {
   }
 }
 
-/** Skins change rarely: one backend call per nickname per fifteen minutes. */
-const getCachedAvatar = unstable_cache(getAvatar, ['sibyl:avatar'], {
-  revalidate: 15 * 60,
-});
+/** Skins change rarely: cache per nickname for 15 minutes. */
+const getCachedAvatar = cached('sibyl:avatar', [], 15 * 60_000, getAvatar);
 
-/** The signed-in user with the data the header badge needs. */
-export const getViewer = cache(async (): Promise<Viewer | null> => {
+/** Signed-in user data for the header badge. */
+export async function getViewer(): Promise<Viewer | null> {
   const access = await getAccess();
   if (!access) return null;
 
-  return { ...access, avatar: (await getCachedAvatar(access.nickname)) ?? AVATAR_FALLBACK };
-});
+  return {
+    ...access,
+    avatar: (await getCachedAvatar(access.nickname)) ?? FALLBACK_AVATAR,
+    avatarFallback: FALLBACK_AVATAR,
+  };
+}

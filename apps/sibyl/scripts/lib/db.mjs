@@ -3,10 +3,10 @@ import { drizzle } from 'drizzle-orm/node-postgres';
 import pg from 'pg';
 import * as schema from '../../lib/db/schema.ts';
 
-/** Must match `lib/content/default-server.ts` and the schema default. */
+/** Matches `lib/content/default-server.ts`. */
 export const DEFAULT_SERVER = 'bisquite';
 
-/** Must match `lib/content/hash.ts`. */
+/** Matches `lib/content/hash.ts`. */
 export function sourceHash({ title, description, html }) {
   return createHash('sha256')
     .update(`${title}\n${description}\n${html}`)

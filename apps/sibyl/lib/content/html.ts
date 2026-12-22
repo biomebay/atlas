@@ -77,21 +77,30 @@ export function withHeadingIds(html: string): { html: string; toc: TocItem[] } {
   const seen = new Map<string, number>();
 
   const result = html.replace(
-    /<h([23])([^>]*)>([\s\S]*?)<\/h\1>/g,
-    (match, level: string, attrs: string, inner: string) => {
-      const title = stripHtml(inner);
+    /<h([23])([^>]*)>([\s\S]*?)<\/h\1>|<p>\s*<strong>([\s\S]*?)<\/strong>\s*<\/p>/g,
+    (
+      match,
+      level: string | undefined,
+      attrs: string | undefined,
+      inner: string | undefined,
+      strongInner: string | undefined,
+    ) => {
+      const content = level ? (inner ?? '') : (strongInner ?? '');
+      const title = stripHtml(content);
       if (!title) return match;
 
-      const existing = /id="([^"]+)"/.exec(attrs)?.[1];
+      const headingLevel = level ?? '2';
+      const rawAttrs = attrs ?? '';
+      const existing = /id="([^"]+)"/.exec(rawAttrs)?.[1];
       let id = existing || slugifyHeading(title) || 'section';
       const count = seen.get(id) ?? 0;
       seen.set(id, count + 1);
       if (count > 0) id = `${id}-${count}`;
 
-      toc.push({ title, url: `#${id}`, depth: Number(level) });
+      toc.push({ title, url: `#${id}`, depth: Number(headingLevel) });
 
-      const nextAttrs = existing ? attrs : `${attrs} id="${id}"`;
-      return `<h${level}${nextAttrs}>${inner}</h${level}>`;
+      const nextAttrs = existing ? rawAttrs : `${rawAttrs} id="${id}"`;
+      return `<h${headingLevel}${nextAttrs}>${content}</h${headingLevel}>`;
     },
   );
 

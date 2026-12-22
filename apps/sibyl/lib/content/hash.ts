@@ -6,11 +6,7 @@ export type HashablePage = {
   html: string;
 };
 
-/**
- * Fingerprint of the Russian source. Stored as `wiki_pages.content_hash` and
- * copied into `wiki_page_translations.source_hash` at translation time, so a
- * mismatch means the translation is stale.
- */
+/** Source fingerprint; stale when `wiki_page_translations.source_hash` differs. */
 export function sourceHash(page: HashablePage) {
   return createHash('sha256')
     .update(`${page.title}\n${page.description}\n${page.html}`)

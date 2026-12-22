@@ -1,9 +1,6 @@
 import { resetAlertsForTests, sendAlert } from "@repo/shared/notify/alerts";
 
-/**
- * Smoke check for the alert client; run with `bun scripts/check-alerts.ts`.
- * No unit test runner in this app (Playwright covers the e2e surface).
- */
+/** Smoke check for the alert client: `bun scripts/check-alerts.ts`. */
 function check(condition: unknown, message: string): void {
 	if (!condition) throw new Error(`alerts check failed: ${message}`);
 }

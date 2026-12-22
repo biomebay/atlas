@@ -74,13 +74,13 @@ pnpm db:export                    # PostgreSQL -> content/seed.json
 pnpm rename:page --from old --to new [--server muffin]  # move a page and keep the old URL
 ```
 
-- `sync-wiki.mjs` requires `WIKI_API_URL` and `NEXT_PUBLIC_VOLUME_URL`; it calls
+- `sync-wiki.mjs` requires `WIKI_API_URL` and `VITE_VOLUME_URL`; it calls
   `/wiki/categories` and `/wiki/category/{slug}`, converts TipTap JSON into HTML and
   writes pages into PostgreSQL for `--server` (`bisquite` by default). The backend routes are not
   server-scoped yet, so only the default server is synced in practice; other servers are filled
   through the editor. Without `--force` it skips pages with `source = 'editor'`, like
   `db-import.mjs`. Images stay in the public bucket: local MinIO URLs and optional
-  `WIKI_LEGACY_VOLUME_HOSTS` entries are normalised to `NEXT_PUBLIC_VOLUME_URL`; skipped nodes are
+  `WIKI_LEGACY_VOLUME_HOSTS` entries are normalised to `VITE_VOLUME_URL`; skipped nodes are
   reported in `content/wiki-sync-report.json` (not tracked by git). After a run it calls
   `WIKI_REVALIDATE_URL` with `WIKI_REVALIDATE_TOKEN` when both are set, so the app drops its
   page and sidebar caches immediately.
@@ -99,8 +99,9 @@ pnpm rename:page --from old --to new [--server muffin]  # move a page and keep t
 
 Every server variable is declared once in `lib/env/server.ts` (zod 4) and read through
 `getServerEnv()`: the schema is parsed on first use, so a build without secrets passes and a broken
-deploy fails with a readable message. Client values live in `lib/env/public.ts` (`publicEnv.siteUrl`),
-because `process.env.NEXT_PUBLIC_*` has to be read literally to be inlined.
+deploy fails with a readable message. Public values live in `lib/env/public.ts` (`publicEnv.siteUrl`), read from
+`import.meta.env.VITE_*` at build time and overridable by
+runtime `process.env` on the server when set.
 
 | Variable | Where | Meaning |
 | --- | --- | --- |
@@ -112,7 +113,8 @@ because `process.env.NEXT_PUBLIC_*` has to be read literally to be inlined.
 | `WIKI_API_URL` | server | required public api for the server folders in the sidebar |
 | `WIKI_REVALIDATE_TOKEN` | server, scripts | bearer token for `POST /api/wiki/revalidate`; the endpoint is disabled without it |
 | `WIKI_REVALIDATE_URL` | `sync:wiki` | full URL of the revalidation endpoint, for example `https://wiki.fasberry.fun/api/wiki/revalidate` |
-| `NEXT_PUBLIC_SITE_URL` | build | required base URL for metadata |
+| `VITE_SITE_URL` | build | required base URL for metadata |
+| `VITE_LANDING_URL`, `VITE_APP_URL`, `VITE_API_URL`, `VITE_VOLUME_URL`, `VITE_UMAMI_URL` | build | public URLs |
 | `WIKI_API_URL` | `sync:wiki` | content source |
 | `PORT` | standalone | server port |
 

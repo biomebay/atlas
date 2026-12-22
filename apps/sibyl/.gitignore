@@ -7,7 +7,8 @@
 
 # test & build
 /coverage
-/.next/
+/.output/
+/.nitro/
 /out/
 /build
 *.tsbuildinfo
@@ -24,10 +25,12 @@ yarn-error.log*
 # others
 .env*.local
 .vercel
-next-env.d.ts
 
 # local content snapshot and the sync report
 /content/
+
+# local redesign concepts
+/screenshots/
 
 # playwright output
 /e2e/.artifacts/

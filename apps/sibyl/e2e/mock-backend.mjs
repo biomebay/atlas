@@ -1,9 +1,6 @@
 import http from 'node:http';
 
-/**
- * Stand-in for the Biomebay backend during e2e runs: it answers `/wiki/access` from the
- * `e2e-role` cookie, so a test can be an editor, a reader or an anonymous visitor.
- */
+/** E2E backend mock: `/wiki/access` reads the `e2e-role` cookie (`editor`, `viewer`, `anon`). */
 const AVATAR = 'https://volume.example.test/avatars/distribate-sr-distribate-ffPT.png';
 
 const USERS = {
@@ -29,7 +26,9 @@ http
 
     if (url.pathname.startsWith('/server/player/')) {
       const nickname = url.pathname.split('/').pop();
-      response.end(JSON.stringify({ data: { nickname, avatar: AVATAR } }));
+      // reader has no skin: use the volume fallback
+      const avatar = nickname === 'reader' ? null : AVATAR;
+      response.end(JSON.stringify({ data: { nickname, avatar } }));
       return;
     }
 
@@ -39,9 +38,24 @@ http
           data: [
             { name: 'Bisquite', value: 'bisquite', href: '', img: '' },
             { name: 'Muffin', value: 'muffin', href: '', img: '' },
-            // has pages but no sections: the tree builder must not crash on it
+            // has pages but no sections
             { name: 'Spruce', value: 'spruce', href: '', img: '' },
           ],
+        }),
+      );
+      return;
+    }
+
+    if (url.pathname === '/server/status') {
+      response.end(
+        JSON.stringify({
+          data: {
+            servers: {
+              bisquite: { fullname: 'Бисквит', fullname_en: 'Bisquite' },
+              muffin: { fullname: 'Маффин', fullname_en: 'Muffin' },
+              spruce: { fullname: 'Спрус', fullname_en: 'Spruce' },
+            },
+          },
         }),
       );
       return;

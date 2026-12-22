@@ -1,11 +1,10 @@
 import { and, asc, desc, eq, sql } from 'drizzle-orm';
 import type { Folder, Node, Root } from 'fumadocs-core/page-tree';
-import { unstable_cache } from 'next/cache';
-import { cache } from 'react';
+import { cached } from '@/lib/cache/store';
 import { CACHE_TAGS } from '@/lib/cache/tags';
 import { sanitizeContent, stripHtml, toMarkdown, withHeadingIds } from '@/lib/content/html';
 import { sourceHash } from '@/lib/content/hash';
-import { DEFAULT_SERVER, type Server } from '@/lib/content/default-server';
+import { DEFAULT_SERVER, pageUrl, serverDisplayName, type Server } from '@/lib/content/default-server';
 import { SERVER_SECTIONS } from '@/lib/content/sections';
 import { getSource } from '@/lib/content/source';
 import { database } from '@/lib/db';
@@ -23,13 +22,10 @@ import { serverIcon } from '@/shared/ui/page-icons';
 
 export type PageRow = WikiPage;
 
-/** A page in a translation locale; stale means the Russian source changed. */
+/** Page in a translation locale; `translationStale` means the source changed. */
 export type LocalizedPage = WikiPage & { translationStale?: boolean };
 
-/**
- * `unstable_cache` stores JSON, so a cached row comes back with an ISO string
- * instead of a `Date`. Revive it at the cache boundary.
- */
+/** Cached rows keep their Date; revive ISO strings defensively. */
 type CachedPage = Omit<WikiPage, 'updatedAt'> & { updatedAt: Date | string };
 
 function revivePage<T extends CachedPage>(page: T | null): T | null {
@@ -50,15 +46,10 @@ async function listPagesUncached(server: string = DEFAULT_SERVER): Promise<WikiP
     .orderBy(asc(wikiPages.position), asc(wikiPages.slug));
 }
 
-const cachedListPages = unstable_cache(listPagesUncached, ['sibyl:pages:list'], {
-  tags: [CACHE_TAGS.pages, CACHE_TAGS.tree],
-  revalidate: 60 * 60,
-});
+const cachedListPages = cached('sibyl:pages:list', [CACHE_TAGS.pages, CACHE_TAGS.tree], 60 * 60_000, listPagesUncached);
 
-/** One list per request: page, metadata and the search route share it. */
-export const listPages = cache(async (server: string = DEFAULT_SERVER) =>
-  revivePages(await cachedListPages(server)),
-);
+export const listPages = async (server: string = DEFAULT_SERVER) =>
+  revivePages(await cachedListPages(server));
 
 async function getPageUncached(
   server: string = DEFAULT_SERVER,
@@ -73,19 +64,12 @@ async function getPageUncached(
   return row ?? null;
 }
 
-const cachedGetPage = unstable_cache(getPageUncached, ['wiki:page'], {
-  tags: [CACHE_TAGS.pages],
-  revalidate: 60 * 60,
-});
+const cachedGetPage = cached('wiki:page', [CACHE_TAGS.pages], 60 * 60_000, getPageUncached);
 
-export const getPage = cache(async (server: string = DEFAULT_SERVER, slug: string) =>
-  revivePage(await cachedGetPage(server, slug)),
-);
+export const getPage = async (server: string = DEFAULT_SERVER, slug: string) =>
+  revivePage(await cachedGetPage(server, slug));
 
-/**
- * Page in the requested locale: the stored translation when it is still up to date,
- * the Russian original otherwise.
- */
+/** Stored translation when fresh, otherwise the Russian original. */
 async function getLocalizedPageImpl(
   server: string = DEFAULT_SERVER,
   slug: string,
@@ -109,24 +93,16 @@ async function getLocalizedPageImpl(
   };
 }
 
-const cachedLocalizedPage = unstable_cache(getLocalizedPageImpl, ['wiki:localized-page'], {
-  tags: [CACHE_TAGS.pages],
-  revalidate: 60 * 60,
-});
+const cachedLocalizedPage = cached('wiki:localized-page', [CACHE_TAGS.pages], 60 * 60_000, getLocalizedPageImpl);
 
-export const getLocalizedPage = cache(
-  async (
-    server: string = DEFAULT_SERVER,
-    slug: string,
-    locale?: string,
-  ): Promise<LocalizedPage | null> =>
-    revivePage(await cachedLocalizedPage(server, slug, locale)),
-);
+export const getLocalizedPage = async (
+  server: string = DEFAULT_SERVER,
+  slug: string,
+  locale?: string,
+): Promise<LocalizedPage | null> =>
+  revivePage(await cachedLocalizedPage(server, slug, locale));
 
-/**
- * Every page in the requested locale: the same freshness rule as `getLocalizedPage`,
- * but one query for all translations, so the search index does not go page by page.
- */
+/** All pages in a locale with fresh translations, in one query. */
 async function listLocalizedPagesImpl(
   server: string = DEFAULT_SERVER,
   locale?: string,
@@ -157,35 +133,26 @@ async function listLocalizedPagesImpl(
   });
 }
 
-const cachedLocalizedPages = unstable_cache(listLocalizedPagesImpl, ['wiki:localized-pages'], {
-  tags: [CACHE_TAGS.pages],
-  revalidate: 60 * 60,
-});
+const cachedLocalizedPages = cached('wiki:localized-pages', [CACHE_TAGS.pages], 60 * 60_000, listLocalizedPagesImpl);
 
-export const listLocalizedPages = cache(
-  async (server: string = DEFAULT_SERVER, locale?: string) =>
-    revivePages(await cachedLocalizedPages(server, locale)),
-);
+export const listLocalizedPages = async (server: string = DEFAULT_SERVER, locale?: string) =>
+  revivePages(await cachedLocalizedPages(server, locale));
 
-/** Public URL for the page on its server, the default server has no prefix. */
+/** Public URL for a page; the default server has no prefix. */
 function treeUrl(server: string, url: string) {
   if (server === DEFAULT_SERVER) return url;
   return url === '/' ? `/${server}` : `/${server}${url}`;
 }
 
-/** A section folder keeps its source (untranslated) name for scope checks. */
-type TreeFolder = Folder & { sectionName?: string };
+/** Section folder carrying its untranslated source name for scope checks. */
+type TreeFolder = Folder & { sectionName?: string; serverId?: string };
 
 const sectionOf = (node: Node | undefined): TreeFolder | null =>
   node?.type === 'folder' && (node as TreeFolder).sectionName
     ? (node as TreeFolder)
     : null;
 
-/**
- * Sections come from the source as flat separators. Turn every separator into a
- * collapsible group with its source name kept as `sectionName`, and move pages before
- * the first section (the server overview) into it when that section is wiki-wide.
- */
+/** Turn separators into collapsible groups and move leading pages into the first group. */
 function groupSections(nodes: Node[]): Node[] {
   const groups: Node[] = [];
   const leading: Node[] = [];
@@ -222,7 +189,6 @@ function groupSections(nodes: Node[]): Node[] {
   return groups;
 }
 
-/** The sidebar tree comes from the fumadocs source, which reads the same rows. */
 async function getPageTreeImpl(
   server: string = DEFAULT_SERVER,
   locale?: string,
@@ -267,13 +233,9 @@ async function getPageTreeImpl(
   return { ...tree, children: grouped };
 }
 
-const getPageTree = cache(getPageTreeImpl);
+const getPageTree = cached('wiki:page-tree', [CACHE_TAGS.pages, CACHE_TAGS.tree], 60 * 60_000, getPageTreeImpl);
 
-/**
- * Sidebar for the whole wiki. Wiki-wide sections ("С чего начать", "Аккаунт") come once,
- * from the default server; a server-scoped section ("Аспекты игры") collects every
- * server's pages and groups them by server when there is more than one.
- */
+/** Wiki-wide sections come once; per-server sections group pages by server. */
 export async function getServerTree(
   servers: readonly Server[],
   current: string,
@@ -304,8 +266,7 @@ export async function getServerTree(
       }))
       .filter((item): item is { server: Server; folder: TreeFolder } => Boolean(item.folder));
 
-    // every server keeps its own folder, even when it is the only one with pages:
-    // the sidebar should show where the section comes from
+    // keep the folder even for a single server: the sidebar shows where the section comes from
     if (perServer.length === 0 && fallback) return fallback;
 
     return {
@@ -317,9 +278,10 @@ export async function getServerTree(
       sectionName: name,
       children: perServer.map(({ server, folder }) => ({
         type: 'folder' as const,
-        name: server.name,
+        name: serverDisplayName(server, locale),
         icon: serverIcon(server.image),
         defaultOpen: server.id === current,
+        serverId: server.id,
         children: folder.children,
       })),
     } as TreeFolder;
@@ -341,7 +303,7 @@ export async function getServerTree(
   return { ...base, children };
 }
 
-/** Sidebar titles of the reading locale, pages and group separators. */
+/** Sidebar titles of the reading locale: pages and group separators. */
 async function loadLocalizedNames(server: string, locale: string) {
   const db = await database();
   const [titles, sections] = await Promise.all([
@@ -365,17 +327,62 @@ async function loadLocalizedNames(server: string, locale: string) {
       ),
   ]);
 
-  // tuples instead of Maps: the result is cached as plain JSON
   return {
     titles: titles.map((row) => [row.slug, row.title.trim()] as const),
     sections: sections.map((row) => [row.section, row.title.trim()] as const),
   };
 }
 
-const getLocalizedNames = unstable_cache(loadLocalizedNames, ['wiki:localized-names'], {
-  tags: [CACHE_TAGS.pages, CACHE_TAGS.tree],
-  revalidate: 60 * 60,
-});
+const getLocalizedNames = cached('wiki:localized-names', [CACHE_TAGS.pages, CACHE_TAGS.tree], 60 * 60_000, loadLocalizedNames);
+
+/** Localized sidebar section title for a page. */
+export async function getSectionTitle(
+  server: string,
+  section: string | null,
+  locale?: string,
+): Promise<string | null> {
+  if (!section) return null;
+  if (!locale || locale === 'ru') return section;
+
+  const localized = await getLocalizedNames(server, locale);
+  return localized.sections.find(([name]) => name === section)?.[1] ?? section;
+}
+
+export type PageNeighbour = { title: string; url: string };
+
+/** Previous and next page in the server tree order. */
+export async function getAdjacentPages(
+  server: string,
+  slug: string,
+  locale?: string,
+): Promise<{ prev: PageNeighbour | null; next: PageNeighbour | null }> {
+  const tree = await getPageTree(server, locale);
+  const pages: PageNeighbour[] = [];
+
+  const visit = (nodes: readonly Node[]) => {
+    for (const node of nodes) {
+      if (node.type === 'page') {
+        pages.push({ title: typeof node.name === 'string' ? node.name : slug, url: node.url });
+      } else if (node.type === 'folder') {
+        if (node.index) {
+          pages.push({
+            title: typeof node.index.name === 'string' ? node.index.name : slug,
+            url: node.index.url,
+          });
+        }
+        visit(node.children);
+      }
+    }
+  };
+  visit(tree.children);
+
+  const currentUrl = pageUrl(server, slug);
+  const index = pages.findIndex((page) => page.url === currentUrl);
+  return {
+    prev: index > 0 ? pages[index - 1] : null,
+    next: index >= 0 && index < pages.length - 1 ? pages[index + 1] : null,
+  };
+}
 
 export function renderPageHtml(page: PageRow) {
   return withHeadingIds(page.html);
@@ -393,11 +400,7 @@ export type SaveResult =
 
 const REVISIONS_KEPT = 50;
 
-/**
- * Updates the page and writes a revision. The editor sends the version it
- * started from, so a second editor saving at the same time gets a conflict
- * instead of silently overwriting the first save.
- */
+/** Update the page with optimistic concurrency and keep a revision snapshot. */
 export async function savePage(
   server: string,
   slug: string,
@@ -458,7 +461,7 @@ export async function savePage(
       author,
     });
 
-    // keep the history bounded, the newest snapshots win
+    // keep only the newest REVISIONS_KEPT snapshots
     await tx.execute(sql`
       delete from ${wikiPageRevisions}
       where ${wikiPageRevisions.server} = ${server}
@@ -480,7 +483,6 @@ export type RevisionSummary = Pick<
   'id' | 'version' | 'title' | 'author' | 'createdAt'
 >;
 
-/** Newest editor saves first, without the article body. */
 export async function listRevisions(
   server: string,
   slug: string,
@@ -522,7 +524,7 @@ export async function getRevision(
   return row ?? null;
 }
 
-/** Old slug of a renamed page, `null` when there is no redirect. */
+/** Redirect target for an old slug, or `null`. */
 export async function getRedirect(server: string, slug: string): Promise<string | null> {
   const db = await database();
   const [row] = await db
@@ -538,7 +540,7 @@ export function pagePlainText(page: PageRow) {
   return stripHtml(page.html);
 }
 
-/** Meta description: the stored one, otherwise the first characters of the text. */
+/** Stored description, otherwise the start of the plain text. */
 export function pageDescription(page: PageRow, limit = 160) {
   const text = page.description?.trim() || pagePlainText(page);
   return text.length > limit ? `${text.slice(0, limit).trimEnd()}...` : text;

@@ -6,12 +6,7 @@ import { wikiPages } from '@/lib/db/schema';
 
 const BATCH = 100;
 
-/**
- * Rows written before `content_hash` and `markdown` existed get both values on
- * the first database access after a deploy. The hash algorithm matches the one
- * the translator wrote into `wiki_page_translations.source_hash`, so existing
- * translations stay fresh. Best effort: the caller logs and continues.
- */
+/** One-time backfill of `content_hash` and `markdown` for older rows; best effort. */
 export async function backfillContent(db: Database) {
   for (;;) {
     const rows = await db

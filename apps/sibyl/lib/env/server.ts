@@ -1,10 +1,6 @@
 import { z } from 'zod';
 
-/**
- * Every variable the server reads. Parsed on first use, not at import time, so a
- * production build without runtime secrets still succeeds and a broken deploy fails
- * with a readable message instead of `undefined` deep inside a query.
- */
+/** Runtime env schema, parsed lazily so builds need no secrets and missing values fail clearly. */
 const schema = z
   .object({
     DATABASE_URL: z.url().optional(),

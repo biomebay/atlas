@@ -14,11 +14,7 @@ type Global = typeof globalThis & {
   __wikiReady?: Promise<void>;
 };
 
-/**
- * Connection settings come from DATABASE_URL, or from the standard PG* variables
- * (PGHOST/PGPORT/PGUSER/PGPASSWORD/PGDATABASE) when the password cannot be put
- * into a URI without escaping. Both come validated from `lib/env/server`.
- */
+/** Connection from DATABASE_URL or the standard PG* variables, validated in `lib/env/server`. */
 export function connectionConfig(): pg.PoolConfig {
   return getServerEnv().database;
 }
@@ -48,11 +44,7 @@ export function getDb(): Database {
   return db;
 }
 
-/**
- * Migrations from `drizzle/` are applied once per process, so a fresh database
- * needs no manual step and a running container picks up new migrations on deploy.
- * An advisory lock keeps two replicas from migrating at the same time.
- */
+/** Apply pending `drizzle/` migrations once per process; the advisory lock serializes replicas. */
 async function runMigrations(db: Database) {
   const client = await getPool().connect();
   const lock = 'wiki_migrations';

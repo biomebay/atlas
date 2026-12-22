@@ -1,12 +1,7 @@
 #!/usr/bin/env node
 /**
- * A snapshot of the content from PostgreSQL into content/seed.json.
- *
- *   pnpm db:export
- *
- * Needed so the wiki can be bootstrapped from scratch without the backend: `pnpm db:import`
- * reads this file when there is no content/docs next to it. Images uploaded through the
- * editor (wiki_images) do not go into the snapshot - a full backup is a pg_dump.
+ * Snapshot wiki content to `content/seed.json` (`pnpm db:export`).
+ * Uploaded images are not included - use `pg_dump` for a full backup.
  */
 import fs from 'node:fs/promises';
 import path from 'node:path';

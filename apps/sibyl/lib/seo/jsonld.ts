@@ -36,10 +36,7 @@ export function homeJsonLd(description: string) {
   };
 }
 
-/**
- * JSON-LD is inlined into a `<script>` tag, so a `</script>` or a line separator
- * inside `description` would break out of it. Escape the characters that matter.
- */
+/** Escape JSON-LD for inline `<script>` embedding. */
 export function serializeJsonLd(value: unknown): string {
   return JSON.stringify(value)
     .replace(/</g, '\\u003c')

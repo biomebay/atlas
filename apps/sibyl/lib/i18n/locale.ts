@@ -1,12 +1,12 @@
-import { cookies, headers } from 'next/headers';
+import { getCookie, getRequestHeader } from '@tanstack/react-start/server';
 import { baseLocale, isLocale, type Locale } from '@/paraglide/runtime';
 
 export const LOCALE_COOKIE = 'locale';
 export const LOCALES: Locale[] = ['ru', 'en'];
 export const DEFAULT_LOCALE: Locale = baseLocale as Locale;
 
-/** Picks the first supported language from an `Accept-Language` header. */
-export function detectLocale(acceptLanguage: string | null): Locale {
+/** First supported language from `Accept-Language`. */
+export function detectLocale(acceptLanguage: string | null | undefined): Locale {
   if (!acceptLanguage) return DEFAULT_LOCALE;
 
   const ranked = acceptLanguage
@@ -27,10 +27,10 @@ export function detectLocale(acceptLanguage: string | null): Locale {
   return DEFAULT_LOCALE;
 }
 
-/** The locale of the current request: the cookie wins, then `Accept-Language`. */
+/** Current locale: cookie wins, then `Accept-Language`. */
 export async function getLocale(): Promise<Locale> {
-  const cookie = (await cookies()).get(LOCALE_COOKIE)?.value;
+  const cookie = getCookie(LOCALE_COOKIE);
   if (isLocale(cookie)) return cookie;
 
-  return detectLocale((await headers()).get('accept-language'));
+  return detectLocale(getRequestHeader('accept-language'));
 }

@@ -1,8 +1,5 @@
 import { defineTranslations } from 'fumadocs-core/i18n';
 import { uiTranslations } from 'fumadocs-ui/i18n';
-import type { BaseLayoutProps } from 'fumadocs-ui/layouts/shared';
-import { appName } from '@/lib/content/routes';
-import { HeaderControls } from '@/shared/ui/header-controls';
 
 /** Library defaults (English), used for every locale except ru. */
 export const defaultTranslations = defineTranslations().extend(uiTranslations());
@@ -53,29 +50,3 @@ export const translations = defineTranslations().extend(uiTranslations()).add({
   'Choose a language(language switcher)(aria-label)': 'Выбрать язык',
 });
 
-export function baseOptions(): BaseLayoutProps {
-  return {
-    slots: {
-      themeSwitch: HeaderControls,
-    },
-    nav: {
-      title: (
-        <span className="flex h-14 items-center gap-2">
-          <img
-            src="/favicon-full.png"
-            alt={appName}
-            width={40}
-            height={40}
-            className="size-10 shrink-0 object-contain"
-          />
-          <span className="flex items-baseline gap-1.5 self-end">
-            <span className="font-[PIXY] font-normal text-3xl">Biomebay</span>
-            <span className="relative top-[0.16em] font-[PIXY] font-normal text-base text-fd-muted-foreground">
-              wiki
-            </span>
-          </span>
-        </span>
-      ),
-    },
-  };
-}

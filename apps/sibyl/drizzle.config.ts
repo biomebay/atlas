@@ -1,9 +1,6 @@
 import { defineConfig } from 'drizzle-kit';
 
-/**
- * Migrations are generated from lib/db/schema.ts into drizzle/ and applied by the
- * application on start (see lib/db/index.ts), or manually with `pnpm db:migrate`.
- */
+/** Generate `drizzle/` migrations from `lib/db/schema.ts`; applied on app start. */
 export default defineConfig({
   dialect: 'postgresql',
   schema: './lib/db/schema.ts',

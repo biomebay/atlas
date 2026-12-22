@@ -1,14 +1,19 @@
 import { z } from 'zod';
 
-/**
- * Variables that reach the browser. `process.env.NEXT_PUBLIC_*` has to be read
- * literally, otherwise Next.js cannot inline it at build time.
- */
+/** Public URLs: `import.meta.env.VITE_*` at build time, overridable via runtime env. */
+function read(name: string, built: string | undefined): string | undefined {
+  if (typeof process !== 'undefined') {
+    const value = process.env[name];
+    if (value) return value;
+  }
+  return built;
+}
+
 export const publicEnv = {
-  siteUrl: z.url().parse(process.env.NEXT_PUBLIC_SITE_URL),
-  landingUrl: z.url().parse(process.env.NEXT_PUBLIC_LANDING_URL),
-  appUrl: z.url().parse(process.env.NEXT_PUBLIC_APP_URL),
-  apiUrl: z.url().parse(process.env.NEXT_PUBLIC_API_URL),
-  volumeUrl: z.url().parse(process.env.NEXT_PUBLIC_VOLUME_URL),
-  umamiUrl: z.url().parse(process.env.NEXT_PUBLIC_UMAMI_URL),
+  siteUrl: z.url().parse(read('VITE_SITE_URL', import.meta.env.VITE_SITE_URL)),
+  landingUrl: z.url().parse(read('VITE_LANDING_URL', import.meta.env.VITE_LANDING_URL)),
+  appUrl: z.url().parse(read('VITE_APP_URL', import.meta.env.VITE_APP_URL)),
+  apiUrl: z.url().parse(read('VITE_API_URL', import.meta.env.VITE_API_URL)),
+  volumeUrl: z.url().parse(read('VITE_VOLUME_URL', import.meta.env.VITE_VOLUME_URL)),
+  umamiUrl: z.url().parse(read('VITE_UMAMI_URL', import.meta.env.VITE_UMAMI_URL)),
 } as const;
