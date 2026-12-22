@@ -140,11 +140,11 @@ build_sibyl() {
   load_env_file "$ROOT/apps/sibyl/.env"
   load_env_file "$ROOT/apps/sibyl/.env.local"
   require_env \
-    NEXT_PUBLIC_SITE_URL NEXT_PUBLIC_LANDING_URL NEXT_PUBLIC_APP_URL \
-    NEXT_PUBLIC_API_URL NEXT_PUBLIC_VOLUME_URL NEXT_PUBLIC_UMAMI_URL
+    VITE_SITE_URL VITE_LANDING_URL VITE_APP_URL \
+    VITE_API_URL VITE_VOLUME_URL VITE_UMAMI_URL
   local -a extra=()
   local name
-  for name in NEXT_PUBLIC_SITE_URL NEXT_PUBLIC_LANDING_URL NEXT_PUBLIC_APP_URL NEXT_PUBLIC_API_URL NEXT_PUBLIC_VOLUME_URL NEXT_PUBLIC_UMAMI_URL; do
+  for name in VITE_SITE_URL VITE_LANDING_URL VITE_APP_URL VITE_API_URL VITE_VOLUME_URL VITE_UMAMI_URL; do
     extra+=(--build-arg "$name=${!name}")
   done
   if [ -n "${NODE_AUTH_TOKEN:-}" ]; then

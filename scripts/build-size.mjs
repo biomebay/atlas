@@ -16,7 +16,7 @@ const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const APPS = {
   minotaur: { dir: "apps/minotaur/dist", client: "client", server: "server" },
   taurus: { dir: "apps/taurus/dist", client: "client", server: "server" },
-  sibyl: { dir: "apps/sibyl/.next", client: "static", server: "server" },
+  sibyl: { dir: "apps/sibyl/.output", client: "public", server: "server" },
 };
 
 const FONTS = new Set([".woff", ".woff2", ".ttf", ".otf"]);

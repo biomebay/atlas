@@ -33,7 +33,7 @@ jobs:
       VITE_PANEL_API_URL: ${{ vars.VITE_PANEL_API_URL }}
       VITE_APP_PORT: ${{ vars.VITE_APP_PORT }}
       VITE_LANDING_URL: ${{ vars.VITE_LANDING_URL }}
-      VITE_WIKI_URL: ${{ vars.NEXT_PUBLIC_SITE_URL }}
+      VITE_WIKI_URL: ${{ vars.VITE_WIKI_URL }}
       VITE_STATUS_URL: ${{ vars.VITE_STATUS_URL }}
       VITE_UMAMI_URL: ${{ vars.VITE_UMAMI_URL }}
       VITE_PORTAINER_URL: ${{ vars.VITE_PORTAINER_URL }}

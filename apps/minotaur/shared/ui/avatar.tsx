@@ -1,5 +1,8 @@
 import { Avatar as KitAvatar } from '@repo/ui';
+import { getStaticImage } from '@/shared/lib/helpers';
 import { tv, type VariantProps } from 'tailwind-variants';
+
+const FALLBACK_AVATAR = getStaticImage('fallback/steve_head.png');
 
 export const avatarVariants = tv({
   base: 'border-white/10',
@@ -19,5 +22,10 @@ type AvatarProps = {
 
 /** Player head from the shared kit, the app only adds its palette and size. */
 export const Avatar = ({ className, variant, url, nickname }: AvatarProps) => (
-  <KitAvatar url={url} nickname={nickname} className={avatarVariants({ variant, className })} />
+  <KitAvatar
+    url={url}
+    fallback={FALLBACK_AVATAR}
+    nickname={nickname}
+    className={avatarVariants({ variant, className })}
+  />
 );

@@ -16,8 +16,8 @@ agent docs before changing it.
   add npm/yarn lockfiles. Apps whose scripts call `bun` run them with bun - use
   what the app's `package.json` declares.
 - **Secrets stay out of the repo, logs and images.** Runtime secrets live in the
-  host env files; public build-time values (`VITE_*`, `PUBLIC_ENV__*`,
-  `NEXT_PUBLIC_*`) come from repo variables with no workflow defaults. Private
+  host env files; public build-time values (`VITE_*`, `PUBLIC_ENV__*`) come from repo variables with
+  no workflow defaults. Private
   packages need a token passed as a BuildKit secret or a local env var, never as
   `ARG`/`ENV` and never committed.
 - **No direct host access.** Never ssh/scp/rsync/docker or docker compose into

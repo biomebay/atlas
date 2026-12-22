@@ -10,7 +10,7 @@ import { execSync } from 'node:child_process';
 import fs from 'node:fs';
 
 const SOURCE = /\.(ts|tsx|mjs|cjs|js|jsx|css)$/;
-const GENERATED = /(^|\/)(gen|paraglide|node_modules|\.next)\/|\.gen\.|\.d\.ts$|pnpm-lock/;
+const GENERATED = /(^|\/)(gen|paraglide|node_modules)\/|\.gen\.|\.d\.ts$|pnpm-lock/;
 
 const files = execSync('git ls-files', { encoding: 'utf8' })
   .split('\n')

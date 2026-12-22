@@ -10,7 +10,6 @@ const scannedExtensions = /\.(ts|tsx|js|jsx|mjs|cjs|css|json|html|xml|txt|yml|ya
 const ignoredPaths = [
 	/^scripts\/check-domain-literals\.mjs$/,
 	/(^|\/)dist\//,
-	/(^|\/)\.next\//,
 	/(^|\/)node_modules\//,
 	/(^|\/)paraglide\//,
 ];

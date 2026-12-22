@@ -50,7 +50,7 @@ jobs:
           # Reuse the public app URLs; the script has no domain defaults.
           PREVIEW_URL_LANDING: ${{ vars.VITE_LANDING_URL }}
           PREVIEW_URL_APP: ${{ vars.VITE_APP_URL }}
-          PREVIEW_URL_SIBYL: ${{ vars.NEXT_PUBLIC_SITE_URL }}
+          PREVIEW_URL_SIBYL: ${{ vars.VITE_WIKI_URL }}
         run: pnpm previews --apps "${{ inputs.apps }}"
 
       - name: Upload failed captures

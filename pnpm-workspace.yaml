@@ -12,6 +12,9 @@ minimumReleaseAgeExclude:
   - '@fumadocs/base-ui@16.17.9'
   - fumadocs-core@16.17.9
   - '@distribate/storage@0.1.0 || 0.2.0 || 0.3.0'
+  - '@vitejs/plugin-react@6.4.0'
+  - env-runner@0.3.13
+  - nitro@3.0.261221-rc
 overrides:
   "@reatom/core": "3.10.3"
   "@tiptap/core": "3.10.5"

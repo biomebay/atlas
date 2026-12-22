@@ -2,7 +2,8 @@ node_modules
 **/node_modules
 .git
 .github
-**/.next
+**/.output
+**/.nitro
 **/.turbo
 **/coverage
 **/*.log

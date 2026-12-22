@@ -35,7 +35,7 @@ jobs:
       VITE_MAIN_DOMAIN: ${{ vars.VITE_MAIN_DOMAIN }}
       VITE_SUPPORT_EMAIL: ${{ vars.VITE_SUPPORT_EMAIL }}
       VITE_LANDING_URL: ${{ vars.VITE_LANDING_URL }}
-      VITE_WIKI_URL: ${{ vars.NEXT_PUBLIC_SITE_URL }}
+      VITE_WIKI_URL: ${{ vars.VITE_WIKI_URL }}
       VITE_UMAMI_URL: ${{ vars.VITE_UMAMI_URL }}
       PUBLIC_ENV__TG_NAME: ${{ vars.PUBLIC_ENV__TG_NAME }}
     permissions:

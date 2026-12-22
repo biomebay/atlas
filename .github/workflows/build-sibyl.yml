@@ -25,12 +25,12 @@ jobs:
     env:
       STAGE: prod
       REGISTRY_HOST: ${{ vars.REGISTRY_HOST }}
-      NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL }}
-      NEXT_PUBLIC_LANDING_URL: ${{ vars.VITE_LANDING_URL }}
-      NEXT_PUBLIC_APP_URL: ${{ vars.VITE_APP_URL }}
-      NEXT_PUBLIC_API_URL: ${{ vars.VITE_API_URL }}
-      NEXT_PUBLIC_VOLUME_URL: ${{ vars.VITE_VOLUME_URL }}
-      NEXT_PUBLIC_UMAMI_URL: ${{ vars.VITE_UMAMI_URL }}
+      VITE_SITE_URL: ${{ vars.VITE_WIKI_URL }}
+      VITE_LANDING_URL: ${{ vars.VITE_LANDING_URL }}
+      VITE_APP_URL: ${{ vars.VITE_APP_URL }}
+      VITE_API_URL: ${{ vars.VITE_API_URL }}
+      VITE_VOLUME_URL: ${{ vars.VITE_VOLUME_URL }}
+      VITE_UMAMI_URL: ${{ vars.VITE_UMAMI_URL }}
     permissions:
       contents: read
     steps:
@@ -44,7 +44,7 @@ jobs:
           REGISTRY_USERNAME: ${{ secrets.REGISTRY_USERNAME }}
           REGISTRY_PASSWORD: ${{ secrets.REGISTRY_PASSWORD }}
         run: |
-          for name in REGISTRY_HOST REGISTRY_USERNAME REGISTRY_PASSWORD NEXT_PUBLIC_SITE_URL NEXT_PUBLIC_LANDING_URL NEXT_PUBLIC_APP_URL NEXT_PUBLIC_API_URL NEXT_PUBLIC_VOLUME_URL NEXT_PUBLIC_UMAMI_URL; do
+          for name in REGISTRY_HOST REGISTRY_USERNAME REGISTRY_PASSWORD VITE_SITE_URL VITE_LANDING_URL VITE_APP_URL VITE_API_URL VITE_VOLUME_URL VITE_UMAMI_URL; do
             if [ -z "${!name:-}" ]; then
               echo "::error::$name is required"
               exit 1
@@ -66,12 +66,12 @@ jobs:
           platforms: linux/amd64
           load: true
           build-args: |
-            NEXT_PUBLIC_SITE_URL=${{ env.NEXT_PUBLIC_SITE_URL }}
-            NEXT_PUBLIC_LANDING_URL=${{ env.NEXT_PUBLIC_LANDING_URL }}
-            NEXT_PUBLIC_APP_URL=${{ env.NEXT_PUBLIC_APP_URL }}
-            NEXT_PUBLIC_API_URL=${{ env.NEXT_PUBLIC_API_URL }}
-            NEXT_PUBLIC_VOLUME_URL=${{ env.NEXT_PUBLIC_VOLUME_URL }}
-            NEXT_PUBLIC_UMAMI_URL=${{ env.NEXT_PUBLIC_UMAMI_URL }}
+            VITE_SITE_URL=${{ env.VITE_SITE_URL }}
+            VITE_LANDING_URL=${{ env.VITE_LANDING_URL }}
+            VITE_APP_URL=${{ env.VITE_APP_URL }}
+            VITE_API_URL=${{ env.VITE_API_URL }}
+            VITE_VOLUME_URL=${{ env.VITE_VOLUME_URL }}
+            VITE_UMAMI_URL=${{ env.VITE_UMAMI_URL }}
           secrets: |
             npm_token=${{ secrets.NODE_AUTH_TOKEN }}
           tags: |
@@ -102,7 +102,7 @@ jobs:
           # Measure inside the runtime image: no docker cp and no host Node needed.
           docker run --rm -i --entrypoint node "$IMAGE" \
             --input-type=module - \
-            --app sibyl --root /app/apps/sibyl/.next \
+            --app sibyl --root /app/apps/sibyl/.output \
             --stage "$STAGE" \
             --branch "$GITHUB_REF_NAME" --commit "$GITHUB_SHA" --json \
             < scripts/build-size.mjs > build-metrics.json
