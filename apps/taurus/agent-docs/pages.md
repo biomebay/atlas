@@ -12,9 +12,20 @@ Vike file routing under `pages/`. Directories in parentheses — `(components)`,
 | `+Layout.tsx` | Only if the route family needs a different shell. |
 | `_error/+Page.tsx` | Global error page. |
 
-Public routes today: `/`, `/rules`, `/support`, `/gallery`,
+Public routes today: `/`, `/v2/**`, `/rules`, `/support`, `/gallery`,
 `/status`, `/start`, `/info/*`. Redirects are centralized in
-`renderer/+config.ts`; do not add redirects elsewhere.
+`renderer/+config.ts`; do not add redirects elsewhere. V2 pages live under
+`pages/v2/**` and reuse the shared page modules/loaders; internal `Link`s
+automatically keep the current version prefix (`shared/lib/site-version.ts`).
+The bottom-right version switcher appears only when `/site/access` returns an
+authenticated `nickname` (cookie-backed session).
+
+`/v2` is the animated landing candidate under its own
+`pages/v2/+Layout.tsx` (V2-only CSS in `shared/styles/landing-v2.css`, motion
+hooks under `data-v2-*`). V2 page artwork opts into pointer parallax with
+`data-art-parallax` plus an `.art-parallax-media` layer. `renderer/+Layout.tsx`
+mounts `ArtParallaxPage` only for `/v2/**`; V1 renders the same art layers
+statically.
 
 ## `+data.tsx`
 

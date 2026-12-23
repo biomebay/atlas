@@ -1,32 +1,46 @@
 import { splitProps, type JSX } from "solid-js";
 import { tv } from "tailwind-variants";
 import { usePageContext } from "vike-solid/usePageContext";
+import { resolveVersionHref } from "@/shared/lib/site-version";
 
 type LinkProps = JSX.AnchorHTMLAttributes<HTMLAnchorElement> & {
   href: string;
   locale?: string;
-  className?: string
+  className?: string;
+  versionAware?: boolean;
 };
 
 export const Link = (props: LinkProps) => {
   const pageCtx = usePageContext();
-  const [local, rest] = splitProps(props, ["href", "locale", "class", "className"]);
+  const [local, rest] = splitProps(props, [
+    "href",
+    "locale",
+    "class",
+    "className",
+    "versionAware",
+  ]);
 
   const initWithLocale = !!local.locale;
 
   const pathname = () => pageCtx.urlPathname;
+  const href = () =>
+    local.versionAware === false
+      ? local.href
+      : resolveVersionHref(pathname(), local.href);
 
   const isActive = () => {
-    const hrefVal = local.href
-    return hrefVal ? (hrefVal === "/" ? pathname() === hrefVal : pathname().startsWith(hrefVal)) : false;
+    const hrefVal = href();
+    if (!hrefVal) return false;
+    if (hrefVal === "/" || hrefVal === "/v2") return pathname() === hrefVal;
+    return pathname().startsWith(hrefVal);
   };
 
-  const isIdentity = () => local.href === pathname();
+  const isIdentity = () => href() === pathname();
   const linkStyle = (): JSX.CSSProperties => isIdentity() && !initWithLocale ? { "pointer-events": 'none' } : {};
 
   return (
     <a
-      href={local.href}
+      href={href()}
       data-state={isActive() ? "active" : "inactive"}
       style={linkStyle()}
       onClick={(e) => {

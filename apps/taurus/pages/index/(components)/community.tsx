@@ -15,7 +15,7 @@ export const CommunitySection = () => {
     <div id="community" class="section-edge relative flex w-full
       flex-col items-center py-16 sm:py-20 lg:py-28">
       <div class="responsive z-1 flex flex-col gap-6 sm:gap-8">
-        <div class="flex flex-col gap-1">
+        <div class="flex flex-col gap-1" data-v2-reveal>
           <BlockTitle
             id="community"
             fallback={translate["community.title"]()}
@@ -36,6 +36,8 @@ export const CommunitySection = () => {
                 target={item.external ? "_blank" : undefined}
                 rel={item.external ? "noreferrer" : undefined}
                 class="group flex flex-col gap-3 transparent-achievement-panel p-4"
+                data-v2-card
+                data-v2-reveal
               >
                 <div class="flex items-start justify-between">
                   <span class="raised-slot flex h-11 w-11 items-center justify-center">
@@ -48,7 +50,7 @@ export const CommunitySection = () => {
                       draggable={false}
                     />
                   </span>
-                  <span class="text-neutral-500 group-hover:text-green-400">
+                  <span class="text-neutral-500 group-hover:text-green-400" data-v2-arrow>
                     ↗
                   </span>
                 </div>

@@ -15,6 +15,7 @@ import {
 import { tv } from "tailwind-variants";
 import { menuVariant } from "../../ui/menu";
 import { cn, useAtomAccessor } from "../../lib/utils";
+import { resolveVersionHref } from "@/shared/lib/site-version";
 import { translate } from "../../locales/helpers";
 import { SettingsTrigger } from "../settings/settings";
 import { env } from "@/shared/env";
@@ -93,7 +94,8 @@ const HeaderItemMenu = (props: MainHeaderLink) => {
   const urlParsed = useAtomAccessor(pageState.urlParsed);
 
   const pathname = () => urlParsed()?.pathname
-  const isActive = () => pathname() === props.href;
+  const href = () => props.href ? resolveVersionHref(pathname(), props.href) : "";
+  const isActive = () => Boolean(href()) && pathname() === href();
 
   return (
     <Show
@@ -130,7 +132,7 @@ const HeaderItemMenu = (props: MainHeaderLink) => {
         </Menu.Root>
       }
     >
-      {(href) => (
+      {(_href) => (
         <Link
           href={href()}
           class={cn("flex items-center gap-1 text-neutral-200", props.class)}

@@ -9,8 +9,11 @@ import { getLauncherDownloadUrl, getStaticObject } from "@/shared/lib/helpers";
 import { track } from "@/shared/lib/umami";
 import { translate } from "@/shared/locales/helpers";
 import { serverStatus } from "@/shared/models/server-status.model";
+import { siteEdit } from "@/shared/models/site-edit.model";
+import { siteEditMode } from "@/shared/models/site-edit-mode.model";
 import { reatomComponent } from "@/shared/lib/reatom";
 import { useAtomAccessor } from "@/shared/lib/utils";
+import { AnimatedNumber } from "@/shared/ui/animated-number";
 import {
   BlockControls, BlockSubtitle, BlockTitle,
   useBlockHidden
@@ -47,9 +50,11 @@ const getSteps = () => [
   }
 ]
 
-export const JoinSection = reatomComponent(({ ctx }) => {
+export const JoinSection = reatomComponent<{ motion?: boolean }>(({ ctx, motion = false }) => {
   const status = useAtomAccessor(serverStatus.fetch.dataAtom)
   const statuses = useAtomAccessor(serverStatus.fetch.statusesAtom)
+  const editMode = useAtomAccessor(siteEditMode.active)
+  const editDraft = useAtomAccessor(siteEdit.active)
 
   onMount(() => {
     if (!status() && !statuses().isPending) {
@@ -74,7 +79,7 @@ export const JoinSection = reatomComponent(({ ctx }) => {
     <div id="join" class={joinSection()}>
       <div class="responsive z-1 grid items-center gap-5
         lg:grid-cols-[1.05fr_.95fr] lg:gap-3">
-        <div class="flex flex-col justify-center gap-4 sm:gap-5">
+        <div class="flex flex-col justify-center gap-4 sm:gap-5" data-v2-reveal>
           <Typography class="text-xs uppercase tracking-[0.2em] text-green-400">
             {translate["join.eyebrow"]()}
           </Typography>
@@ -150,12 +155,16 @@ export const JoinSection = reatomComponent(({ ctx }) => {
             </Link>
           </div>
         </div>
-        <div class="transparent-achievement-panel flex flex-col gap-5 bg-black/30
-          p-4 backdrop-blur-sm sm:p-6">
+        <div
+          class="transparent-achievement-panel flex flex-col gap-5 bg-black/30
+          p-4 backdrop-blur-sm sm:p-6"
+          data-v2-reveal
+        >
           <div class="flex items-center justify-between gap-3">
             <div class="flex items-center gap-2">
               <span
-                class="h-2.5 w-2.5 rounded-full"
+                class="v2-status-dot h-2.5 w-2.5 rounded-full"
+                data-online={isOnline() ? "true" : "false"}
                 classList={{
                   "bg-green-500": isOnline(),
                   "bg-red-500": !!status() && !isOnline(),
@@ -177,25 +186,34 @@ export const JoinSection = reatomComponent(({ ctx }) => {
               {translate["join.status.players"]()}
             </Typography>
             <div class="flex items-end gap-2">
-              <span class="text-2xl leading-none text-white
+              {motion ? (
+                <AnimatedNumber
+                  value={players() ?? null}
+                  fallback="—"
+                  disabled={editMode() || editDraft()}
+                  class="text-2xl leading-none text-white text-shadow-lg tabular-nums sm:text-4xl"
+                />
+              ) : (
+                <span class="text-2xl leading-none text-white
                 text-shadow-lg tabular-nums sm:text-4xl">
-                {players() ?? "—"}
-              </span>
+                  {players() ?? "—"}
+                </span>
+              )}
               <span class="mb-1 text-sm text-neutral-400 tabular-nums">
                 / {maxPlayers() || "—"}
               </span>
             </div>
             <div class="mt-1 h-2 w-full border border-black/50 bg-neutral-900/80">
               <div
-                class="h-full bg-green-500/80"
-                style={{ width: `${fillPercent()}%` }}
+                class="v2-live-bar-fill h-full origin-left bg-green-500/80"
+                style={{ transform: `scaleX(${fillPercent() / 100})` }}
               />
             </div>
           </div>
           <div class="flex flex-col gap-2">
             <For each={servers()}>
               {([key, server]) => (
-                <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center justify-between gap-3" data-v2-reveal>
                   <div class="flex min-w-0 items-center gap-2">
                     <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-green-500" />
                     <Typography class="truncate text-sm text-neutral-300">

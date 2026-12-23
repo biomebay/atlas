@@ -1,0 +1,20 @@
+.art-parallax-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html:not([data-art-parallax-off]) .landing-v2 [data-art-parallax] .art-parallax-media {
+    transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  html:not([data-art-parallax-off]) .landing-v2 [data-art-parallax]:hover .art-parallax-media {
+    transform: translate3d(
+      calc(var(--art-px, 0) * -18px),
+      calc(var(--art-py, 0) * -12px),
+      0
+    ) scale(1.06);
+    will-change: transform;
+  }
+}

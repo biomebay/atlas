@@ -15,14 +15,14 @@ export const HeroSection = () => {
 
   return (
     <Show when={!hidden()}>
-      <div id="title" class={sectionVariant()}>
+      <div id="title" class={sectionVariant()} data-art-parallax>
         <div class="absolute top-0 right-0 left-0 overflow-hidden h-full">
           <img
             src={introImage}
             alt=""
             fetchpriority="high"
             loading="eager"
-            class="w-full h-full absolute top-0 right-0 left-0 object-cover brightness-65"
+            class="art-parallax-media w-full h-full absolute top-0 right-0 left-0 object-cover brightness-65"
           />
           <div class="absolute inset-0
         bg-[linear-gradient(180deg,rgba(13,13,13,.5)_0%,rgba(13,13,13,.88)_65%,rgba(13,13,13,.95)_100%)]
@@ -47,17 +47,23 @@ export const HeroSection = () => {
                 class={sectionVariantChild().subtitle({ className: "mb-4 text-balance" })}
               />
               <BlockControls id="hero" />
-              <h3 class={sectionVariantChild().description({ className: "text-shadow-lg text-pretty" })}>
+              <h3
+                class={sectionVariantChild().description({ className: "text-shadow-lg text-pretty" })}
+                data-v2-hero="description"
+              >
                 {translate["welcome.description"]()}
               </h3>
-              <div class="mt-2">
+              <div class="mt-2" data-v2-hero="note">
                 <span class="text-sm text-neutral-300">
                   {translate["welcome.simple"]()}
                 </span>
               </div>
             </div>
-            <div class="flex w-full flex-col items-stretch gap-2 pt-1
-            sm:flex-row sm:items-center">
+            <div
+              class="flex w-full flex-col items-stretch gap-2 pt-1
+            sm:flex-row sm:items-center"
+              data-v2-hero="cta"
+            >
               <Link href="/start" class="w-full sm:w-auto" onClick={() => track("cta:start", { placement: "hero" })}>
                 <Button class="w-full px-8 py-1 sm:py-1">
                   <Typography color="white" class="text-nowrap text-sm sm:text-base text-shadow-xl">

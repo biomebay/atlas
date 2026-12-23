@@ -40,12 +40,18 @@ export default function Page() {
 
   return (
     <div
-      class="flex min-h-screen justify-center items-center px-8"
-      style={{
-        "background-image": `url('${dirtImage}')`
-      }}
+      class="relative flex min-h-screen justify-center items-center overflow-hidden px-8"
+      data-art-parallax
     >
-      <div class="flex flex-col items-center gap-y-2">
+      <div class="art-parallax-layer" aria-hidden="true">
+        <div
+          class="art-parallax-media absolute inset-0"
+          style={{
+            "background-image": `url('${dirtImage}')`
+          }}
+        />
+      </div>
+      <div class="relative z-1 flex flex-col items-center gap-y-2">
         <Typography class="text-neutral-400 text-base md:text-xl font-normal">
           {translate["error-page.title"]()}
         </Typography>

@@ -27,13 +27,13 @@ export const SocialsSection = () => {
 
   return (
     <Show when={!hidden()}>
-      <div id="share" class={sectionVariant()}>
+      <div id="share" class={sectionVariant()} data-art-parallax>
         <div class="absolute top-0 right-0 left-0 overflow-hidden h-full">
           <img
             src={socialsImage}
             alt=""
             loading="lazy"
-            class="w-full h-full object-cover object-center brightness-70"
+            class="art-parallax-media w-full h-full object-cover object-center brightness-70"
           />
           <div class="absolute inset-0
           bg-[linear-gradient(180deg,rgba(13,13,13,.72)_0%,rgba(13,13,13,.35)_45%,rgba(13,13,13,.88)_100%)]"

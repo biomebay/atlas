@@ -4,7 +4,7 @@ import { translate } from "@/shared/locales/helpers"
 import { SpawnCarousel } from "./spawn-carousel"
 import { BlockControls, BlockSubtitle, BlockTitle, useBlockHidden } from "@/shared/components/edit/section-block"
 
-export const SpawnSection = () => {
+export const SpawnSection = ({ motion = false }: { motion?: boolean }) => {
   const hidden = useBlockHidden("spawn")
 
   return (
@@ -14,11 +14,12 @@ export const SpawnSection = () => {
           <div class="flex flex-col gap-4 items-center justify-center
             h-full sm:overflow-hidden relative w-full">
             <div class="flex items-center justify-center h-full w-full">
-              <SpawnCarousel />
+              <SpawnCarousel motion={motion} />
             </div>
             <div
               class="flex flex-col backdrop-blur-sm p-4 transparent-achievement-panel
             w-full gap-2 z-21 lg:w-[60%] xl:w-[70%]"
+              data-v2-reveal
             >
               <BlockTitle
                 id="spawn"

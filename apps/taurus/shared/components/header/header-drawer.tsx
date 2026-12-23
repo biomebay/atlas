@@ -1,4 +1,5 @@
 import { pageState } from "@/shared/models/page.model";
+import { resolveVersionHref } from "@/shared/lib/site-version";
 import { getStaticObject } from "@/shared/lib/helpers";
 import { layoutSettings } from "../settings/settings.model";
 import { getLocale, setLocale, type Locale } from "@/paraglide/runtime";
@@ -36,6 +37,8 @@ const LANGUAGES = ["ru", "en"] as const
 export const HeaderDrawerContent = reatomComponent(({ ctx }) => {
   const urlParsed = useAtomAccessor(pageState.urlParsed)
   const pathname = () => urlParsed()?.pathname;
+  const targetHref = (href?: string) =>
+    href ? resolveVersionHref(pathname(), href) : "";
 
   const handleToPage = (href?: string) => {
     if (!href) return;
@@ -68,12 +71,12 @@ export const HeaderDrawerContent = reatomComponent(({ ctx }) => {
               <Show when={item.href}>
                 {(href) => (
                   <a
-                    href={href()}
-                    onClick={() => handleToPage(href())}
+                    href={targetHref(href())}
+                    onClick={() => handleToPage(targetHref(href()))}
                     class={itemVariant()}
                   >
                     <div class="flex items-center gap-1">
-                      <Show when={href() === pathname()}>
+                      <Show when={targetHref(href()) === pathname()}>
                         <ExperienceCircle />
                       </Show>
                       <Typography>{item.name}</Typography>
@@ -104,12 +107,12 @@ export const HeaderDrawerContent = reatomComponent(({ ctx }) => {
                       <For each={data()}>
                         {(item) => (
                           <a
-                            href={item.href}
-                            onClick={() => handleToPage(item.href)}
+                            href={targetHref(item.href)}
+                            onClick={() => handleToPage(targetHref(item.href))}
                             class={itemVariant()}
                           >
                             <div class="flex items-center gap-1">
-                              <Show when={item.href === pathname()}>
+                              <Show when={targetHref(item.href) === pathname()}>
                                 <ExperienceCircle />
                               </Show>
                               <Typography>{item.name}</Typography>

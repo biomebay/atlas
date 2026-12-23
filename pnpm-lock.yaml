@@ -570,6 +570,9 @@ importers:
       '@distribate/storage':
         specifier: 0.3.0
         version: 0.3.0(@reatom/framework@3.4.68)(@reatom/npm-react@3.10.6(react@19.3.1))(react@19.3.1)
+      '@labpics/motion':
+        specifier: 0.6.0
+        version: 0.6.0(react@19.3.1)(solid-js@1.9.13)
       '@reatom/framework':
         specifier: 3.4.68
         version: 3.4.68
@@ -2004,6 +2007,36 @@ packages:
 
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
+
+  '@labpics/motion@0.6.0':
+    resolution: {integrity: sha512-fxK/MdVW70BGEaseUp8V/o1gYL9JjyLQAz81xER6hvW6U9/jjZQ3u3lr4BdodVuv2VGd1DHa2XC+boMi3Gsovg==}
+    engines: {node: '>=22'}
+    peerDependencies:
+      '@angular/core': '>=16.0.0'
+      '@builder.io/qwik': '>=1.4.0'
+      lit: '>=3.0.0'
+      preact: '>=10.3.1'
+      react: '>=18.0.0'
+      solid-js: '>=1.8.0'
+      svelte: '>=4.0.0'
+      vue: '>=3.0.0'
+    peerDependenciesMeta:
+      '@angular/core':
+        optional: true
+      '@builder.io/qwik':
+        optional: true
+      lit:
+        optional: true
+      preact:
+        optional: true
+      react:
+        optional: true
+      solid-js:
+        optional: true
+      svelte:
+        optional: true
+      vue:
+        optional: true
 
   '@lix-js/sdk@0.20.1':
     resolution: {integrity: sha512-oscOFP8Cr1My6Wh2KVYC9+aJ1mHs+d7vnD+7PPJaA4L+Y1FR37Sm99SrFGfvUizaj/XtRi2GlDF2IOFt9iXMNQ==}
@@ -8431,6 +8464,11 @@ snapshots:
     dependencies:
       '@jridgewell/resolve-uri': 3.1.2
       '@jridgewell/sourcemap-codec': 1.5.5
+
+  '@labpics/motion@0.6.0(react@19.3.1)(solid-js@1.9.13)':
+    optionalDependencies:
+      react: 19.3.1
+      solid-js: 1.9.13
 
   '@lix-js/sdk@0.20.1':
     dependencies:

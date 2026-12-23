@@ -35,8 +35,10 @@ const NewsCard = (props: { item: NewsItem }) => {
       target="_blank"
       rel="noreferrer"
       class="group flex flex-col overflow-hidden transparent-achievement-panel"
+      data-v2-card
+      data-v2-reveal
     >
-      <div class="relative aspect-video w-full overflow-hidden bg-neutral-900">
+      <div class="relative aspect-video w-full overflow-hidden bg-neutral-900" data-v2-card-media>
         <Show when={props.item.imageUrl}>
           {(src) => (
             <img
@@ -104,7 +106,7 @@ export const NewsSection = reatomComponent(({ ctx }) => {
     <div id="news" class="section-edge relative flex w-full flex-col items-center py-16 sm:py-20 lg:py-28">
       <div class="responsive z-1 flex flex-col gap-6 sm:gap-8">
         <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-          <div class="flex flex-col gap-1">
+          <div class="flex flex-col gap-1" data-v2-reveal>
             <BlockTitle
               id="news"
               fallback={translate["news.title"]()}

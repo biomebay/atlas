@@ -14,10 +14,14 @@ const url = getStaticObject("backgrounds", "rules_background.png")
 export default function Page() {
   return (
     <MainWrapperPage variant="with_section">
-      <div
-        class={sectionVariant({ className: "bg-bottom md:bg-center bg-cover" })}
-        style={{ "background-image": `url(${url})` }}
-      >
+      <div class={sectionVariant()} data-art-parallax>
+        <div class="art-parallax-layer" aria-hidden="true">
+          <div
+            class="art-parallax-media absolute inset-0 bg-cover bg-bottom
+              bg-no-repeat md:bg-center"
+            style={{ "background-image": `url(${url})` }}
+          />
+        </div>
         <Overlay variant="default" />
         <WrapperTitle>
           <div class="flex flex-col gap-6 w-full lg:max-w-3xl items-start justify-start">

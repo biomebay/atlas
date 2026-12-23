@@ -3,7 +3,18 @@ import { translate } from "@/shared/locales/helpers";
 import { env } from "@/shared/env";
 import { action, atom, withAssign, type Ctx } from "@reatom/framework";
 
-export const createIdeas = () => ([
+export type Idea = {
+  title: string;
+  tabTitle: string;
+  image: string;
+  description: string;
+  link?: {
+    title: string;
+    href: string;
+  };
+};
+
+export const createIdeas = (): Idea[] => ([
   {
     title: translate["gameplay.1.title"](),
     tabTitle: translate["gameplay.1.short"](),

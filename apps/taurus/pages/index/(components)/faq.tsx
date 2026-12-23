@@ -22,7 +22,7 @@ export const FaqSection = reatomComponent(({ ctx }) => {
   return (
     <div id="faq" class="section-edge relative flex w-full flex-col items-center py-16 sm:py-20 lg:py-28">
       <div class="responsive z-1 grid gap-6 lg:grid-cols-[.8fr_1.2fr] lg:gap-12">
-        <div class="flex flex-col gap-1">
+        <div class="flex flex-col gap-1" data-v2-reveal>
           <BlockTitle
             id="faq"
             fallback={translate["faq.title"]()}
@@ -35,11 +35,13 @@ export const FaqSection = reatomComponent(({ ctx }) => {
           />
           <BlockControls id="faq" />
         </div>
-        <FaqAccordion
-          items={items}
-          open={open}
-          onChange={(value) => setFaqOpen(ctx, value)}
-        />
+        <div class="w-full" data-v2-reveal>
+          <FaqAccordion
+            items={items}
+            open={open}
+            onChange={(value) => setFaqOpen(ctx, value)}
+          />
+        </div>
       </div>
     </div>
   )

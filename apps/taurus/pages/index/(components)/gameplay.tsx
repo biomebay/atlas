@@ -1,4 +1,4 @@
-import { createEffect, createMemo, For, on, Show } from "solid-js";
+import { createEffect, createMemo, For, on, onCleanup, onMount, Show } from "solid-js";
 import { tv } from "tailwind-variants";
 import { createIdeas, selectedKeyAtom } from "../(models)/gameplay.model";
 import { Typography } from "@/shared/ui/typography";
@@ -21,12 +21,12 @@ const navigationBadge = tv({
   },
 });
 
-const previewCard = tv({
+export const previewCard = tv({
   base: `relative flex w-full overflow-hidden transparent-achievement-panel
     min-h-80 sm:min-h-96 lg:min-h-115 lg:max-w-5xl`,
 });
 
-const previewText = tv({
+export const previewText = tv({
   base: `relative z-1 flex flex-col justify-center gap-3 p-5 sm:p-7 lg:w-3/4 lg:p-10`,
 });
 
@@ -38,7 +38,12 @@ const arrowButton = tv({
 
 const getIsActiveAtom = (id: number) => atom((ctx) => ctx.spy(selectedKeyAtom) === id);
 
-const IdeasItem = reatomComponent<{ idx: number, title: string, ref: (el: HTMLButtonElement) => void }>(
+const IdeasItem = reatomComponent<{
+  idx: number,
+  title: string,
+  motion?: boolean,
+  ref: (el: HTMLButtonElement) => void
+}>(
   ({ ctx, ...props }) => {
     const isActive = useAtomAccessor(getIsActiveAtom(props.idx));
 
@@ -53,7 +58,7 @@ const IdeasItem = reatomComponent<{ idx: number, title: string, ref: (el: HTMLBu
         tabindex={isActive() ? 0 : -1}
         data-state={isActive() ? "active" : "inactive"}
         onClick={() => selectedKeyAtom(ctx, props.idx)}
-        class={navigationBadge({ variant: isActive() ? "selected" : "unselected" })}
+        class={`${navigationBadge({ variant: isActive() ? "selected" : "unselected" })}${props.motion ? " v2-ideas-tab" : ""}`}
       >
         <span class="truncate">{props.title}</span>
       </button>
@@ -62,10 +67,20 @@ const IdeasItem = reatomComponent<{ idx: number, title: string, ref: (el: HTMLBu
   "IdeasItem",
 );
 
-export const IdeasNav = reatomComponent(({ ctx }) => {
+export const IdeasNav = reatomComponent<{ motion?: boolean }>(({ ctx, motion = false }) => {
   const selected = useAtomAccessor(selectedKeyAtom);
   const ideas = createIdeas();
   const tabs: HTMLButtonElement[] = [];
+  let strip: HTMLDivElement | undefined;
+  let indicator: HTMLSpanElement | undefined;
+
+  const placeIndicator = () => {
+    if (!motion || !strip || !indicator) return;
+    const tab = tabs[selected()];
+    if (!tab) return;
+    indicator.style.transform = `translate3d(${tab.offsetLeft}px, 0, 0) scaleX(${tab.offsetWidth})`;
+    indicator.style.opacity = "1";
+  };
 
   const focusTab = (index: number) => {
     selectedKeyAtom(ctx, index);
@@ -111,7 +126,21 @@ export const IdeasNav = reatomComponent(({ ctx }) => {
       - (list.clientWidth - tab.clientWidth) / 2;
 
     list.scrollTo({ left, behavior: "smooth" });
+    placeIndicator();
   }, { defer: true }));
+
+  onMount(() => {
+    if (!motion) return;
+
+    placeIndicator();
+
+    const observer = new ResizeObserver(() => placeIndicator());
+    if (strip) observer.observe(strip);
+    for (const tab of tabs) if (tab) observer.observe(tab);
+    void document.fonts?.ready.then(() => placeIndicator(), () => undefined);
+
+    onCleanup(() => observer.disconnect());
+  });
 
   return (
     <div
@@ -127,21 +156,26 @@ export const IdeasNav = reatomComponent(({ ctx }) => {
         <Icon name="sprite:arrow-left" class="size-5" />
       </button>
       <div
+        ref={(el) => (strip = el)}
         role="tablist"
         aria-label={translate["features.title"]()}
         aria-orientation="horizontal"
-        class="flex min-w-0 max-w-[calc(100vw-8.5rem)] snap-x items-center gap-1
-          overflow-x-auto scrollbar scrollbar-h-0 scrollbar-thumb-neutral-900"
+        class={`flex min-w-0 max-w-[calc(100vw-8.5rem)] snap-x items-center gap-1
+          overflow-x-auto scrollbar scrollbar-h-0 scrollbar-thumb-neutral-900 ${motion ? "relative" : ""}`}
       >
         <For each={ideas}>
           {(idea, idx) => (
             <IdeasItem
               idx={idx()}
               title={idea.tabTitle}
+              motion={motion}
               ref={(el) => (tabs[idx()] = el)}
             />
           )}
         </For>
+        {motion ? (
+          <span ref={(el) => (indicator = el)} class="v2-ideas-indicator" aria-hidden="true" />
+        ) : null}
       </div>
       <button
         type="button"

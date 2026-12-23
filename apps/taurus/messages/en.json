@@ -86,10 +86,16 @@
     "details": "Details",
     "play": "Play"
   },
+  "site-version": {
+    "label": "Site version"
+  },
   "contacts": {
     "title": "Project Socials",
     "subtitle": "Announcements, events and live chat - pick the place that suits you.",
     "item-title": "Go to",
+    "server-list": {
+      "online": "Online"
+    },
     "items": {
       "discord": {
         "description": "Events, voice channels and looking for a team."

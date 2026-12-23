@@ -39,10 +39,13 @@ export default function Page() {
         })}
       />
       <Show when={!heroHidden()}>
-      <div
-        class={sectionVariant()}
-        style={{ "background-image": `url(${bgImage})` }}
-      >
+      <div class={sectionVariant()} data-art-parallax>
+        <div class="art-parallax-layer" aria-hidden="true">
+          <div
+            class="art-parallax-media absolute inset-0"
+            style={{ "background-image": `url(${bgImage})` }}
+          />
+        </div>
         <Overlay variant="default" />
         <WrapperTitle>
           <div class="flex flex-col gap-6 w-full lg:max-w-3xl items-start justify-start">

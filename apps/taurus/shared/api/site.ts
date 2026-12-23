@@ -121,7 +121,7 @@ function isObject(value: unknown): value is Record<string, unknown> {
 type ContentHeaders = Record<string, string>
 
 /** One request per page on the server render; the API caches the document. */
-type SiteAccess =
+export type SiteAccess =
   paths["/site/access"]["get"]["responses"][200]["content"]["application/json"]["data"]
 
 export async function fetchSiteAccess(headers: ContentHeaders): Promise<SiteAccess | null> {
