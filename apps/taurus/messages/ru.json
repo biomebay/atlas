@@ -106,6 +106,7 @@
     }
   },
   "header": {
+    "brand": "Biomebay",
     "menu": "Меню",
     "links": {
       "servers": "Серверы",

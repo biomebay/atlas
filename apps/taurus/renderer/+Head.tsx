@@ -88,6 +88,13 @@ export default function HeadDefault() {
         href="/fonts/minecraft.ttf"
         crossOrigin=""
       />
+      <link
+        rel="preload"
+        as="font"
+        type="font/ttf"
+        href="/fonts/PIXY.ttf"
+        crossOrigin=""
+      />
     </>
   );
 }

@@ -163,8 +163,14 @@ export const Header = () => {
       class={`header flex h-16 items-center justify-between fixed top-0 w-full bg-repeat-x z-50 px-4 xl:absolute xl:px-8`}
       style={{ "background-size": '160px', "background-image": `url(${bgImage})` }}
     >
-      <Link href="/" class="bg-transparent cursor-pointer flex items-center">
-        <img src={logoImage} draggable={false} width={40} height={40} class="rounded-[10px]" title="Biomebay" alt="Biomebay" />
+      <Link
+        href="/"
+        class="bg-transparent cursor-pointer flex h-full w-fit items-center gap-2 text-neutral-100 duration-150 hover:text-white"
+      >
+        <img src={logoImage} draggable={false} width={40} height={40} class="size-10 shrink-0 rounded-[10px]" alt="" />
+        <div class="flex h-10 items-end">
+          <span class="font-pixy text-3xl leading-6">{translate["header.brand"]()}</span>
+        </div>
       </Link>
       <div class="absolute inset-y-0 left-1/2 hidden -translate-x-1/2 items-center gap-8 xl:flex">
         <For each={createMainHeaderLinks()}>
