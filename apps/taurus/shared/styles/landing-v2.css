@@ -187,15 +187,6 @@
   transform: scale(0.985);
 }
 
-@keyframes v2-spawn-sheen {
-  from {
-    background-position: 0% 0;
-  }
-  to {
-    background-position: 200% 0;
-  }
-}
-
 /* Ark keeps dots clickable/keyboard-accessible; marker follows native scroll. */
 .landing-v2 .v2-spawn-indicator-group {
   position: relative;
@@ -244,32 +235,13 @@
   margin-top: -4px;
   pointer-events: none;
   opacity: 0;
-  background-color: rgb(113 113 122 / 0.65);
+  background-color: #55ff55;
   transform-origin: center;
   will-change: transform;
 }
 
 .landing-v2 .v2-spawn-indicator-group[data-ready="true"] .v2-spawn-marker {
   opacity: 1;
-}
-
-.landing-v2 .v2-spawn-marker::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image: linear-gradient(
-    90deg,
-    #166534 0%,
-    #22c55e 20%,
-    #55ff55 40%,
-    #bbf7d0 55%,
-    #4ade80 72%,
-    #22c55e 88%,
-    #166534 100%
-  );
-  background-size: 200% 100%;
-  opacity: calc(0.3 + var(--v2-spawn-focus, 1) * 0.7);
-  animation: v2-spawn-sheen 2.6s linear infinite;
 }
 
 .landing-v2 #share {
@@ -408,6 +380,25 @@
 }
 
 @media (max-width: 639px) {
+  .landing-v2 #spawn {
+    min-height: 0;
+    padding-block: 40px;
+  }
+
+  .landing-v2 #spawn .v2-spawn-layout {
+    gap: 12px;
+  }
+
+  .landing-v2 #spawn .v2-spawn-caption {
+    padding: 12px;
+  }
+
+  .landing-v2 #spawn .v2-spawn-slide {
+    height: auto;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+  }
+
   .landing-v2 .v2-socials-boards {
     grid-template-columns: 1fr;
     gap: 12px;

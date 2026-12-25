@@ -6,6 +6,7 @@ Run from `apps/taurus` or with the package filter.
 
 ```bash
 pnpm --filter taurus dev          # apps/taurus/.env (see .env.example); Vike on :3005
+pnpm --filter taurus dev:prod     # dev server against the production API/env; Vike on :3005
 pnpm --filter taurus type-check   # tsc --build
 pnpm --filter taurus test:e2e     # Playwright + mock API on :3101
 pnpm --filter taurus test:e2e:install
@@ -14,9 +15,11 @@ pnpm --filter taurus size         # local size report
 pnpm --filter taurus size:prod    # build + upload the size report
 ```
 
-- `dev` and `build:prod` read public `VITE_*` values from `apps/taurus/.env`
-  (see `.env.example`); CI resolves them from repository variables with no
-  defaults. Without them, use `e2e/serve.mjs` for a mocked SSR check.
+- `dev`, `dev:prod` and `build:prod` read public `VITE_*` values from
+  `apps/taurus/.env` (see `.env.example`); `dev:prod` runs the dev server with
+  `STAGE=prod` and real production API/volume values, while CI resolves them
+  from repository variables with no defaults. Without them, use
+  `e2e/serve.mjs` for a mocked SSR check.
 - `lint` is not a gate: the root Biome config excludes `apps/taurus`. Do not
   claim a lint pass; rely on `type-check`, e2e and review.
 - `size:prod` uses the prod `STAGE`; CI uploads the same report on `main`.

@@ -1,9 +1,7 @@
-import { createEffect, createMemo, For, on, onCleanup, onMount, Show } from "solid-js";
+import { createEffect, For, on, onCleanup, onMount } from "solid-js";
 import { tv } from "tailwind-variants";
 import { createIdeas, selectedKeyAtom } from "../(models)/gameplay.model";
-import { Typography } from "@/shared/ui/typography";
 import { Icon } from "@/shared/ui/icon";
-import { Link } from "@/shared/components/link";
 import { atom } from "@reatom/framework";
 import { useAtomAccessor } from "@/shared/lib/utils";
 import { reatomComponent } from "@/shared/lib/reatom";
@@ -192,65 +190,3 @@ export const IdeasNav = reatomComponent<{ motion?: boolean }>(({ ctx, motion = f
   );
 }, "IdeasNav");
 
-export const IdeaPreviewCard = reatomComponent(({ ctx }) => {
-  const selected = useAtomAccessor(selectedKeyAtom);
-  const idea = createMemo(() => createIdeas()[selected()]);
-
-  let startX: number | null = null;
-
-  const onPointerDown = (event: PointerEvent) => {
-    if (event.pointerType === "touch") startX = event.clientX;
-  };
-
-  const onPointerUp = (event: PointerEvent) => {
-    if (startX === null) return;
-
-    const delta = event.clientX - startX;
-    startX = null;
-
-    if (Math.abs(delta) < 60) return;
-    if (delta < 0) selectedKeyAtom.next(ctx);
-    else selectedKeyAtom.prev(ctx);
-  };
-
-  return (
-    <div
-      id="feature-panel"
-      role="tabpanel"
-      aria-labelledby={`feature-tab-${selected()}`}
-      tabindex={0}
-      onPointerDown={onPointerDown}
-      onPointerUp={onPointerUp}
-      class={previewCard()}
-    >
-      <img
-        src={idea().image}
-        alt=""
-        width={1000}
-        height={1000}
-        loading="lazy"
-        class="absolute inset-0 size-full object-cover brightness-55"
-      />
-      <div class="absolute inset-0
-        max-sm:bg-[linear-gradient(180deg,rgba(10,10,12,.2)_0%,rgba(10,10,12,.55)_45%,rgba(10,10,12,.9)_100%)]
-        sm:bg-[linear-gradient(90deg,rgba(10,10,12,.9)_0%,rgba(10,10,12,.62)_55%,rgba(10,10,12,.18)_100%)]" />
-      <div class={previewText()}>
-        <Typography class="text-xl text-shadow-xl sm:text-3xl lg:text-4xl">
-          {idea().title}
-        </Typography>
-        <Typography class="text-base leading-6 text-neutral-100 text-shadow-lg sm:text-lg lg:text-xl">
-          {idea().description}
-        </Typography>
-        <Show when={idea().link}>
-          {(item) => (
-            <Link href={item().href} class="mt-2 w-fit">
-              <span class="button inline-flex items-center px-4 py-2 text-sm font-semibold text-white">
-                {item().title}
-              </span>
-            </Link>
-          )}
-        </Show>
-      </div>
-    </div>
-  );
-}, "IdeaPreviewCard");

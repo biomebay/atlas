@@ -108,6 +108,12 @@
   "header": {
     "brand": "Biomebay",
     "menu": "Menu",
+    "close": "Close",
+    "back": "Back",
+    "menu-hint": "Choose an item or section",
+    "submenu-hint": "Choose an item",
+    "open-section": "Open section",
+    "close-hint": "Tap the chest in the header to close",
     "links": {
       "servers": "Servers",
       "gallery": "Gallery",
@@ -124,6 +130,7 @@
     }
   },
   "footer": {
+    "navigation": "Footer links",
     "links": {
       "privacy": "Privacy Policy",
       "terms": "Terms of Service",
@@ -419,6 +426,7 @@
     "title": "Settings",
     "trigger": "Open site settings",
     "done": "Done",
+    "hint": "Applies immediately",
     "previous": "Previous option",
     "next": "Next option"
   },

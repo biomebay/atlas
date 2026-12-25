@@ -7,13 +7,14 @@
   },
   "scripts": {
     "dev": "cross-env STAGE=dev vike dev --port 3005 --host",
+    "dev:prod": "cross-env STAGE=prod vike dev --port 3005 --host",
     "build:prod": "cross-env STAGE=prod vike build && cross-env STAGE=prod node scripts/seo.ts",
     "seo": "node scripts/seo.ts",
     "start:prod": "cross-env STAGE=prod node ./dist/server/index.mjs --port 3005",
     "preview": "vike preview --port 3005 --host",
     "--------------": "",
     "lint": "pnpm biome lint",
-    "type-check": "tsc --build",
+    "type-check": "node scripts/fix-sprite.mjs && tsc --build",
     "------------------": "",
     "size": "node ../../scripts/build-size.mjs --app taurus",
     "size:prod": "cross-env STAGE=prod sh ./scripts/size-prod.sh",
@@ -27,7 +28,6 @@
   "dependencies": {
     "@ark-ui/solid": "5.36.2",
     "@bprogress/core": "1.3.4",
-    "@corvu/drawer": "0.2.4",
     "@distribate/storage": "0.3.0",
     "@labpics/motion": "0.6.0",
     "@reatom/framework": "3.4.68",

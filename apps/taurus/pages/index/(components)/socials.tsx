@@ -1,13 +1,18 @@
-import { For, Show } from "solid-js"
-import { Link } from "@/shared/components/link"
-import { Typography } from "@/shared/ui/typography"
-import { sectionVariant } from "@/shared/styles/variants"
-import { getStaticObject } from "@/shared/lib/helpers"
-import { track } from "@/shared/lib/umami"
-import { translate } from "@/shared/locales/helpers"
-import { BlockControls, BlockSubtitle, BlockTitle, useBlockHidden } from "@/shared/components/edit/section-block"
+import { For, Show } from "solid-js";
+import { Link } from "@/shared/components/link";
+import { Typography } from "@/shared/ui/typography";
+import { sectionVariant } from "@/shared/styles/variants";
+import { getStaticObject } from "@/shared/lib/helpers";
+import { track } from "@/shared/lib/umami";
+import { translate } from "@/shared/locales/helpers";
+import {
+  BlockControls,
+  BlockSubtitle,
+  BlockTitle,
+  useBlockHidden,
+} from "@/shared/components/edit/section-block";
 
-const socialsImage = getStaticObject("arts", "bzzvanet-newyork.webp")
+const socialsImage = getStaticObject("arts", "bzzvanet-newyork.webp");
 
 const createSocialItems = () => [
   {
@@ -20,10 +25,10 @@ const createSocialItems = () => [
     href: "/telegram",
     description: translate["contacts.items.telegram.description"](),
   },
-]
+];
 
 export const SocialsSection = () => {
-  const hidden = useBlockHidden("share")
+  const hidden = useBlockHidden("share");
 
   return (
     <Show when={!hidden()}>
@@ -35,12 +40,10 @@ export const SocialsSection = () => {
             loading="lazy"
             class="art-parallax-media w-full h-full object-cover object-center brightness-70"
           />
-          <div class="absolute inset-0
-          bg-[linear-gradient(180deg,rgba(13,13,13,.72)_0%,rgba(13,13,13,.35)_45%,rgba(13,13,13,.88)_100%)]"
-          />
+          <div class="v2-socials-scrim absolute inset-0" />
         </div>
         <div class="responsive z-1 flex flex-col gap-6 sm:gap-8">
-          <div class="flex flex-col gap-1">
+          <div class="flex flex-col gap-1" data-v2-reveal>
             <BlockTitle
               id="share"
               fallback={translate["contacts.title"]()}
@@ -53,34 +56,53 @@ export const SocialsSection = () => {
             />
             <BlockControls id="share" />
           </div>
-          <div class="grid w-full gap-3 sm:grid-cols-2 lg:max-w-3xl">
+
+          <div class="v2-socials-boards">
             <For each={createSocialItems()}>
               {(item) => (
                 <Link
                   href={item.href}
                   target="_blank"
                   rel="noreferrer"
-                  onClick={() => track("cta:social", { network: item.name.toLowerCase(), from: "socials" })}
-                  class="group flex flex-col gap-3 transparent-achievement-panel bg-black/40 p-4
-                  backdrop-blur-sm"
+                  onClick={() =>
+                    track("cta:social", {
+                      network: item.name.toLowerCase(),
+                      from: "socials",
+                    })
+                  }
+                  class="v2-social-board transparent-achievement-panel"
+                  data-v2-card
+                  data-v2-reveal
                 >
-                  <div class="flex items-start justify-between gap-4">
-                    <Typography color="white" class="text-xl sm:text-2xl">
+                  <span class="v2-social-board-rivets" aria-hidden="true">
+                    <i />
+                    <i />
+                    <i />
+                    <i />
+                  </span>
+                  <div class="v2-social-board-top">
+                    <Typography color="white" class="v2-social-board-name">
                       {item.name}
                     </Typography>
-                    <span class="text-neutral-500 group-hover:text-green-400">
+                    <span class="v2-social-board-arrow" aria-hidden="true">
                       ↗
                     </span>
                   </div>
-                  <Typography color="gray" class="text-sm leading-5 sm:text-base">
+                  <Typography color="gray" class="v2-social-board-desc">
                     {item.description}
                   </Typography>
-                  <span
-                    class="button mt-auto inline-flex w-fit items-center px-4 py-2
-                      text-sm font-semibold text-white"
-                  >
-                    {translate["contacts.item-title"]()} {item.name}
-                  </span>
+                  <div class="v2-social-board-bottom">
+                    <span class="button v2-social-board-cta">
+                      {translate["contacts.item-title"]()} {item.name}
+                    </span>
+                    <span
+                      class="v2-social-board-online"
+                      aria-hidden="true"
+                    >
+                      <span class="v2-social-board-dot" />
+                      {translate["contacts.server-list.online"]()}
+                    </span>
+                  </div>
                 </Link>
               )}
             </For>
@@ -88,5 +110,5 @@ export const SocialsSection = () => {
         </div>
       </div>
     </Show>
-  )
-}
+  );
+};

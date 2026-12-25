@@ -25,12 +25,12 @@ appears only on editable pages (`editableSitePage` in
 dock into the edit toolbar and hides the version links so navigating away cannot
 drop a draft.
 
-`/v2` is the animated landing candidate under its own
-`pages/v2/+Layout.tsx` (V2-only CSS in `shared/styles/landing-v2.css`, motion
-hooks under `data-v2-*`). V2 page artwork opts into pointer parallax with
-`data-art-parallax` plus an `.art-parallax-media` layer. `renderer/+Layout.tsx`
-mounts `ArtParallaxPage` only for `/v2/**`; V1 renders the same art layers
-statically.
+V1 and V2 now share one implementation: `pages/v2/+Page.tsx` re-exports the
+home page, the route loaders are shared, and `renderer/+Layout.tsx` wraps every
+page in `ArtParallaxPage` plus `LandingLayoutShell` with
+`shared/styles/landing-v2.css`. Artwork still opts into pointer parallax with
+`data-art-parallax` plus an `.art-parallax-media` layer, and shared sections
+use the `data-v2-*` motion hooks.
 
 ## `+data.tsx`
 

@@ -2,6 +2,7 @@ import '@bprogress/core/css';
 import "@/shared/styles/tailwind.css";
 import "@/shared/styles/minecraft.css"
 import "@/shared/styles/art-parallax.css";
+import "@/shared/styles/landing-v2.css";
 import "@/shared/styles/site-dock.css";
 
 import { Toaster } from "@/shared/components/toaster";
@@ -13,6 +14,7 @@ import { LayoutSettings } from '@/shared/components/settings/settings';
 import { AssetPicker } from '@/shared/components/edit/asset-picker';
 import { WeatherLayerRoot } from '@/shared/components/weather-layer';
 import { ArtParallaxPage } from '@/shared/components/art-parallax-page';
+import { LandingLayoutShell } from '@/shared/components/landing-layout-shell';
 import { SiteDock } from '@/shared/components/site-dock';
 import { createEffect, type JSXElement } from 'solid-js';
 import { useCtx } from '@reatom/npm-solid-js';
@@ -20,7 +22,6 @@ import { snapshotAtom } from '@/shared/models/ssr'
 import { action, connectLogger, createCtx, type Ctx } from '@reatom/framework'
 import { reatomContext } from '@reatom/npm-solid-js'
 import type { PageContext } from 'vike/types';
-import { getSiteVersion } from '@/shared/lib/site-version';
 
 interface Fn<Args extends any[] = any[], Return = any> {
   (...a: Args): Return
@@ -63,9 +64,6 @@ const SyncPageCtx = () => {
 }
 
 const LayoutContent = (props: { children: JSXElement }) => {
-  const pageCtx = usePageContext();
-  const isV2 = () => getSiteVersion(pageCtx.urlPathname) === "v2";
-
   return (
     <main>
       <Toaster />
@@ -74,15 +72,9 @@ const LayoutContent = (props: { children: JSXElement }) => {
       <WeatherLayerRoot />
       <AssetPicker />
       <SyncPageCtx />
-      {isV2() ? (
-        <ArtParallaxPage>
-          {props.children}
-        </ArtParallaxPage>
-      ) : (
-        <div id="page-content">
-          {props.children}
-        </div>
-      )}
+      <ArtParallaxPage>
+        <LandingLayoutShell>{props.children}</LandingLayoutShell>
+      </ArtParallaxPage>
       <LayoutSettings />
       <Footer />
     </main>

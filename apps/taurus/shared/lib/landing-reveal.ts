@@ -6,17 +6,17 @@ const REVEAL_DURATION = 420;
 const REVEAL_STAGGER = 55;
 const REVEAL_MAX_STAGGER_STEPS = 4;
 
-export type V2RevealController = {
+export type LandingRevealController = {
   cancel: () => void;
   dispose: () => void;
 };
 
-const NOOP_CONTROLLER: V2RevealController = {
+const NOOP_CONTROLLER: LandingRevealController = {
   cancel: () => undefined,
   dispose: () => undefined,
 };
 
-export function createV2Reveal(root: HTMLElement, isEditing: () => boolean): V2RevealController {
+export function createLandingReveal(root: HTMLElement, isEditing: () => boolean): LandingRevealController {
   if (typeof window === "undefined" || typeof IntersectionObserver !== "function") return NOOP_CONTROLLER;
 
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");

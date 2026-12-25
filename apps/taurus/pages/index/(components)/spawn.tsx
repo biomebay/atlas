@@ -11,14 +11,14 @@ export const SpawnSection = ({ motion = false }: { motion?: boolean }) => {
     <Show when={!hidden()}>
       <div id="spawn" class={sectionVariant()}>
         <div class="flex flex-col items-center z-1 mx-auto responsive justify-center relative">
-          <div class="flex flex-col gap-4 items-center justify-center
-            h-full sm:overflow-hidden relative w-full">
+          <div class={`flex flex-col gap-4 items-center justify-center
+            h-full sm:overflow-hidden relative w-full${motion ? " v2-spawn-layout" : ""}`}>
             <div class="flex items-center justify-center h-full w-full">
               <SpawnCarousel motion={motion} />
             </div>
             <div
-              class="flex flex-col backdrop-blur-sm p-4 transparent-achievement-panel
-            w-full gap-2 z-21 lg:w-[60%] xl:w-[70%]"
+              class={`flex flex-col backdrop-blur-sm p-4 transparent-achievement-panel
+            w-full gap-2 z-21 lg:w-[60%] xl:w-[70%]${motion ? " v2-spawn-caption" : ""}`}
               data-v2-reveal
             >
               <BlockTitle

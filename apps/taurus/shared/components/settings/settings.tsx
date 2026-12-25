@@ -1,12 +1,12 @@
 import { Dialog } from "@ark-ui/solid/dialog";
 import { useAtom } from "@reatom/npm-solid-js";
 import { Portal } from 'solid-js/web'
-import { DialogClose, dialogVariant } from "@/shared/ui/dialog";
 import { getStaticObject } from "@/shared/lib/helpers";
+import { ChestGuiWindow, chestGuiButtonClass } from "@/shared/ui/chest-gui";
 import { layoutSettingsState, layoutSettings } from "./settings.model";
 import { translate } from "../../locales/helpers";
 import { lazy, onCleanup, onMount, Suspense } from "solid-js";
-import { useAtomAccessor } from "@/shared/lib/utils";
+import { cn, useAtomAccessor } from "@/shared/lib/utils";
 import { reatomComponent } from "@/shared/lib/reatom";
 
 const SettingsList = lazy(() => import("./list")
@@ -14,10 +14,6 @@ const SettingsList = lazy(() => import("./list")
 
 const settingsItemImg = getStaticObject("minecraft", "items/compass.webp")
 
-/**
- * Settings live in the header like a Minecraft menu item: a slot-sized button
- * with the usual tooltip, never floating over the page content.
- */
 export const SettingsTrigger = reatomComponent(({ ctx }) => {
   const isOpen = useAtomAccessor(layoutSettingsState.isOpen)
 
@@ -55,23 +51,29 @@ const LayoutSettingsDialog = () => {
   return (
     <Dialog.Root open={isOpenAtom()} onOpenChange={(details) => setIsOpenAtom(details.open)}>
       <Portal>
-        <Dialog.Backdrop class={dialogVariant.backdrop()} />
-        <Dialog.Positioner class={dialogVariant.positioner()}>
-          <Dialog.Content class={dialogVariant.content({ class: "w-full max-w-[440px]!" })}>
-            <Dialog.Title class={`${dialogVariant.title()} text-shadow-lg text-xl sm:text-2xl`}>
-              {translate["settings.title"]()}
-            </Dialog.Title>
-            <div class="flex w-full flex-col px-1">
-              <Suspense>
-                <SettingsList />
-              </Suspense>
-            </div>
-            <div class="flex w-full justify-end pt-1">
-              <Dialog.CloseTrigger class="button px-6 py-1 text-sm text-white">
-                {translate["settings.done"]()}
-              </Dialog.CloseTrigger>
-            </div>
-            <DialogClose />
+        <Dialog.Backdrop class="chest-menu-backdrop fixed inset-0 z-[60] bg-black/65" />
+        <Dialog.Positioner class="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto overscroll-contain p-2">
+          <Dialog.Content class="w-full max-w-[352px] outline-none">
+            <ChestGuiWindow>
+              <div class="flex min-w-0 flex-col gap-1">
+                <Dialog.Title class="text-base leading-none text-[#383838]">
+                  {translate["settings.title"]()}
+                </Dialog.Title>
+                <Dialog.Description class="text-[10px] leading-none text-[#5a5a5a]">
+                  {translate["settings.hint"]()}
+                </Dialog.Description>
+              </div>
+              <div class="mt-2 flex w-full flex-col">
+                <Suspense>
+                  <SettingsList />
+                </Suspense>
+              </div>
+              <div class="mt-2 grid">
+                <Dialog.CloseTrigger class={cn(chestGuiButtonClass, "w-full")}>
+                  {translate["settings.done"]()}
+                </Dialog.CloseTrigger>
+              </div>
+            </ChestGuiWindow>
           </Dialog.Content>
         </Dialog.Positioner>
       </Portal>
@@ -85,7 +87,6 @@ export const LayoutSettings = reatomComponent(({ ctx }) => {
   onMount(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || event.metaKey || event.ctrlKey || event.altKey) return
-      // The dialog closes itself on Escape; only open it when it is closed.
       if (event.defaultPrevented || isOpen()) return
 
       event.preventDefault()

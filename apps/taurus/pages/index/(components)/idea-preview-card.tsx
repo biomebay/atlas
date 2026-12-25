@@ -7,8 +7,8 @@ import { siteEdit } from "@/shared/models/site-edit.model";
 import { siteEditMode } from "@/shared/models/site-edit-mode.model";
 import { Typography } from "@/shared/ui/typography";
 import { Link } from "@/shared/components/link";
-import { createIdeas, selectedKeyAtom, type Idea } from "../../index/(models)/gameplay.model";
-import { previewCard, previewText } from "../../index/(components)/gameplay";
+import { createIdeas, selectedKeyAtom, type Idea } from "../(models)/gameplay.model";
+import { previewCard, previewText } from "./gameplay";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 const SLIDE_DURATION = 300;
@@ -27,8 +27,8 @@ type Slide = {
   key: string;
 };
 
-/** V2-only; cloned edges make swipes wrap, retargeting preserves track position. */
-export const IdeaPreviewCardV2 = reatomComponent(({ ctx }) => {
+/** Cloned edges make swipes wrap, retargeting preserves track position. */
+export const IdeaPreviewCard = reatomComponent(({ ctx }) => {
   const selected = useAtomAccessor(selectedKeyAtom);
   const editMode = useAtomAccessor(siteEditMode.active);
   const editDraft = useAtomAccessor(siteEdit.active);
@@ -370,4 +370,4 @@ export const IdeaPreviewCardV2 = reatomComponent(({ ctx }) => {
       </div>
     </div>
   );
-}, "IdeaPreviewCardV2");
+}, "IdeaPreviewCard");

@@ -34,11 +34,17 @@ export const resolveSpawnSlides = (content: HomeContent | null): SpawnSlide[] =>
 
 export const spawnCarouselState = atom(null, "spawnCarouselState").pipe(
   withAssign((_, name) => ({
-    page: atom(0, `${name}.page`)
+    page: atom(0, `${name}.page`),
+    slidesPerPage: atom(1.4, `${name}.slidesPerPage`)
   }))
 )
 
 export const setSpawnPage = action(
   (ctx, page: number) => spawnCarouselState.page(ctx, page),
   "setSpawnPage"
+)
+
+export const setSpawnSlidesPerPage = action(
+  (ctx, slidesPerPage: number) => spawnCarouselState.slidesPerPage(ctx, slidesPerPage),
+  "setSpawnSlidesPerPage"
 )

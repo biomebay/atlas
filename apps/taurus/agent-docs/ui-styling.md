@@ -44,7 +44,8 @@ never re-implement:
 - `Button`, `Typography`, `Skeleton`, `Icon`.
 - `Dialog` (`dialogVariant`, `DialogClose`) + Ark UI `Dialog.Root`.
 - `Accordion` variants; Ark UI `Accordion.Root`.
-- `Carousel`, `Menu`, `Select`, `Drawer`, `Overlay`, `WrapperTitle`.
+- `Carousel`, `Menu`, `Select`, `Overlay`, `WrapperTitle`.
+- `ChestGuiWindow` and the chest GUI slot/button classes shared by the header menu and settings.
 - `MainWrapperPage`.
 
 Extend a primitive’s variants when the change is reusable; otherwise pass
@@ -52,9 +53,9 @@ Extend a primitive’s variants when the change is reusable; otherwise pass
 
 ## Icons and images
 
-- Icons: `<Icon name="sprite:arrow-left" />`; symbols come from
-  `public/sprites` via `@neodx/svg`. `shared/sprite.gen.ts` and `public/sprites`
-  are generated — do not edit.
+- Icons: `<Icon name="sprite:arrow-left" />`; SVG sources are shared in
+  `pkgs/assets/svg/` and build into `public/sprites` via `@neodx/svg`.
+  `shared/sprite.gen.ts` and `public/sprites` are generated - do not edit.
 - Volume art: `getStaticObject(...)`; never hardcode the volume host.
 - Always set dimensions/aspect ratio; lazy-load below the fold; use
   `fetchpriority="high"` only for the hero.

@@ -6,6 +6,7 @@ import vikeSolid from "vike-solid/vite";
 import svg from '@neodx/svg/vite';
 import { analyzer, unstableRolldownAdapter } from 'vite-bundle-analyzer'
 import { paraglideVitePlugin } from "@inlang/paraglide-js";
+import { sharedPublicAssets } from "@repo/shared/vite/shared-public-assets.mjs";
 
 type Stage = "prod" | "staging";
 
@@ -52,11 +53,12 @@ export default defineConfig(({ mode }) => {
       __STAGE__: JSON.stringify(stage ?? "dev")
     },
     plugins: [
+      sharedPublicAssets(),
       vike(),
       vikeSolid(),
       tailwindcss(),
       svg({
-        inputRoot: 'assets/svg',
+        inputRoot: '../../pkgs/assets/svg',
         output: 'public/sprites',
         fileName: '{name}.{hash:8}.svg',
         metadata: 'shared/sprite.gen.ts',

@@ -11,7 +11,6 @@
 
 :root {
   --bprogress-color: #00AA00;
-  --bprogress-spinner-size: 0px;
 }
 
 @layer base {

@@ -97,3 +97,13 @@ web_modules/
 
 # playwright output
 /e2e/.artifacts/
+
+# Synced from pkgs/assets/public
+/public/apple-touch-icon.png
+/public/favicon-96x96.png
+/public/favicon.ico
+/public/favicon.svg
+/public/fonts/PIXY.ttf
+/public/site.webmanifest
+/public/web-app-manifest-192x192.png
+/public/web-app-manifest-512x512.png

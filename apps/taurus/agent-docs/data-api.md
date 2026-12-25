@@ -100,7 +100,9 @@ getLauncherDownloadUrl("windows-x86_64")
 - `VITE_VOLUME_URL` + `/static/<folder>/<file>` for volume assets.
 - `VITE_APP_URL` for app links, `VITE_MAIN_DOMAIN` for project domain,
   `VITE_LANDING_URL` for share/copy links.
-- Local files live in `public/` (`/imgs/ui`, `/fonts`, `/sprites`).
+- Local files live in `public/` (`/imgs/ui`, `/fonts/minecraft.ttf`, `/sprites`). Shared
+  fonts/favicons/manifest live in `pkgs/assets/public/` and are served/copied by
+  `@repo/shared/vite/shared-public-assets.mjs`; SVG sources live in `pkgs/assets/svg/`.
 - CSS uses the `_VOLUME_URL` placeholder; Vite replaces it at build. Do not
   hardcode the host in CSS.
 - Always set `width`/`height` or an aspect ratio to avoid CLS; pixel art gets

@@ -1,6 +1,12 @@
 import { For } from "solid-js"
 import { entries } from "@reatom/framework"
 import { Typography } from "@/shared/ui/typography"
+import {
+  chestGuiIconSlotClass,
+  chestGuiMiniButtonClass,
+  chestGuiValueButtonClass,
+} from "@/shared/ui/chest-gui"
+import { cn } from "@/shared/lib/utils"
 import { settingsListAtom } from "./settings.model"
 import { useAtomAccessor } from "@/shared/lib/utils"
 import { translate } from "@/shared/locales/helpers"
@@ -24,8 +30,8 @@ export const SettingsList = () => {
         }
 
         return (
-          <div class="flex items-center gap-2 border-b border-white/5 py-2 last:border-b-0">
-            <span class="raised-slot flex size-9 shrink-0 items-center justify-center">
+          <div class="flex items-center gap-2 border-b-2 border-[#a8a8a8] py-2 last:border-b-0">
+            <span class={chestGuiIconSlotClass}>
               <img
                 src={data.icon}
                 alt=""
@@ -33,16 +39,16 @@ export const SettingsList = () => {
                 height={24}
                 loading="lazy"
                 draggable={false}
-                class="size-6 object-contain"
+                class="size-6 object-contain [image-rendering:pixelated]"
               />
             </span>
-            <Typography color="white" class="text-shadow-sm text-sm sm:text-base">
+            <Typography class="text-[13px] leading-4 text-[#383838]">
               {data.title}
             </Typography>
             <div class="ml-auto flex items-center gap-1">
               <button
                 type="button"
-                class="button size-8 shrink-0 p-0 text-lg leading-none"
+                class={cn(chestGuiMiniButtonClass, "text-base")}
                 aria-label={translate["settings.previous"]()}
                 onClick={() => step(-1)}
               >
@@ -50,14 +56,14 @@ export const SettingsList = () => {
               </button>
               <button
                 type="button"
-                class="button min-w-32 px-3 py-1 text-sm sm:min-w-36"
+                class={chestGuiValueButtonClass}
                 onClick={() => step(1)}
               >
                 {current().title}
               </button>
               <button
                 type="button"
-                class="button size-8 shrink-0 p-0 text-lg leading-none"
+                class={cn(chestGuiMiniButtonClass, "text-base")}
                 aria-label={translate["settings.next"]()}
                 onClick={() => step(1)}
               >

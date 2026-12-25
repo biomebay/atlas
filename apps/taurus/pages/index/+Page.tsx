@@ -23,7 +23,7 @@ export default function Page() {
   return (
     <MainWrapperPage
       variant="with_section"
-      class={editing() ? "landing-page pb-24" : "landing-page"}
+      class={editing() ? "landing-page landing-page-v2 pb-24" : "landing-page landing-page-v2"}
     >
       <EditProvider
         page="home"
@@ -38,10 +38,10 @@ export default function Page() {
         })}
       />
       <HeroSection />
-      <JoinSection />
+      <JoinSection motion />
       <FeaturesSection />
       <NewsSection />
-      <SpawnSection />
+      <SpawnSection motion />
       <CommunitySection />
       <FaqSection />
       <SocialsSection />
