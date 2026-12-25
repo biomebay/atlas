@@ -1,18 +1,24 @@
-.version-switcher {
+.site-dock {
   position: fixed;
   right: 16px;
   bottom: max(16px, env(safe-area-inset-bottom, 0px));
   z-index: 60;
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
   padding: 4px;
   background-color: #0c0e0c;
   border: 2px solid #3f3f46;
   box-shadow: 4px 4px 0 rgb(0 0 0 / 0.45);
 }
 
-.version-switcher-link {
+.site-dock-versions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.site-dock-link {
   display: inline-flex;
   min-width: 34px;
   align-items: center;
@@ -25,12 +31,26 @@
   text-shadow: 1px 1px #000;
 }
 
-.version-switcher-link:hover {
+.site-dock-link:hover {
   color: #fff;
 }
 
-.version-switcher-link[aria-current="page"] {
+.site-dock-link[aria-current="page"] {
   background-color: #1b2a1e;
   color: #55ff55;
   box-shadow: inset 0 0 0 1px #2f6b3a;
+}
+
+/* In edit mode the dock becomes the toolbar; the panel supplies the frame. */
+.site-dock--editing {
+  left: 50%;
+  right: auto;
+  bottom: max(12px, env(safe-area-inset-bottom, 0px));
+  width: calc(100% - 1.5rem);
+  max-width: 48rem;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  transform: translateX(-50%);
 }

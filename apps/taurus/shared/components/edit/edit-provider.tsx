@@ -1,4 +1,4 @@
-import { createEffect, onMount } from "solid-js"
+import { createEffect, onCleanup, onMount } from "solid-js"
 import { toast } from "solid-sonner"
 import { reatomComponent } from "@/shared/lib/reatom"
 import { useAtomAccessor } from "@/shared/lib/utils"
@@ -25,6 +25,10 @@ export const EditProvider = reatomComponent<{
   const draftError = useAtomAccessor(siteEdit.loadDraft.errorAtom)
 
   onMount(() => hydrateSiteEditMode(ctx))
+
+  onCleanup(() => {
+    siteEdit.close(ctx)
+  })
 
   // Only identity matters: a locale mismatch in the response must not make the
   // effect refetch forever.

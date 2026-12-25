@@ -71,8 +71,12 @@ the API `cors-origins` runtime config (`getUrlConfig("cors-origins")`); without 
 the browser blocks the write requests.
 
 `resolvePageContent` asks `/site/access` on every render, so staff see a fixed
-"Edit page" button (`EditEntry`) even outside edit mode. The button only flips the
-stored flag; the draft is fetched in the browser, so no reload is needed.
+"Edit page" button in `SiteDock` (`shared/components/site-dock.tsx`) on editable
+pages. The dock reads the client `/site/access` fetch (`siteAccessFetch`) for
+both the version links (`nickname`) and the edit entry (`canEdit`); the button
+only flips the stored flag and the draft is fetched in the browser, so no reload
+is needed. While editing, the dock becomes the toolbar and hides the version
+links.
 
 ## Errors
 

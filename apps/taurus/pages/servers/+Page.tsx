@@ -105,7 +105,7 @@ export default function Page() {
         }}
       />
       <ServersView pageData={pageData} editing={editing} />
-      <PageEdit page="servers" kind="servers" content={pageData.content} canEdit={pageData.canEdit} editing={editing} />
+      <PageEdit page="servers" kind="servers" content={pageData.content} editing={editing} />
     </MainWrapperPage>
   )
 }

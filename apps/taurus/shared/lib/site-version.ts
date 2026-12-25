@@ -1,3 +1,5 @@
+import type { SitePage } from "@/shared/api/site";
+
 export type SiteVersion = "v1" | "v2";
 
 const V2_PREFIX = "/v2";
@@ -19,6 +21,13 @@ const normalizePath = (path: string) =>
 
 export const getSiteVersion = (pathname?: string | null): SiteVersion =>
   pathname === V2_PREFIX || pathname?.startsWith(`${V2_PREFIX}/`) ? "v2" : "v1";
+
+const EDITABLE_PATHS: Record<string, SitePage> = {
+  "/": "home",
+  "/servers": "servers",
+  "/start": "start",
+  "/support": "support",
+};
 
 export const resolveVersionHref = (
   pathname: string | undefined | null,
@@ -55,4 +64,11 @@ export const switchVersionHref = (
 
   if (target === "v1") return path;
   return path === "/" ? V2_PREFIX : `${V2_PREFIX}${path}`;
+};
+
+/** Page whose content the in-place editor edits, or null off the editable pages. */
+export const editableSitePage = (pathname?: string | null): SitePage | null => {
+  if (!pathname) return null;
+
+  return EDITABLE_PATHS[switchVersionHref(pathname, "v1")] ?? null;
 };

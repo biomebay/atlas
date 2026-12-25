@@ -153,7 +153,7 @@ export default function Page() {
         </div>
       </div>
       </Show>
-      <PageEdit page="start" kind="sections" content={pageData.content} canEdit={pageData.canEdit} editing={editing} />
+      <PageEdit page="start" kind="sections" content={pageData.content} editing={editing} />
     </MainWrapperPage>
   )
 }

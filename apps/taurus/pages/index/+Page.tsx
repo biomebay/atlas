@@ -45,7 +45,7 @@ export default function Page() {
       <CommunitySection />
       <FaqSection />
       <SocialsSection />
-      <PageEdit page="home" kind="home" content={pageData.content} canEdit={pageData.canEdit} editing={editing} />
+      <PageEdit page="home" kind="home" content={pageData.content} editing={editing} />
     </MainWrapperPage>
   )
 }

@@ -77,7 +77,7 @@ export default function Page() {
       <div id="support-list" class="full-screen-section py-16 lg:py-24">
         <SupportContent />
       </div>
-      <PageEdit page="support" kind="sections" content={pageData.content} canEdit={pageData.canEdit} editing={editing} />
+      <PageEdit page="support" kind="sections" content={pageData.content} editing={editing} />
     </MainWrapperPage>
   )
 }

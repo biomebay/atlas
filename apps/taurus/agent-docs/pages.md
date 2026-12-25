@@ -17,8 +17,13 @@ Public routes today: `/`, `/v2/**`, `/rules`, `/support`, `/gallery`,
 `renderer/+config.ts`; do not add redirects elsewhere. V2 pages live under
 `pages/v2/**` and reuse the shared page modules/loaders; internal `Link`s
 automatically keep the current version prefix (`shared/lib/site-version.ts`).
-The bottom-right version switcher appears only when `/site/access` returns an
-authenticated `nickname` (cookie-backed session).
+The bottom-right dock (`shared/components/site-dock.tsx`) hosts the version
+switcher and the staff entry. `V1`/`V2` links appear only when `/site/access`
+returns an authenticated `nickname` (cookie-backed session); the edit button
+appears only on editable pages (`editableSitePage` in
+`shared/lib/site-version.ts`) with `canEdit`. Entering edit mode turns the same
+dock into the edit toolbar and hides the version links so navigating away cannot
+drop a draft.
 
 `/v2` is the animated landing candidate under its own
 `pages/v2/+Layout.tsx` (V2-only CSS in `shared/styles/landing-v2.css`, motion
