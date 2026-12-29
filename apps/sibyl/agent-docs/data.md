@@ -113,7 +113,7 @@ when `WIKI_API_URL` is not provided by the host.
 | `WIKI_AUTH_CHECK_URL` | server | endpoint that answers from the cookie whether editing is allowed |
 | `WIKI_API_URL` | server | public api for the server folders in the sidebar; defaults to `VITE_API_URL` |
 | `WIKI_REVALIDATE_TOKEN` | server, scripts | bearer token for `POST /api/wiki/revalidate`; the endpoint is disabled without it |
-| `WIKI_REVALIDATE_URL` | `sync:wiki` | full URL of the revalidation endpoint, for example `https://wiki.fasberry.fun/api/wiki/revalidate` |
+| `WIKI_REVALIDATE_URL` | `sync:wiki` | full URL of the revalidation endpoint, for example `https://wiki.biomebay.gg/api/wiki/revalidate` |
 | `VITE_SITE_URL` | build | required base URL for metadata |
 | `VITE_LANDING_URL`, `VITE_APP_URL`, `VITE_API_URL`, `VITE_VOLUME_URL`, `VITE_UMAMI_URL` | build | public URLs |
 | `WIKI_API_URL` | `sync:wiki` | required content source |
@@ -122,7 +122,7 @@ when `WIKI_API_URL` is not provided by the host.
 Access logic lives in `lib/auth.ts`, `getAccess()`:
 `WIKI_EDITOR_OPEN=1` -> the `{id:'local'}` stub; otherwise both `WIKI_AUTH_CHECK_URL` and the incoming
 `cookie` header are required, the request is a `ky` GET with a 5 s timeout and `canEdit` is read from the
-response (including nested `data`/`user`). The httpOnly cookie of the `.fasberry.fun` domain is
+response (including nested `data`/`user`). The httpOnly cookie of the `.biomebay.gg` domain is
 sent to the wiki too and never leaves the server.
 
 Without permission, `PUT`/`POST` answer 403 and the "Edit" button is not rendered.

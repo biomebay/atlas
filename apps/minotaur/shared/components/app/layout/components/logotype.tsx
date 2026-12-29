@@ -10,7 +10,7 @@ export const Logotype = () => {
       className="flex h-full w-fit items-center gap-2"
     >
       <img
-        src="/favicon-full.png"
+        src="/web-app-manifest-512x512.png"
         width={40}
         height={40}
         alt=""

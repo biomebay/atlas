@@ -8,14 +8,15 @@
 `#0a0d0d` background and `#4ade80` accent. The dark sidebar is adjusted separately
 (`.dark #nd-sidebar`).
 
-The project name font is `PIXY` (`@font-face` from `/fonts/PIXY.ttf`), all other text is
-`Golos Text` from `@fontsource-variable/golos-text`, imported in `routes/__root.tsx` - the
-same family minotaur uses. `@theme` maps `"Golos Text Variable"` to `--font-sans`, so Fumadocs and
-Tailwind text use it too.
+The project name font is `PIXY` (`@font-face` from `/fonts/PIXY.ttf`, shared from
+`pkgs/assets/public`), all other text is `Golos Text` loaded from the same Google Fonts
+stylesheet as minotaur (`rootHead` in `lib/seo/metadata.ts`). `@theme` maps `"Golos Text"`
+to `--font-sans`, so Fumadocs and Tailwind text use it too. `public/fonts/golos-text-*.woff2`
+are kept only for Satori when rendering OG cards server-side; the UI does not self-host them.
 
 ## Header
 
-The goal is to match `app.fasberry.fun`: 80px tall.
+The goal is to match `app.biomebay.gg`: 80px tall.
 
 ```css
 #nd-notebook-layout:has(#nd-subnav) { --fd-header-height: 5rem; }
@@ -66,9 +67,10 @@ blocks and a `rounded-full` in one header button - `global.css` overrides those 
 
 ## Favicons
 
-The same set as on `app.fasberry.fun`, stored in `public/`:
-`favicon.ico`, `favicon.svg`, `favicon-96x96.png`, `apple-touch-icon.png`, `site.webmanifest`,
-`web-app-manifest-192x192.png`, `web-app-manifest-512x512.png`.
+The same set as on `app.biomebay.gg`, shared from `pkgs/assets/public/` through
+`@repo/shared/vite/shared-public-assets.mjs`: `favicon.ico`, `favicon.svg`, `favicon-96x96.png`,
+`apple-touch-icon.png`, `site.webmanifest`, `web-app-manifest-192x192.png`,
+`web-app-manifest-512x512.png`. Dev serves them from the package; builds copy them into `public/`.
 
 Wired up in `rootHead` (`lib/seo/metadata.ts`) and rendered by the root route: icon links
 (ico + 96 png + svg), shortcut, apple touch icon, manifest and apple web app title `Biomebay`.

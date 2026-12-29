@@ -7,8 +7,8 @@ hand-written response types where an operation exists.
 
 | Client | Base URL | Use |
 | --- | --- | --- |
-| `client` | `VITE_API_URL` (`api.fasberry.fun`) | Public + main API, user data, panel routes under `/privated/*` |
-| `panelClient` | `VITE_PANEL_API_URL` (`panel.fasberry.fun`) | Panel-only API (glaux) |
+| `client` | `VITE_API_URL` (`api.biomebay.gg`) | Public + main API, user data, panel routes under `/privated/*` |
+| `panelClient` | `VITE_PANEL_API_URL` (`panel.biomebay.gg`) | Panel-only API (glaux) |
 
 Both live in `shared/api/client.ts`; the ergonomic wrapper is
 `shared/lib/client-wrapper.ts`:

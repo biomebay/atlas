@@ -24,7 +24,6 @@
   },
   "dependencies": {
     "@ark-ui/react": "5.36.2",
-    "@fontsource-variable/golos-text": "5.3.1",
     "@reatom/core": "3.10.3",
     "@reatom/framework": "3.4.68",
     "@reatom/npm-react": "3.10.6",

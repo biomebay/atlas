@@ -49,7 +49,7 @@ Taurus ships as a container image, like the other container apps.
 
 - Push to `main` runs `.github/workflows/build-taurus.yml`: it builds the client
   bundle on the runner (`vike build`, node rather than bun)
-  and pushes `registry.fasberry.fun/<stage>/taurus:latest` plus
+  and pushes `registry.biomebay.gg/<stage>/taurus:latest` plus
   `:sha-<commit>` (`linux/amd64`, `apps/taurus/Dockerfile`).
 - The image carries only `dist/`; `entrypoint.sh` runs
   `bun run ./dist/server/index.mjs`.

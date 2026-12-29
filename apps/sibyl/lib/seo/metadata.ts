@@ -47,6 +47,12 @@ export function rootHead(locale: Locale) {
     ],
     links: [
       { rel: 'canonical', href: absolute('/') },
+      { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
+      { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossOrigin: 'anonymous' as const },
+      {
+        rel: 'stylesheet',
+        href: 'https://fonts.googleapis.com/css2?family=Golos+Text:wght@400..900&display=swap',
+      },
       { rel: 'icon', href: '/favicon.ico', sizes: 'any' },
       { rel: 'icon', href: '/favicon-96x96.png', sizes: '96x96', type: 'image/png' },
       { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },

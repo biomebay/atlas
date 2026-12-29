@@ -120,7 +120,7 @@ local Docker daemon by default. Public app URLs come from the gitignored
 
 Container apps (`minotaur`, `taurus`, `sibyl`) deploy by push to `main`.
 `.github/workflows/build-<app>.yml` builds a `linux/amd64` image and pushes
-`registry.fasberry.fun/prod/<app>:latest` plus `:sha-<commit>`. Rollout is
+`registry.biomebay.gg/prod/<app>:latest` plus `:sha-<commit>`. Rollout is
 manual: `ssh i-m '/opt/main/mc deploy prod <app>'`.
 
 - Required repo secrets: `REGISTRY_USERNAME`, `REGISTRY_PASSWORD`; add

@@ -6,5 +6,5 @@ export const onPageTransitionStart: Config["onPageTransitionStart"] = (pageCtx) 
   if (pageCtx.isBackwardNavigation) return;
   
   logRouting(pageCtx.urlPathname, "onPageTransitionStart");
-  BProgress.start()
+  BProgress.configure({ showSpinner: false }).start()
 };

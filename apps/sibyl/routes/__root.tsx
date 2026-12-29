@@ -1,4 +1,3 @@
-import '@fontsource-variable/golos-text';
 import '@/global.css';
 import { createRootRoute, HeadContent, Outlet, Scripts } from '@tanstack/react-router';
 import { deserializePageTree } from 'fumadocs-core/source/client';

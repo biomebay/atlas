@@ -5,10 +5,10 @@
 
 @source "../../pkgs/ui/src/**/*.{ts,tsx}";
 
-/* Golos Text (same family as minotaur), self-hosted via fontsource. */
+/* Golos Text comes from Google Fonts, same stylesheet as minotaur. */
 @theme {
-  --font-sans: "Golos Text Variable", "Golos Text", sans-serif;
-  --default-font-family: "Golos Text Variable", "Golos Text", sans-serif;
+  --font-sans: "Golos Text", sans-serif;
+  --default-font-family: "Golos Text", sans-serif;
 }
 
 @font-face {
@@ -61,7 +61,7 @@
 html {
   scrollbar-gutter: stable;
   background-color: var(--color-fd-background);
-  font-family: "Golos Text Variable", "Golos Text", sans-serif;
+  font-family: "Golos Text", sans-serif;
 }
 
 body {

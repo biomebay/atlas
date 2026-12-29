@@ -1,7 +1,7 @@
 # Project map for agents
 
 Biomebay wiki: TanStack Start (Vite + Nitro) + Fumadocs UI, content in PostgreSQL, editor built on TipTap,
-state on Reatom v3. It lives at `https://wiki.fasberry.fun`; the wiki sits at the domain root and
+state on Reatom v3. It lives at `https://wiki.biomebay.gg`; the wiki sits at the domain root and
 is split by server: `/` and `/<slug>` are the default server (`bisquite`), `/<server>/<slug>` is
 another one, for example `/muffin/armor`.
 

@@ -66,7 +66,7 @@ add/remove/reorder/hide controls. `/start` and `/support` are not prerendered
 (`prerender: false`) because the draft depends on the request cookie. The fixed toolbar saves the draft through `/privated/content/*`, where
 the API re-checks the permission; publish and discard reload the page.
 
-Editors save cross-origin with cookies, so `https://fasberry.fun` must be listed in
+Editors save cross-origin with cookies, so `https://biomebay.gg` must be listed in
 the API `cors-origins` runtime config (`getUrlConfig("cors-origins")`); without it
 the browser blocks the write requests.
 

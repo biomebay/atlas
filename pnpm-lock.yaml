@@ -413,9 +413,6 @@ importers:
       '@ark-ui/react':
         specifier: 5.36.2
         version: 5.36.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@fontsource-variable/golos-text':
-        specifier: 5.3.1
-        version: 5.3.1
       '@reatom/core':
         specifier: 3.10.3
         version: 3.10.3
@@ -1567,9 +1564,6 @@ packages:
 
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
-
-  '@fontsource-variable/golos-text@5.3.1':
-    resolution: {integrity: sha512-ECpitUEGUqJyKxKO3J3ZAMLcJ4oQmhDBamWTQ4bXgjiuKDJ8+8QsX97CdvDa8SoTGYMAz6YxSRweCnoh8xfgrA==}
 
   '@fuma-translate/react@1.0.2':
     resolution: {integrity: sha512-uOiOtBx3nRXR8Nu1GzBf1tApgF1FErDBTHxRIAQeyQdyOoZbrNRN6H4kDCWObY4qyGeGbHydG0DHzgeUgFDMIw==}
@@ -8036,8 +8030,6 @@ snapshots:
   '@floating-ui/utils@0.2.11': {}
 
   '@floating-ui/utils@0.2.12': {}
-
-  '@fontsource-variable/golos-text@5.3.1': {}
 
   '@fuma-translate/react@1.0.2(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:

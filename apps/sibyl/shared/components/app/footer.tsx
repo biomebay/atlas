@@ -44,7 +44,7 @@ export function Footer({ locale }: { locale: Locale }) {
       logo={
         <a href={publicEnv.siteUrl} className="flex h-14 w-fit items-center gap-2">
           <img
-            src="/favicon-full.png"
+            src="/web-app-manifest-512x512.png"
             alt=""
             width={40}
             height={40}

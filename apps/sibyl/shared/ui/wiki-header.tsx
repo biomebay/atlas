@@ -14,7 +14,7 @@ export const WikiHeader = reatomComponent(({ ctx }) => {
     <header className="wiki-header">
       <div className="wiki-header-inner">
         <WikiLink className="wiki-logo" href="/" aria-label="Biomebay wiki">
-          <img src="/favicon-full.png" alt="" width={40} height={40} />
+          <img src="/web-app-manifest-512x512.png" alt="" width={40} height={40} />
           <span className="wiki-brand">
             <span className="wiki-wordmark">Biomebay</span>
             <span className="wiki-wikisub">wiki</span>

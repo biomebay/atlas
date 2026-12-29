@@ -1,6 +1,6 @@
 ## Overview
 
-Project web-app for minecraft server at `https://app.fasberry.fun`: auth and profiles, server control, lands and
+Project web-app for minecraft server at `https://app.biomebay.gg`: auth and profiles, server control, lands and
 worlds, ratings, store, tasks, news and settings.
 
 ## Stack

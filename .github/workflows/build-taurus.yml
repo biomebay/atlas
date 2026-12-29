@@ -22,7 +22,7 @@ jobs:
   build:
     # Self-hosted: the image is pushed to the local registry over loopback;
     # GitHub-hosted runners cannot upload large layers over the home uplink.
-    runs-on: [self-hosted, linux, x64, fasberry]
+    runs-on: [self-hosted, linux, x64, biomebay]
     # Public build-time config for the client bundle: Vite inlines VITE_* and
     # PUBLIC_ENV__* at build time. Values must be defined as repository
     # variables; there are no defaults in this workflow.

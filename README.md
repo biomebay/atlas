@@ -15,9 +15,9 @@
 Welcome to the Biomebay Monorepo, the primary client-side codebase for the Biomebay web landing, app and sibyl.
 
 This repository contains three primary apps:
-- Taurus - [landing](https://fasberry.fun)
-- Minotaur - [app](https://app.fasberry.fun)
-- Sibyl - [wiki](https://wiki.fasberry.fun)
+- Taurus - [landing](https://biomebay.gg)
+- Minotaur - [app](https://app.biomebay.gg)
+- Sibyl - [wiki](https://wiki.biomebay.gg)
 
 ## Preview
 

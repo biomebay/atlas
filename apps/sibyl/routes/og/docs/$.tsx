@@ -45,6 +45,7 @@ async function loadHero() {
 }
 
 async function loadFonts() {
+  // Satori needs raw font files; the UI itself loads Golos Text from Google Fonts.
   const [cyrillic, latin] = await Promise.all([
     readAsset('fonts', 'golos-text-cyrillic.woff2'),
     readAsset('fonts', 'golos-text-latin.woff2'),

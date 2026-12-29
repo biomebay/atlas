@@ -102,5 +102,5 @@ Notes:
 - `pnpm --filter sibyl test:e2e` - Playwright against a production build; see `e2e/README.md`.
   It needs a throwaway PostgreSQL (`E2E_DATABASE_URL`, the script refuses a URL without `e2e`
   in it) and runs its own mock backend, so the real API and session cookies are never touched.
-- Quick check after a rollout: `curl -s -o /dev/null -w '%{http_code}' https://wiki.fasberry.fun/`
+- Quick check after a rollout: `curl -s -o /dev/null -w '%{http_code}' https://wiki.biomebay.gg/`
 - Test the theme animation in Chromium and Firefox separately: the paths differ.

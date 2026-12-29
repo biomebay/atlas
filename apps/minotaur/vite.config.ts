@@ -10,6 +10,7 @@ import tsconfigPaths from 'vite-tsconfig-paths'
 import path from "node:path"
 import { paraglideVitePlugin } from "@inlang/paraglide-js";
 import { SVG_OPTIONS } from "./shared/consts/svg";
+import { sharedPublicAssets } from "@repo/shared/vite/shared-public-assets.mjs";
 import { analyzer } from 'vite-bundle-analyzer'
 
 type Stage = "staging" | "prod"
@@ -102,6 +103,7 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [
+      sharedPublicAssets(),
       vike(),
       react(),
       tailwindcss(),
