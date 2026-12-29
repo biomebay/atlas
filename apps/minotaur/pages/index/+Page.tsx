@@ -11,7 +11,6 @@ import { currentUserState } from "@/shared/models/current-user/index.model";
 import { translate } from "@/shared/locales/helpers";
 import { Icon } from "@/shared/ui/icon";
 import { socialsAtom } from "@/shared/models/shared.model";
-import { SecurityNotificationsBanner } from "@/shared/components/app/settings/components/settings-notifications";
 
 const Socials = reatomComponent(({ ctx }) => {
   const data = ctx.spy(socialsAtom)
@@ -101,7 +100,6 @@ export default function Page() {
     <div className='flex flex-col gap-8 w-full h-full'>
       <HomeHero />
       <StaffTwoFactorNotice />
-      <SecurityNotificationsBanner />
       <HomeBranch />
       <div id="news" className="flex flex-col gap-4 w-full h-full">
         <div className="flex flex-wrap items-center justify-between gap-2">

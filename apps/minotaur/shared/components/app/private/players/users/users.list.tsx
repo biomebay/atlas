@@ -1,11 +1,10 @@
 import { reatomComponent, useUpdate } from "@reatom/npm-react";
 import {
-  isCheckedAtom, type PrivatedUser, users, usersListInView, usersRestrict,
+  isCheckedAtom, type PrivatedUser, users, usersDrawer, usersListInView, usersRestrict,
   usersRestrictState, usersState, usersDataArrAtom, usersRoles, usersAuth
 } from "./models/users.model";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { currentUser } from "@/shared/models/current-user/index.model";
-import { Link } from "@/shared/components/config/link/link";
 import { Avatar } from "@/shared/ui/avatar";
 import { Typography } from "@/shared/ui/typography"
 import { UserActionsWrapper } from "./users.restrict";
@@ -204,7 +203,11 @@ const UsersItem = reatomComponent<PrivatedUser>(({ ctx, avatar, nickname, role }
       }`}
     >
       <UsersItemCheckbox nickname={nickname} />
-      <Link href={`/private/users/${nickname}`} className="flex min-w-0 items-center gap-2">
+      <button
+        type="button"
+        onClick={() => usersDrawer.open(ctx, nickname)}
+        className="flex min-w-0 cursor-pointer items-center gap-2 bg-transparent p-0 text-left"
+      >
         <Avatar url={avatar} nickname={nickname} className="size-6" />
         <Typography className="truncate text-sm font-semibold">
           {nickname}
@@ -212,7 +215,7 @@ const UsersItem = reatomComponent<PrivatedUser>(({ ctx, avatar, nickname, role }
         {isIdentity && (
           <span className="rounded bg-green-500/15 px-1 text-[10px] text-green-300">{translate["panel.you"]()}</span>
         )}
-      </Link>
+      </button>
       {role && (
         <button
           type="button"

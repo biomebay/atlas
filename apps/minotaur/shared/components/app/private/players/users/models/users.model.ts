@@ -182,6 +182,7 @@ export const users = atom(null, "users").pipe(
       withDataAtom(),
       withCache({ swr: false }),
       withStatusesAtom(),
+      withErrorAtom(),
       withAbort()
     ),
     fetchSecurity: reatomAsync(async (ctx, nickname: string) => {
@@ -191,6 +192,7 @@ export const users = atom(null, "users").pipe(
     }, `${name}.fetchSecurity`).pipe(
       withDataAtom(),
       withStatusesAtom(),
+      withErrorAtom(),
       withAbort()
     ),
     rejectSkin: reatomAsync(async (ctx, args: { nickname: string, skinName: string }) => {
@@ -469,6 +471,43 @@ export const usersRoles = atom(null, "_usersRoles").pipe(
   }))
 )
 
+export const usersDrawer = atom(null, "usersDrawer").pipe(
+  withAssign((_, name) => ({
+    nickname: atom<Nullable<string>>(null, `${name}.nickname`).pipe(withReset()),
+    eventsExpanded: atom(false, `${name}.eventsExpanded`).pipe(withReset()),
+    open: action((ctx, nickname: string) => {
+      users.fetchSingle.abort(ctx);
+      users.fetchSecurity.abort(ctx);
+      users.fetchSingle.dataAtom.reset(ctx);
+      users.fetchSecurity.dataAtom.reset(ctx);
+      users.fetchSingle.errorAtom.reset(ctx);
+      users.fetchSecurity.errorAtom.reset(ctx);
+      usersDrawer.eventsExpanded.reset(ctx);
+      usersDrawer.nickname(ctx, nickname);
+      users.fetchSingle(ctx, nickname);
+      users.fetchSecurity(ctx, nickname);
+    }, `${name}.open`),
+    close: action((ctx) => {
+      users.fetchSingle.abort(ctx);
+      users.fetchSecurity.abort(ctx);
+      users.fetchSingle.dataAtom.reset(ctx);
+      users.fetchSecurity.dataAtom.reset(ctx);
+      users.fetchSingle.errorAtom.reset(ctx);
+      users.fetchSecurity.errorAtom.reset(ctx);
+      usersDrawer.eventsExpanded.reset(ctx);
+      usersDrawer.nickname.reset(ctx);
+    }, `${name}.close`),
+    toggleEvents: action((ctx) => {
+      usersDrawer.eventsExpanded(ctx, (value) => !value);
+    }, `${name}.toggleEvents`),
+    changeRole: action((ctx, nickname: string, roleId: number) => {
+      usersRestrictState.nicknames(ctx, new Set([nickname]));
+      usersRestrictState.targetRoleId(ctx, roleId);
+      usersRoles.before(ctx, [nickname], { type: "change_role" });
+    }, `${name}.changeRole`),
+  }))
+)
+
 export type Role = { name: string, id: number }
 
 export const usersLengthAtom = atom((ctx) => ctx.spy(usersDataArrAtom)?.length ?? 0)
@@ -480,7 +519,6 @@ const updateUsersData = action((
   updates: Partial<PrivatedUser>
 ) => {
   users.fetch.cacheAtom.reset(ctx);
-
   usersState.data(ctx, (state) => {
     const updated: typeof state = new Map();
 
@@ -489,8 +527,13 @@ const updateUsersData = action((
       updated.set(key, targets ? { ...value, ...updates } : value);
     }
 
-    return updated
-  })
+    return updated;
+  });
+
+  const single = ctx.get(users.fetchSingle.dataAtom);
+  if (single && nicknames.includes(single.nickname)) {
+    users.fetchSingle.dataAtom(ctx, { ...single, ...updates });
+  }
 })
 
 export const usersSelectedOverAtom = atom((ctx) => ctx.spy(usersSelectedLengthAtom) >= 2)
@@ -583,6 +626,7 @@ export const usersAuth = atom(null, "usersAuth").pipe(
             usersAuthState.deleteUser.isConfirmed(ctx, false);
 
             usersState.data.delete(ctx, nickname)
+            if (ctx.get(usersDrawer.nickname) === nickname) usersDrawer.close(ctx);
           },
           onReject: (ctx, e) => {
             users.refetchAll(ctx)
@@ -615,16 +659,13 @@ export const usersAuth = atom(null, "usersAuth").pipe(
       withStatusesAtom(),
       withErrorAtom()
     ),
-    handleEvent: action((ctx, type: string) => {
-      spawn(ctx, (spawnCtx) => {
-        if (type === 'unregister') {
-          const nicknames: string[] = [];
-          if (nicknames.length === 0) return;
+    handleEvent: action((ctx, type: string, nicknames: string[]) => {
+      if (type !== "unregister") return;
 
-          usersAuthState.deleteUser.nickname(spawnCtx, nicknames[0])
-          usersAuth.deleteUser.submit(spawnCtx)
-        }
-      })
+      const nickname = nicknames[0];
+      if (!nickname) return;
+
+      usersAuth.requestDelete(ctx, nickname);
     }),
     createUser: atom(null, 'createUser').pipe(
       withAssign((_, name) => ({
@@ -743,7 +784,7 @@ export const USER_ACTIONS: UserAction[] = [
 ]
 
 const CALLBACKS: Record<UsersGroupExtended, (ctx: Ctx, event: string, nicknames: string[]) => void> = {
-  "auth": (ctx, event) => usersAuth.handleEvent(ctx, event),
+  "auth": (ctx, event, nicknames) => usersAuth.handleEvent(ctx, event, nicknames),
   "restricts": (ctx, event, nicknames) => usersRestrict.handleEvent(ctx, event, nicknames),
 }
 

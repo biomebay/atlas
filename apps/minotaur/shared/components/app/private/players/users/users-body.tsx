@@ -1,5 +1,6 @@
 import { UsersViewer } from "./models/users.model"
 import { Users, UsersAutoLoad, UsersItemMenu, UsersLoadMoreError } from "./users.list"
+import { UsersDrawer } from "./users.drawer"
 
 export const UsersBody = () => {
   return (
@@ -9,6 +10,7 @@ export const UsersBody = () => {
       <UsersAutoLoad />
       <UsersViewer />
       <UsersItemMenu />
+      <UsersDrawer />
     </div>
   )
 }
