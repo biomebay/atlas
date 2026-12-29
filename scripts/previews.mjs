@@ -48,7 +48,7 @@ const APPS = {
 	sibyl: {
 		urlEnv: "PREVIEW_URL_SIBYL",
 		file: "preview-sibyl.webp",
-		ready: "main",
+		ready: "article",
 	},
 };
 
