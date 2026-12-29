@@ -362,6 +362,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/privated/user/{nickname}/security": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get account security overview */
+        get: operations["getPrivatedUserByNicknameSecurity"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/privated/user/{nickname}": {
         parameters: {
             query?: never;
@@ -2799,6 +2816,142 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/client/qr/generate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Generate a launcher login QR */
+        post: operations["postAuthClientQrGenerate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/client/qr/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Check a launcher login QR */
+        get: operations["getAuthClientQrStatus"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/client/qr/claim": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Claim a confirmed launcher login QR */
+        post: operations["postAuthClientQrClaim"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/client/qr/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel a launcher login QR */
+        post: operations["postAuthClientQrCancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/client/reauth": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Re-authenticate a launcher session */
+        post: operations["postAuthClientReauth"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/client/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List account sessions for the launcher */
+        get: operations["getAuthClientSessions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/client/sessions/all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Revoke other account sessions for the launcher */
+        delete: operations["deleteAuthClientSessionsAll"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/client/sessions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Revoke an account session for the launcher */
+        delete: operations["deleteAuthClientSessionsById"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/invalidate-session": {
         parameters: {
             query?: never;
@@ -3553,6 +3706,40 @@ export interface paths {
         get: operations["getServerRanks"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/server/2fa/setup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start in-game two-factor setup */
+        post: operations["postServer2faSetup"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/server/2fa/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm in-game two-factor setup */
+        post: operations["postServer2faConfirm"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4357,6 +4544,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/account/security/notifications/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get owner security notifications */
+        get: operations["getAccountSecurityNotifications"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/account/security/notifications/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark owner security notifications as read */
+        post: operations["postAccountSecurityNotificationsRead"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -4706,7 +4927,7 @@ export interface operations {
         parameters: {
             query: {
                 endCursor?: string;
-                category?: "all" | "donate" | "event";
+                category?: "all" | "donate" | "event" | "cosmetic" | "kit";
                 wallet: "CHARISM" | "BELKOIN" | "ALL";
                 searchQuery?: string;
             };
@@ -4733,6 +4954,8 @@ export interface operations {
                                 value: string;
                                 currency: string;
                                 price: number;
+                                gameplay_impact: string;
+                                sellable_for_fiat: boolean;
                                 content: unknown;
                             }[];
                             meta: {
@@ -5087,6 +5310,21 @@ export interface operations {
                     };
                 };
             };
+            /** @description Response for status 400 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @default PASSWORD_IS_UNSAFE
+                         * @enum {string}
+                         */
+                        error: "PASSWORD_IS_UNSAFE";
+                    };
+                };
+            };
         };
     };
     postPrivatedUserAuthUnregister: {
@@ -5211,6 +5449,100 @@ export interface operations {
                 content: {
                     "application/json": {
                         error: string;
+                    };
+                };
+            };
+        };
+    };
+    getPrivatedUserByNicknameSecurity: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                nickname: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Response for status 200 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            account: {
+                                id: number;
+                                nickname: string;
+                                uuid: string;
+                                created_at: string;
+                                password_updated_at: (string | null) | null;
+                                recovery_active: boolean;
+                            };
+                            twoFactor: {
+                                enabled: boolean;
+                                confirmed_at: (string | null) | null;
+                                backupCodesRemaining: number;
+                            };
+                            sessions: {
+                                id: string;
+                                client: string;
+                                ip: string;
+                                created_at: string;
+                                last_seen: string;
+                                browser: string;
+                                os: string;
+                                platform: string;
+                                new_device: boolean;
+                            }[];
+                            trustedDevices: {
+                                id: number;
+                                client: string;
+                                ip: (string | null) | null;
+                                user_agent: (string | null) | null;
+                                created_at: string;
+                                last_used_at: (string | null) | null;
+                                expires_at: string;
+                                revoked_at: (string | null) | null;
+                                active: boolean;
+                            }[];
+                            loginHistory: {
+                                id: number;
+                                ip: string;
+                                browser: string;
+                                os: string;
+                                platform: string;
+                                client: string;
+                                new_device: boolean;
+                                created_at: string;
+                            }[];
+                            events: {
+                                id: number;
+                                event: string;
+                                result: string;
+                                ip: (string | null) | null;
+                                user_agent: (string | null) | null;
+                                metadata: unknown;
+                                created_at: string;
+                            }[];
+                        };
+                    };
+                };
+            };
+            /** @description Response for status 404 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @default NOT_FOUND
+                         * @enum {string}
+                         */
+                        error: "NOT_FOUND";
                     };
                 };
             };
@@ -11711,14 +12043,17 @@ export interface operations {
                 "application/json": {
                     challenge: string;
                     code: string;
+                    remember_device?: boolean;
                 };
                 "application/x-www-form-urlencoded": {
                     challenge: string;
                     code: string;
+                    remember_device?: boolean;
                 };
                 "multipart/form-data": {
                     challenge: string;
                     code: string;
+                    remember_device?: boolean;
                 };
             };
         };
@@ -11749,6 +12084,21 @@ export interface operations {
                          * @enum {string}
                          */
                         error: "TWO_FACTOR_INVALID";
+                    };
+                };
+            };
+            /** @description Response for status 429 */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @default TOO_MANY_REQUESTS
+                         * @enum {string}
+                         */
+                        error: "TOO_MANY_REQUESTS";
                     };
                 };
             };
@@ -12070,14 +12420,17 @@ export interface operations {
                 "application/json": {
                     nickname: string;
                     password: string;
+                    trusted_device?: string;
                 };
                 "application/x-www-form-urlencoded": {
                     nickname: string;
                     password: string;
+                    trusted_device?: string;
                 };
                 "multipart/form-data": {
                     nickname: string;
                     password: string;
+                    trusted_device?: string;
                 };
             };
         };
@@ -12096,6 +12449,7 @@ export interface operations {
                             token: string;
                             /** Format: date-time */
                             expires_at: string;
+                            trusted_device?: string;
                         } | {
                             /** @constant */
                             requires_2fa: true;
@@ -12148,14 +12502,17 @@ export interface operations {
                 "application/json": {
                     challenge: string;
                     code: string;
+                    remember_device?: boolean;
                 };
                 "application/x-www-form-urlencoded": {
                     challenge: string;
                     code: string;
+                    remember_device?: boolean;
                 };
                 "multipart/form-data": {
                     challenge: string;
                     code: string;
+                    remember_device?: boolean;
                 };
             };
         };
@@ -12174,6 +12531,7 @@ export interface operations {
                             token: string;
                             /** Format: date-time */
                             expires_at: string;
+                            trusted_device?: string;
                         };
                     };
                 };
@@ -12190,6 +12548,21 @@ export interface operations {
                          * @enum {string}
                          */
                         error: "TWO_FACTOR_INVALID";
+                    };
+                };
+            };
+            /** @description Response for status 429 */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @default TOO_MANY_REQUESTS
+                         * @enum {string}
+                         */
+                        error: "TOO_MANY_REQUESTS";
                     };
                 };
             };
@@ -12293,6 +12666,415 @@ export interface operations {
         };
         requestBody?: never;
         responses: never;
+    };
+    postAuthClientQrGenerate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    visitorId?: string;
+                };
+                "application/x-www-form-urlencoded": {
+                    visitorId?: string;
+                };
+                "multipart/form-data": {
+                    visitorId?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Response for status 200 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            token: string;
+                            url: string;
+                            expiresIn: number;
+                        };
+                    };
+                };
+            };
+            /** @description Response for status 429 */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @default TOO_MANY_REQUESTS
+                         * @enum {string}
+                         */
+                        error: "TOO_MANY_REQUESTS";
+                    };
+                };
+            };
+        };
+    };
+    getAuthClientQrStatus: {
+        parameters: {
+            query: {
+                token: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Response for status 200 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            /**
+                             * @default pending
+                             * @enum {string}
+                             */
+                            status: "pending" | "verified" | "expired";
+                        };
+                    };
+                };
+            };
+        };
+    };
+    postAuthClientQrClaim: {
+        parameters: {
+            query: {
+                token: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Response for status 200 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            nickname: string;
+                            uuid: string;
+                            avatar: string;
+                            token: string;
+                            /** Format: date-time */
+                            expires_at: string;
+                            trusted_device?: string;
+                        };
+                    };
+                };
+            };
+            /** @description Response for status 400 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @default LOGIN_NOT_VERIFIED
+                         * @enum {string}
+                         */
+                        error: "LOGIN_NOT_VERIFIED";
+                    };
+                };
+            };
+        };
+    };
+    postAuthClientQrCancel: {
+        parameters: {
+            query: {
+                token: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Response for status 200 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        data: "OK";
+                    };
+                };
+            };
+        };
+    };
+    postAuthClientReauth: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    password: string;
+                    code?: string;
+                };
+                "application/x-www-form-urlencoded": {
+                    password: string;
+                    code?: string;
+                };
+                "multipart/form-data": {
+                    password: string;
+                    code?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Response for status 200 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            token: string;
+                            expiresAt: number;
+                        };
+                    };
+                };
+            };
+            /** @description Response for status 400 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @default PASSWORD_OR_LOGIN_INCORRECT
+                         * @enum {string}
+                         */
+                        error: "PASSWORD_OR_LOGIN_INCORRECT" | "TWO_FACTOR_REQUIRED" | "TWO_FACTOR_INVALID";
+                    };
+                };
+            };
+            /** @description Response for status 401 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @default LAUNCHER_SESSION_REQUIRED
+                         * @enum {string}
+                         */
+                        error: "LAUNCHER_SESSION_REQUIRED";
+                    };
+                };
+            };
+            /** @description Response for status 429 */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @default TOO_MANY_REQUESTS
+                         * @enum {string}
+                         */
+                        error: "TOO_MANY_REQUESTS";
+                    };
+                };
+            };
+        };
+    };
+    getAuthClientSessions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Response for status 200 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            current: string;
+                            sessions: {
+                                nickname: string;
+                                ip: string;
+                                /** Format: date-time */
+                                created_at: string;
+                                id: string;
+                                /** Format: date-time */
+                                last_seen: string;
+                                new_device: boolean;
+                                browser: {
+                                    name: string;
+                                    version: string;
+                                };
+                                os: {
+                                    name?: string;
+                                    versionName?: string;
+                                };
+                                platform: {
+                                    type?: string;
+                                };
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+    };
+    deleteAuthClientSessionsAll: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Response for status 200 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            removed: number;
+                        };
+                    };
+                };
+            };
+            /** @description Response for status 403 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @default REAUTH_REQUIRED
+                         * @enum {string}
+                         */
+                        error: "REAUTH_REQUIRED";
+                    };
+                };
+            };
+        };
+    };
+    deleteAuthClientSessionsById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Response for status 200 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        data: "OK";
+                    };
+                };
+            };
+            /** @description Response for status 400 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @default CANNOT_DELETE_CURRENT
+                         * @enum {string}
+                         */
+                        error: "CANNOT_DELETE_CURRENT";
+                    };
+                };
+            };
+            /** @description Response for status 403 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @default REAUTH_REQUIRED
+                         * @enum {string}
+                         */
+                        error: "REAUTH_REQUIRED";
+                    };
+                };
+            };
+            /** @description Response for status 404 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @default SESSION_NOT_FOUND
+                         * @enum {string}
+                         */
+                        error: "SESSION_NOT_FOUND";
+                    };
+                };
+            };
+            /** @description Response for status 500 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @default UNKNOWN
+                         * @enum {string}
+                         */
+                        error: "UNKNOWN";
+                    };
+                };
+            };
+        };
     };
     "postAuthInvalidate-session": {
         parameters: {
@@ -13445,7 +14227,7 @@ export interface operations {
                          * @default RECOVERY_INVALID
                          * @enum {string}
                          */
-                        error: "RECOVERY_INVALID" | "PASSWORD_IS_UNSAFE";
+                        error: "RECOVERY_INVALID" | "PASSWORD_IS_UNSAFE" | "TOKEN_IS_NOT_PROVIDED" | "TOKEN_NOT_FOUND" | "CAP_UNAVAILABLE";
                     };
                 };
             };
@@ -13493,6 +14275,7 @@ export interface operations {
                                     name: string;
                                 };
                                 permissions: string[];
+                                requires_two_factor: boolean;
                             };
                             avatar: string;
                         };
@@ -14980,6 +15763,195 @@ export interface operations {
             };
         };
     };
+    postServer2faSetup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    nickname: string;
+                    password: string;
+                };
+                "application/x-www-form-urlencoded": {
+                    nickname: string;
+                    password: string;
+                };
+                "multipart/form-data": {
+                    nickname: string;
+                    password: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Response for status 200 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        secret: string;
+                        otpauth: string;
+                    };
+                };
+            };
+            /** @description Response for status 400 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description Response for status 403 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description Response for status 404 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description Response for status 409 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description Response for status 429 */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description Response for status 503 */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+        };
+    };
+    postServer2faConfirm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    nickname: string;
+                    code: string;
+                };
+                "application/x-www-form-urlencoded": {
+                    nickname: string;
+                    code: string;
+                };
+                "multipart/form-data": {
+                    nickname: string;
+                    code: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Response for status 200 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        backupCodes: string[];
+                    };
+                };
+            };
+            /** @description Response for status 400 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @default INVALID_CODE
+                         * @enum {string}
+                         */
+                        error: "INVALID_CODE" | "TWO_FACTOR_NOT_PENDING";
+                    };
+                };
+            };
+            /** @description Response for status 403 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description Response for status 429 */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description Response for status 503 */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+        };
+    };
     getServerPlayersSearch: {
         parameters: {
             query: {
@@ -15565,7 +16537,7 @@ export interface operations {
         parameters: {
             query: {
                 endCursor?: string;
-                category?: "all" | "donate" | "event";
+                category?: "all" | "donate" | "event" | "cosmetic" | "kit";
                 wallet: "CHARISM" | "BELKOIN" | "ALL";
                 searchQuery?: string;
             };
@@ -16840,6 +17812,101 @@ export interface operations {
                          * @enum {string}
                          */
                         error: "TOO_MANY_REQUESTS";
+                    };
+                };
+            };
+        };
+    };
+    getAccountSecurityNotifications: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Response for status 200 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            unreadCount: number;
+                            notifications: {
+                                id: string;
+                                /**
+                                 * @default new_login
+                                 * @enum {string}
+                                 */
+                                type: "new_login" | "lockout" | "password_changed" | "password_reset" | "two_factor_enabled" | "two_factor_disabled" | "recovery_phrase_created" | "session_revoked";
+                                createdAt: string;
+                                read: boolean;
+                                ip: (string | null) | null;
+                                client: (string | null) | null;
+                                browser: (string | null) | null;
+                                os: (string | null) | null;
+                                platform: (string | null) | null;
+                                context: (string | null) | null;
+                                revoked: (number | null) | null;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+    };
+    postAccountSecurityNotificationsRead: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    ids?: string[];
+                    all?: boolean;
+                };
+                "application/x-www-form-urlencoded": {
+                    ids?: string[];
+                    all?: boolean;
+                };
+                "multipart/form-data": {
+                    ids?: string[];
+                    all?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description Response for status 200 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            unreadCount: number;
+                        };
+                    };
+                };
+            };
+            /** @description Response for status 400 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @default INVALID_NOTIFICATION_IDS
+                         * @enum {string}
+                         */
+                        error: "INVALID_NOTIFICATION_IDS";
                     };
                 };
             };

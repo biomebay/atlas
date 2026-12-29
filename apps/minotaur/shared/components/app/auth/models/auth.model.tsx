@@ -43,6 +43,7 @@ export const authState = atom(null, "authState").pipe(
       withAssign((_, name) => ({
         challenge: atom<Nullable<string>>(null, `${name}.challenge`).pipe(withReset()),
         code: atom("", `${name}.code`).pipe(withReset()),
+        rememberDevice: atom(false, `${name}.rememberDevice`).pipe(withReset()),
       }))
     ),
   }))

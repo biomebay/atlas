@@ -4,6 +4,7 @@ import { translate } from "@/shared/locales/helpers"
 import { anticheat } from "@/shared/components/app/private/players/anticheat/models/anticheat.model"
 import { createPrivatePageModel } from "@/shared/components/app/private/shared/models/factories/private-page"
 import { SectionWrapper, WithHeader } from "@/shared/components/app/private/shared/components/ui"
+import { Typography } from "@/shared/ui/typography"
 import { AnticheatPanel } from "@/shared/components/app/private/players/anticheat/anticheat"
 
 const page = createPrivatePageModel({
@@ -26,6 +27,9 @@ export default function Page() {
         title={translate["panel.anticheat"]()}
         subtitle={translate["panel.subtitles.anticheat"]()}
       />
+      <Typography color="gray" className="max-w-4xl text-xs leading-5">
+        {translate["panel.anticheat.note"]()}
+      </Typography>
       <AnticheatPanel />
     </SectionWrapper>
   )

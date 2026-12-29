@@ -56,6 +56,7 @@ const LoginPasswordSubmit = reatomComponent(({ ctx }) => {
 
 const LoginTwoFactor = reatomComponent(({ ctx }) => {
   const code = ctx.spy(authState.twoFactor.code)
+  const rememberDevice = ctx.spy(authState.twoFactor.rememberDevice)
   const isPending = ctx.spy(login.twoFactor.statusesAtom).isPending
     || ctx.spy(authState.isProcessing)
   const error = ctx.spy(login.twoFactor.errorAtom)
@@ -68,6 +69,7 @@ const LoginTwoFactor = reatomComponent(({ ctx }) => {
   const back = () => {
     authState.twoFactor.challenge.reset(ctx)
     authState.twoFactor.code.reset(ctx)
+    authState.twoFactor.rememberDevice.reset(ctx)
     auth.resetErrors(ctx)
   }
 
@@ -91,6 +93,15 @@ const LoginTwoFactor = reatomComponent(({ ctx }) => {
           maxLength={20}
         />
       </AuthField>
+      <label className="flex items-center gap-2 text-sm text-neutral-300">
+        <input
+          type="checkbox"
+          checked={rememberDevice}
+          onChange={(event) => authState.twoFactor.rememberDevice(ctx, event.target.checked)}
+          className="size-4 accent-green-500"
+        />
+        {translate["auth.login.two-factor.remember-device"]()}
+      </label>
       {error && (
         <p className="text-sm text-red-300">
           {translate["auth.login.two-factor.invalid"]()}

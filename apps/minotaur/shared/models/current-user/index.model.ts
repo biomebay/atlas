@@ -6,7 +6,13 @@ import type { PageContextServer } from 'vike/types';
 import { redirect } from 'vike/abort';
 import { isError } from "@/shared/lib/utils";
 
-export type MePayload = ExtractApiData<"getMe">['data'];
+type MePayloadBase = ExtractApiData<"getMe">['data'];
+
+export type MePayload = Omit<MePayloadBase, "meta"> & {
+  meta: MePayloadBase["meta"] & {
+    requires_two_factor?: boolean;
+  };
+};
 
 export const CURRENT_USER_KEY = 'currentUser' as const
 
@@ -25,6 +31,10 @@ export const currentUserState = atom<MePayload | null>(null, "currentUser").pipe
         name: role.name
       }
     }, `${name}.role`),
+    requiresTwoFactor: atom((ctx) =>
+      ctx.spy(target)?.meta.requires_two_factor === true,
+      `${name}.requiresTwoFactor`
+    ),
   })
   ),
   withReset(),

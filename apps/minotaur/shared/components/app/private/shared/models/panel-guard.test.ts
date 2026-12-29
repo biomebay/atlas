@@ -9,13 +9,13 @@ const manifest = {
   },
 }
 
-const snapshot = (permissions: string[], withManifest = true) => ({
-  currentUser: { data: { meta: { permissions } } },
+const snapshot = (permissions: string[], withManifest = true, requiresTwoFactor = false) => ({
+  currentUser: { data: { meta: { permissions, requires_two_factor: requiresTwoFactor } } },
   ...(withManifest ? { panelManifest: { data: manifest } } : {}),
 })
 
-const run = (permissions: string[], path: string, withManifest = true) => {
-  const pageCtx = { snapshot: snapshot(permissions, withManifest) } as unknown as PageContextServer
+const run = (permissions: string[], path: string, withManifest = true, requiresTwoFactor = false) => {
+  const pageCtx = { snapshot: snapshot(permissions, withManifest, requiresTwoFactor) } as unknown as PageContextServer
 
   try {
     guardPanelPage(pageCtx, path)
@@ -58,5 +58,9 @@ describe("guardPanelPage", () => {
 
   it("normalizes a trailing slash", () => {
     expect(run(["config.panel.read", "metrics.read"], "/private/analytics/")).toBeNull()
+  })
+
+  it("blocks staff until two-factor authentication is enabled", () => {
+    expect(run(["config.panel.read", "metrics.read"], "/private/analytics", true, true)).toBe("/")
   })
 })

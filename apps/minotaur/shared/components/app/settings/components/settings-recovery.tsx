@@ -5,6 +5,7 @@ import { Checkbox } from "@ark-ui/react/checkbox"
 import { toast } from "sonner"
 import { Button } from "@/shared/ui/button"
 import { Icon } from "@/shared/ui/icon"
+import { Input } from "@/shared/ui/input"
 import { Skeleton } from "@/shared/ui/skeleton"
 import { Typography } from "@/shared/ui/typography"
 import { CheckboxIndicatorIcon, checkboxVariant } from "@/shared/ui/checkbox"
@@ -33,10 +34,29 @@ const errorText = (error: unknown) => {
 const formatDate = (iso: string) =>
   new Intl.DateTimeFormat(getLocale(), { dateStyle: "medium" }).format(new Date(iso))
 
+const CONFIRM_WORDS_COUNT = 3
+
+const pickConfirmationPositions = (total: number) => {
+  const indices = Array.from({ length: total }, (_, index) => index)
+
+  for (let i = indices.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1))
+    const current = indices[i]
+    indices[i] = indices[j]
+    indices[j] = current
+  }
+
+  return indices.slice(0, Math.min(CONFIRM_WORDS_COUNT, total))
+}
+
 const WordsStep = reatomComponent<{ onDone: () => void }>(({ ctx, onDone }) => {
   const words = ctx.spy(recoveryState.words)
   const [copied, setCopied] = useState(false)
   const [saved, setSaved] = useState(false)
+  const [step, setStep] = useState<"words" | "confirm">("words")
+  const [positions, setPositions] = useState<number[]>([])
+  const [answers, setAnswers] = useState<string[]>([])
+  const [confirmError, setConfirmError] = useState<string | null>(null)
 
   if (!words) return null
 
@@ -54,6 +74,96 @@ const WordsStep = reatomComponent<{ onDone: () => void }>(({ ctx, onDone }) => {
       "",
       ...words.map((word, index) => `${index + 1}. ${word}`),
     ])
+  }
+
+  const startConfirmation = () => {
+    const picked = pickConfirmationPositions(words.length)
+    setPositions(picked)
+    setAnswers(picked.map(() => ""))
+    setConfirmError(null)
+    setStep("confirm")
+  }
+
+  const backToWords = () => {
+    setConfirmError(null)
+    setStep("words")
+  }
+
+  const changeAnswer = (index: number, value: string) => {
+    setConfirmError(null)
+    setAnswers((current) => current.map((answer, answerIndex) => (
+      answerIndex === index ? value : answer
+    )))
+  }
+
+  const submitConfirmation = (event: React.SubmitEvent<HTMLFormElement>) => {
+    event.preventDefault()
+
+    const matches = positions.every((position, index) => (
+      (answers[index] ?? "").trim().toLowerCase() === words[position]?.toLowerCase()
+    ))
+
+    if (!matches) {
+      setConfirmError(translate["settings.security.recovery.confirm.mismatch"]())
+      return
+    }
+
+    onDone()
+  }
+
+  if (step === "confirm") {
+    return (
+      <form className="flex flex-col gap-4" onSubmit={submitConfirmation}>
+        <div className="flex flex-col gap-1">
+          <Typography className="text-sm font-medium">
+            {translate["settings.security.recovery.confirm.title"]()}
+          </Typography>
+          <Typography color="gray" className="text-sm leading-5">
+            {translate["settings.security.recovery.confirm.description"]()}
+          </Typography>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-3">
+          {positions.map((position, index) => (
+            <div key={position} className="flex min-w-0 flex-col gap-1.5">
+              <label
+                htmlFor={`recovery-confirm-${position}`}
+                className="text-sm font-medium text-neutral-300"
+              >
+                {translate["settings.security.recovery.confirm.label"]({ position: position + 1 })}
+              </label>
+              <Input
+                id={`recovery-confirm-${position}`}
+                value={answers[index] ?? ""}
+                onChange={(event) => changeAnswer(index, event.target.value)}
+                autoComplete="off"
+                autoCapitalize="none"
+                spellCheck={false}
+                variant={confirmError ? "danger" : "default"}
+                aria-invalid={Boolean(confirmError)}
+                aria-describedby={confirmError ? "recovery-confirm-error" : undefined}
+              />
+            </div>
+          ))}
+        </div>
+        {confirmError && (
+          <span id="recovery-confirm-error" role="alert" className="text-sm text-red">
+            {confirmError}
+          </span>
+        )}
+        <div className="flex flex-wrap gap-2">
+          <Button
+            type="submit"
+            background="positive"
+            disabled={answers.some((answer) => !answer.trim())}
+          >
+            {translate["settings.security.recovery.confirm.submit"]()}
+          </Button>
+          <Button type="button" background="default" onClick={backToWords}>
+            {translate["settings.security.recovery.confirm.back"]()}
+          </Button>
+        </div>
+      </form>
+    )
   }
 
   return (
@@ -108,8 +218,8 @@ const WordsStep = reatomComponent<{ onDone: () => void }>(({ ctx, onDone }) => {
           <Icon name="sprite:download" className="mr-1 size-4" />
           {translate["settings.security.recovery.download"]()}
         </Button>
-        <Button type="button" background="positive" disabled={!saved} onClick={onDone}>
-          {translate["settings.security.recovery.done"]()}
+        <Button type="button" background="positive" disabled={!saved} onClick={startConfirmation}>
+          {translate["settings.security.recovery.confirm.continue"]()}
         </Button>
       </div>
     </div>

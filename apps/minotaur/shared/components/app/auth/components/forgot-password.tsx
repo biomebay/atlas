@@ -12,6 +12,8 @@ import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { translate } from "@/shared/locales/helpers";
 import { forgotRecovery, forgotRecoveryState } from "../models/forgot-password.model";
+import { auth, authState } from "../models/auth.model";
+import { maybeSpyOptionAtom } from "@/shared/models/app/utils";
 
 const supportEmail = `support@${env.VITE_MAIN_DOMAIN}`;
 
@@ -38,7 +40,7 @@ const phraseInputClass = `
 
 const RecoveryPhraseMethod = reatomComponent(({ ctx }) => {
   const done = ctx.spy(forgotRecoveryState.done)
-  const pending = ctx.spy(forgotRecovery.statusesAtom).isPending
+  const pending = ctx.spy(forgotRecovery.statusesAtom).isPending || ctx.spy(authState.isProcessing)
   const error = ctx.spy(forgotRecovery.errorAtom)
   const [nickname, setNickname] = useState("")
   const [phrase, setPhrase] = useState("")
@@ -62,12 +64,15 @@ const RecoveryPhraseMethod = reatomComponent(({ ctx }) => {
     );
   }
 
-  const message = error
-    ? String(error).includes("PASSWORD_IS_UNSAFE")
+  const errorText = error ? String(error) : "";
+  const message = errorText
+    ? errorText.includes("PASSWORD_IS_UNSAFE")
       ? translate["auth.forgot.phrase.password-unsafe"]()
-      : String(error).includes("TOO_MANY_REQUESTS")
+      : errorText.includes("TOO_MANY_REQUESTS")
         ? translate["auth.forgot.phrase.too-many"]()
-        : translate["auth.forgot.phrase.invalid"]()
+        : errorText.includes("TOKEN_") || errorText.includes("CAP_UNAVAILABLE")
+          ? translate["auth.shared.errors.captcha"]()
+          : translate["auth.forgot.phrase.invalid"]()
     : localError;
 
   const submit = (event: React.SubmitEvent<HTMLFormElement>) => {
@@ -84,10 +89,22 @@ const RecoveryPhraseMethod = reatomComponent(({ ctx }) => {
       return;
     }
 
+    const pofIsActive = maybeSpyOptionAtom(ctx, "flags", "isPof", true);
+    const token = ctx.get(authState.token);
+
+    if (pofIsActive && !token) {
+      authState.isProcessing(ctx, true);
+      auth.defineCap(ctx);
+      return;
+    }
+
+    if (token) authState.token.reset(ctx);
+
     spawn(ctx, (spawnCtx) => forgotRecovery(spawnCtx, {
       nickname: nickname.trim(),
       phrase: phrase.trim(),
       newPass: password,
+      token: token ?? undefined,
     }));
   };
 

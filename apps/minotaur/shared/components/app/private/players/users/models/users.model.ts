@@ -19,6 +19,63 @@ import { translate } from "@/shared/locales/helpers"
 export type PrivatedUser = PrivatedUsersPayload["data"][number]
 export type PrivatedUsersPayload = ExtractApiData<"getPrivatedUserList">["data"]
 
+export type UserSecurity = {
+  account: {
+    id: number
+    nickname: string
+    uuid: string
+    created_at: string
+    password_updated_at: string | null
+    recovery_active: boolean
+  }
+  twoFactor: {
+    enabled: boolean
+    confirmed_at: string | null
+    backupCodesRemaining: number
+  }
+  sessions: Array<{
+    id: string
+    client: string
+    ip: string
+    created_at: string
+    last_seen: string
+    browser: string
+    os: string
+    platform: string
+    new_device: boolean
+  }>
+  trustedDevices: Array<{
+    id: number
+    client: string
+    ip: string | null
+    user_agent: string | null
+    created_at: string
+    last_used_at: string | null
+    expires_at: string
+    revoked_at: string | null
+    active: boolean
+  }>
+  loginHistory: Array<{
+    id: number
+    ip: string
+    browser: string
+    os: string
+    platform: string
+    client: string
+    new_device: boolean
+    created_at: string
+  }>
+  events: Array<{
+    id: number
+    event: string
+    result: string
+    ip: string | null
+    user_agent: string | null
+    metadata: unknown
+    created_at: string
+  }>
+}
+
 type UsersQuery = ExtractApiParams<"getPrivatedUserList">["query"];
 type UsersSort = NonNullable<UsersQuery["sort"]>
 
@@ -124,6 +181,15 @@ export const users = atom(null, "users").pipe(
     }, `${name}.fetchSingle`).pipe(
       withDataAtom(),
       withCache({ swr: false }),
+      withStatusesAtom(),
+      withAbort()
+    ),
+    fetchSecurity: reatomAsync(async (ctx, nickname: string) => {
+      return await ctx.schedule(async () =>
+        client.raw.get<UserSecurity>(`/privated/user/${encodeURIComponent(nickname)}/security`)
+      )
+    }, `${name}.fetchSecurity`).pipe(
+      withDataAtom(),
       withStatusesAtom(),
       withAbort()
     ),

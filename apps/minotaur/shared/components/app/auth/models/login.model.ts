@@ -1,7 +1,13 @@
 import { client } from "@/shared/lib/client-wrapper";
 import { atom, type Ctx } from "@reatom/framework";
-import { reatomAsync, spawn, withAssign, withErrorAtom, withStatusesAtom } from "@reatom/framework";
-import { applyZodError, auth, authState, defineError, isPofActiveAtom } from "./auth.model";
+import {
+  reatomAsync, spawn,
+  withAssign, withErrorAtom, withStatusesAtom
+} from "@reatom/framework";
+import {
+  applyZodError, auth,
+  authState, defineError, isPofActiveAtom
+} from "./auth.model";
 import { qrLogin } from "./qr.model";
 import { pageState } from "@/shared/models/page-context.model";
 import { getNextPath, goAfterAuth } from "@/shared/lib/auth-redirect";
@@ -99,8 +105,14 @@ export const login = atom(null, "login").pipe(
 
       authState.isProcessing(ctx, true);
 
+      const payload = {
+        challenge,
+        code,
+        remember_device: ctx.get(authState.twoFactor.rememberDevice),
+      };
+
       return await client.post("/auth/login/2fa", {
-        json: { challenge, code },
+        json: payload,
         timeout: 10000,
       });
     }, {
@@ -110,6 +122,7 @@ export const login = atom(null, "login").pipe(
 
         authState.twoFactor.challenge.reset(ctx);
         authState.twoFactor.code.reset(ctx);
+        authState.twoFactor.rememberDevice.reset(ctx);
         authState.isProcessing(ctx, false);
         sound.play(ctx, "success")
         goAfterAuth(getNextPath(ctx.get(pageState.urlParsed)?.search));

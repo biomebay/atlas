@@ -5,12 +5,18 @@ import { SettingsContentWrapper, SettingsCallout, SettingsSection } from "./ui"
 import { type SettingsSectionItem } from "../models/settings.model"
 import { twoFactorState } from "../models/settings-two-factor.model"
 import { recoveryState } from "../models/settings-recovery.model"
-import { TwoFactorSettings } from "./settings-two-factor"
-import { RecoverySettings } from "./settings-recovery"
+ import { TwoFactorSettings } from "./settings-two-factor"
+ import { RecoverySettings } from "./settings-recovery"
+ import { SecurityNotifications } from "./settings-notifications"
 
-const SECURITY_SECTIONS: SettingsSectionItem[] = [
-  {
-    title: translate["settings.security.two-factor.title"](),
+ const SECURITY_SECTIONS: SettingsSectionItem[] = [
+   {
+     title: translate["settings.security.notifications.title"](),
+     description: translate["settings.security.notifications.description"](),
+     children: <SecurityNotifications />
+   },
+   {
+     title: translate["settings.security.two-factor.title"](),
     description: translate["settings.security.two-factor.description"](),
     children: <TwoFactorSettings />
   },

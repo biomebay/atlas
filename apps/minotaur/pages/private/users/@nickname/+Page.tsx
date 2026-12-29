@@ -15,6 +15,10 @@ import { users, type PrivatedUser } from "@/shared/components/app/private/player
 
 const ReactSkinview3d = lazy(() => import("react-skinview3d").then((m) => ({ default: m.ReactSkinview3d })));
 
+const formatDate = (value: string | null | undefined) => value
+  ? dayjs(value).format("DD.MM.YYYY HH:mm")
+  : "-";
+
 const UserInfo = reatomComponent(({ ctx }) => {
   if (ctx.spy(users.fetchSingle.statusesAtom).isPending) return <PageLoader />
 
@@ -97,11 +101,89 @@ const SkinsModeration = reatomComponent<{ nickname: string, skins: NonNullable<P
   </div>
 ), "SkinsModeration")
 
+const SecurityCard = ({ title, children }: { title: string, children: React.ReactNode }) => (
+  <section className="flex flex-col gap-2 rounded-xl border border-neutral-800 bg-neutral-900/40 p-4">
+    <Typography className="font-semibold text-sm">{title}</Typography>
+    {children}
+  </section>
+)
+
+const AccountSecurity = reatomComponent(({ ctx }) => {
+  const pending = ctx.spy(users.fetchSecurity.statusesAtom).isPending
+  const security = ctx.spy(users.fetchSecurity.dataAtom)
+
+  if (pending && !security) return <PageLoader />
+  if (!security) return null
+
+  return (
+    <div className="flex flex-col gap-4 w-full max-w-4xl">
+      <Typography className="text-lg font-semibold">{translate["panel.security-title"]()}</Typography>
+
+      <div className="grid gap-3 sm:grid-cols-3">
+        <SecurityCard title="2FA">
+          <Typography className="text-sm">
+            {security.twoFactor.enabled
+              ? `${translate["panel.security-enabled"]()} · ${translate["panel.security-backup-codes"]()}: ${security.twoFactor.backupCodesRemaining}`
+              : translate["panel.security-disabled"]()}
+          </Typography>
+        </SecurityCard>
+        <SecurityCard title={translate["panel.security-recovery"]()}>
+          <Typography className="text-sm">
+            {security.account.recovery_active ? translate["panel.security-active"]() : translate["panel.security-disabled"]()}
+          </Typography>
+        </SecurityCard>
+        <SecurityCard title={translate["panel.security-password-updated"]()}>
+          <Typography className="text-sm">{formatDate(security.account.password_updated_at)}</Typography>
+        </SecurityCard>
+      </div>
+
+      <SecurityCard title={`${translate["panel.security-sessions"]()} (${security.sessions.length})`}>
+        {security.sessions.length === 0 ? (
+          <Typography className="text-sm text-neutral-400">{translate["panel.security-no-sessions"]()}</Typography>
+        ) : security.sessions.map((session) => (
+          <div key={session.id} className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-neutral-300 border-b border-neutral-800 last:border-0 py-2">
+            <span>{session.client} · {session.ip}</span>
+            <span>{session.browser} / {session.os} / {session.platform}</span>
+            <span>{translate["panel.security-last-seen"]()}: {formatDate(session.last_seen)}</span>
+          </div>
+        ))}
+      </SecurityCard>
+
+      <SecurityCard title={`${translate["panel.security-devices"]()} (${security.trustedDevices.length})`}>
+        {security.trustedDevices.length === 0 ? (
+          <Typography className="text-sm text-neutral-400">{translate["panel.security-no-devices"]()}</Typography>
+        ) : security.trustedDevices.map((device) => (
+          <div key={device.id} className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-neutral-300 border-b border-neutral-800 last:border-0 py-2">
+            <span>{device.client} · {device.ip ?? "-"} · {device.active ? translate["panel.security-active"]() : translate["panel.security-disabled"]()}</span>
+            <span className="truncate max-w-xl">{device.user_agent ?? "-"}</span>
+            <span>{translate["panel.security-expires"]()}: {formatDate(device.expires_at)}</span>
+          </div>
+        ))}
+      </SecurityCard>
+
+      <SecurityCard title={`${translate["panel.security-events"]()} (${security.events.length})`}>
+        {security.events.length === 0 ? (
+          <Typography className="text-sm text-neutral-400">{translate["panel.security-no-events"]()}</Typography>
+        ) : security.events.slice(0, 30).map((event) => (
+          <div key={event.id} className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-neutral-300 border-b border-neutral-800 last:border-0 py-2">
+            <span className="font-medium">{event.event}</span>
+            <span>{event.result}</span>
+            <span>{event.ip ?? "-"}</span>
+            <span>{formatDate(event.created_at)}</span>
+          </div>
+        ))}
+      </SecurityCard>
+    </div>
+  )
+}, "AccountSecurity")
+
 const page = createPageModel({
   name: "users",
   hooks: {
     onSpy: (ctx, _dataAtom, routeParams) => {
-      users.fetchSingle(ctx, routeParams?.nickname ?? "")
+      const nickname = routeParams?.nickname ?? ""
+      users.fetchSingle(ctx, nickname)
+      users.fetchSecurity(ctx, nickname)
     },
   },
   spyedAtom: pageState.routeParams
@@ -114,6 +196,7 @@ export default function Page() {
     <div className="flex flex-col w-full gap-4 justify-center h-full">
       <BackButton />
       <UserInfo />
+      <AccountSecurity />
     </div>
   )
 }

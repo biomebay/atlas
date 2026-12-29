@@ -13,6 +13,8 @@ export function guardPanelPage(pageCtx: PageContextServer, path: string) {
   const user = getDataFromSnapshot("currentUser", pageCtx.snapshot)
   if (!user) throw redirect("/")
 
+  if (user.meta.requires_two_factor === true) throw redirect("/")
+
   const permissions = user.meta.permissions
   if (!permissions.includes(PERMISSION.configPanelRead)) throw redirect("/")
 
