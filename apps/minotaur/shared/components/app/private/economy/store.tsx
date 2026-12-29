@@ -1,7 +1,8 @@
 import { action, atom, type AtomState, type Ctx, type CtxSpy } from "@reatom/framework"
 import { reatomComponent, useUpdate } from "@reatom/npm-react"
+import { cn } from "cnfast"
 import { type PropsWithChildren, type ReactNode } from "react"
-import { EditorContent, useEditor } from "@tiptap/react"
+import { EditorContent, useEditor, type Editor } from "@tiptap/react"
 import { Portal } from "@ark-ui/react/portal"
 import { Select, createListCollection } from "@ark-ui/react/select"
 import { Button } from "@/shared/ui/button"
@@ -11,6 +12,7 @@ import { EmptyState } from "@/shared/ui/empty-state"
 import { Icon } from "@/shared/ui/icon"
 import { ErrorBlock } from "@/shared/ui/error-block"
 import { Input } from "@/shared/ui/input"
+import { Switch } from "@/shared/ui/switch"
 import { Toolbar, ToolbarActions, ToolbarGroup, ToolbarSelect } from "@/shared/ui/toolbar"
 import { selectContentBaseStyle, selectVariant } from "@/shared/ui/select"
 import { editorExtensions } from "@/shared/components/config/editor/editor.model"
@@ -23,12 +25,11 @@ import { currentUserState } from "@/shared/models/current-user/index.model"
 import { GAME_CURRENCIES } from "@/shared/schemas/payment"
 import { translate } from "@/shared/locales/helpers"
 import { DeleteButton, EditButton, LinkButton, SectionCreateButton, SectionWrapper } from "../shared/components/ui"
-import { type StoreItem as StoreItemProps } from "../../shop/models/store-item.model"
 import {
   createStoreItem, createStoreItemState, createStoreItemValidationAtom,
   deleteStoreItem, duplicateStoreItem, editStoreItem, editStoreItemAttemptedAtom,
   editStoreItemState, editStoreItemValidationAtom, itemToEditAtom,
-  storeItems, storeState, type AdminStoreItemsParams,
+  storeItems, storeState, type AdminStoreItem, type AdminStoreItemsParams,
 } from "./models/store.model"
 
 export const currencyValues = [...GAME_CURRENCIES];
@@ -40,8 +41,20 @@ export const CURRENCY_ITEMS = (ctx: Ctx) => currencyValues.map((value) => ({
 }));
 
 export const TYPE_ITEMS = [
-  { title: translate["panel.event"](), value: "event" }, { title: translate["panel.donation"](), value: "donate" }
+  { title: translate["panel.event"](), value: "event" },
+  { title: translate["panel.donation"](), value: "donate" },
+  { title: translate["panel.cosmetic"](), value: "cosmetic" },
+  { title: translate["panel.kit"](), value: "kit" },
 ]
+
+const IMPACT_ITEMS = [
+  { title: translate["panel.gameplay-impact-none"](), value: "none" },
+  { title: translate["panel.gameplay-impact-cosmetic"](), value: "cosmetic" },
+  { title: translate["panel.gameplay-impact-advantage"](), value: "advantage" },
+]
+
+const impactTitle = (value: string) =>
+  IMPACT_ITEMS.find((item) => item.value === value)?.title ?? value
 
 export const createTouchedAtom = atom<Set<string>>(new Set<string>(), "createStoreItemTouched")
 export const createAttemptedAtom = atom(false, "createStoreItemAttempted")
@@ -68,6 +81,161 @@ export const Field = ({ label, required, hint, error, children }: PropsWithChild
     {!error && hint && <span className="text-[11px] text-neutral-500">{hint}</span>}
   </div>
 )
+
+type SelectOption = { title: string; value: string }
+
+const FormSelect = ({ label, items, value, onValueChange, required, hint, error }: {
+  label: string
+  items: SelectOption[]
+  value: string
+  onValueChange: (value: string) => void
+  required?: boolean
+  hint?: string
+  error?: string
+}) => {
+  const collection = createListCollection({ items })
+  const title = items.find((item) => item.value === value)?.title ?? value
+
+  return (
+    <Field label={label} required={required} hint={hint} error={error}>
+      <Select.Root
+        collection={collection}
+        value={[value]}
+        onValueChange={({ value: next }) => { if (next[0]) onValueChange(next[0]) }}
+      >
+        <Select.Control className={selectVariant.control()}>
+          <Select.Trigger className={selectVariant.trigger()}>
+            <Select.ValueText>{title}</Select.ValueText>
+          </Select.Trigger>
+          <div className={selectVariant.indicators()}>
+            <Select.Indicator className={selectVariant.indicator()}>
+              <Icon name="sprite:selector" className="size-5" />
+            </Select.Indicator>
+          </div>
+        </Select.Control>
+        <Portal>
+          <Select.Positioner>
+            <Select.Content className={selectVariant.content()} style={selectContentBaseStyle}>
+              <Select.ItemGroup className={selectVariant.itemGroup()}>
+                {items.map((item) => (
+                  <Select.Item key={item.value} item={item} className={selectVariant.item()}>
+                    <Select.ItemText className={selectVariant.itemText()}>{item.title}</Select.ItemText>
+                    <Select.ItemIndicator className={selectVariant.itemIndicator()}>
+                      <Icon name="sprite:check" className="size-4" />
+                    </Select.ItemIndicator>
+                  </Select.Item>
+                ))}
+              </Select.ItemGroup>
+            </Select.Content>
+          </Select.Positioner>
+        </Portal>
+        <Select.HiddenSelect />
+      </Select.Root>
+    </Field>
+  )
+}
+
+const EditorField = ({ editor }: { editor: Editor }) => (
+  <div className="flex min-w-0 flex-col gap-2">
+    <span className="text-xs font-medium text-neutral-400">{translate["panel.content-3"]()}</span>
+    <div className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-neutral-800">
+      <EditorMenuBar editor={editor} />
+      <EditorContent
+        editor={editor}
+        className="tiptap min-h-40 w-full bg-neutral-800/40 px-3 py-2 text-base"
+      />
+    </div>
+  </div>
+)
+
+const ItemPreviewCard = ({
+  imgUrl, title, description, price, currencyTitle, typeTitle, impact, sellable, itemId,
+  actionLabel, actionDisabled, onAction, errorText,
+}: {
+  imgUrl?: string | null
+  title?: string
+  description?: string | null
+  price?: string
+  currencyTitle: string
+  typeTitle: string
+  impact: "none" | "cosmetic" | "advantage"
+  sellable: boolean
+  itemId?: number
+  actionLabel: string
+  actionDisabled?: boolean
+  onAction: () => void
+  errorText?: string
+}) => (
+  <aside className="flex flex-col gap-3 rounded-xl border border-neutral-800 bg-neutral-900/60 p-3 lg:sticky lg:top-3">
+    <div className="flex items-center justify-between gap-2">
+      <span className="text-xs font-medium uppercase tracking-wide text-neutral-500">
+        {translate["panel.preview"]()}
+      </span>
+      {itemId != null && <span className="text-[11px] text-neutral-500">#{itemId}</span>}
+    </div>
+    <img
+      src={imgUrl ? storeImageSrc(imgUrl) : getStaticImage("icons/adventure_icon.png")}
+      alt=""
+      className="aspect-square w-full rounded-lg bg-neutral-800 object-contain"
+    />
+    <div className="flex min-h-14 flex-col gap-1">
+      <Typography className="font-semibold leading-tight line-clamp-2">
+        {title || translate["panel.item-name"]()}
+      </Typography>
+      <Typography color="gray" className="text-xs line-clamp-3">
+        {description || translate["panel.item-description"]()}
+      </Typography>
+    </div>
+    <div className="flex flex-wrap items-center gap-1">
+      <span className="rounded-md bg-neutral-800 px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-neutral-300">
+        {typeTitle}
+      </span>
+      <span className="rounded-md bg-neutral-800 px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-neutral-300">
+        {impactTitle(impact)}
+      </span>
+      <span className={cn(
+        "rounded-md px-1.5 py-0.5 text-[10px] uppercase tracking-wide",
+        sellable ? "bg-green-950 text-green-300" : "bg-neutral-800 text-neutral-500",
+      )}>
+        {sellable ? translate["panel.on-sale"]() : translate["panel.hidden-in-store"]()}
+      </span>
+    </div>
+    <div className="flex items-center justify-between gap-2 border-t border-neutral-800 pt-3 text-sm">
+      <span className="font-semibold tabular-nums">
+        {price || "0"} {currencyTitle}
+      </span>
+    </div>
+    <Button
+      className="h-10 w-full items-center justify-center gap-2 bg-neutral-50 px-4 text-neutral-950 hover:bg-neutral-200"
+      disabled={actionDisabled}
+      onClick={onAction}
+    >
+      <Typography className="text-base font-semibold text-neutral-950">
+        {actionLabel}
+      </Typography>
+      <Icon name="sprite:check" className="size-4.5" />
+    </Button>
+    {errorText && <span className="text-[11px] text-red">{errorText}</span>}
+  </aside>
+)
+
+const fieldLabels: Record<string, () => string> = {
+  title: translate["panel.title-2"],
+  description: translate["panel.description"],
+  value: translate["panel.value"],
+  price: translate["panel.price"],
+  command: translate["panel.grant-command"],
+  refund_cmd: translate["panel.refund-command"],
+  gameplay_impact: translate["panel.gameplay-impact"],
+  sellable_for_fiat: translate["panel.sellable-for-fiat"],
+  type: translate["panel.type"],
+  currency: translate["panel.currency"],
+}
+
+const validationSummary = (errors: Record<string, string>) => {
+  const labels = Object.keys(errors).map((key) => fieldLabels[key]?.() ?? key)
+  return `${translate["panel.fill-in-the-required-fields"]()} ${labels.join(", ")}`
+}
 
 export const uploadLabel = ({ imageUploading, imgUrl }: { imageUploading: boolean, imgUrl?: string | null }) => {
   if (imageUploading) return translate["panel.loading-2"]()
@@ -145,16 +313,19 @@ export const CreateItem = reatomComponent(({ ctx }) => {
     }
   })
 
-  const items = CURRENCY_ITEMS(ctx)
-  const collectionf = createListCollection({ items })
-  const collectionss = createListCollection({ items: TYPE_ITEMS })
-
   const validation = ctx.spy(createStoreItemValidationAtom)
   const imageUploading = ctx.spy(createStoreItemState.imageUploading)
   const imageError = ctx.spy(createStoreItemState.imageError)
   const imgUrl = ctx.spy(createStoreItemState.imgUrl)
   const pending = ctx.spy(createStoreItem.submit.statusesAtom).isPending
-  const typeTitle = TYPE_ITEMS.find((item) => item.value === ctx.spy(createStoreItemState.type))?.title ?? ""
+  const type = ctx.spy(createStoreItemState.type)
+  const typeTitle = TYPE_ITEMS.find((item) => item.value === type)?.title ?? type
+  const impact = ctx.spy(createStoreItemState.gameplayImpact)
+  const currency = ctx.spy(createStoreItemState.currency)
+  const currencyTitle = getCurrencyTitle(ctx, currency)
+  const sellable = ctx.spy(createStoreItemState.sellableForFiat)
+  const canSell = impact !== "advantage" && currency === "BELKOIN"
+  const attempted = ctx.spy(createAttemptedAtom)
 
   const onFile = (file: File | undefined) => {
     if (!file) return
@@ -163,8 +334,8 @@ export const CreateItem = reatomComponent(({ ctx }) => {
   }
 
   return (
-    <div className="grid gap-3 w-full h-full lg:grid-cols-[minmax(0,1fr)_280px] lg:items-start">
-      <div className="flex flex-col gap-3 w-full">
+    <div className="grid w-full items-start gap-4 lg:grid-cols-[minmax(0,1fr)_280px]">
+      <div className="flex min-w-0 flex-col gap-4">
         <Field label={translate["panel.title-2"]()} required error={fieldError(ctx, "title", validation.errors)}>
           <Input
             value={ctx.spy(createStoreItemState.title)}
@@ -173,7 +344,10 @@ export const CreateItem = reatomComponent(({ ctx }) => {
             placeholder={translate["panel.for-example-archon"]()}
           />
         </Field>
-        <Field label={translate["panel.description"]()} hint={translate["panel.short-text-under-the-name-in-the-store"]()}>
+        <Field
+          label={translate["panel.description"]()}
+          hint={translate["panel.short-text-under-the-name-in-the-store"]()}
+        >
           <textarea
             value={ctx.spy(createStoreItemState.description) ?? ""}
             onChange={e => createStoreItemState.description(ctx, e.target.value || null)}
@@ -181,79 +355,69 @@ export const CreateItem = reatomComponent(({ ctx }) => {
             className={textareaClass}
           />
         </Field>
-        <div className="grid gap-2 sm:grid-cols-2">
-          <Field label={translate["panel.type"]()} required>
-            <Select.Root
-              collection={collectionss}
-              value={ctx.spy(createStoreItemState.type) ? [ctx.spy(createStoreItemState.type)!] : []}
-              onValueChange={({ value }) => createStoreItemState.type(ctx, value[0] as AtomState<typeof createStoreItemState.type>)}
-            >
-              <Select.Control className={selectVariant.control()}>
-                <Select.Trigger className={selectVariant.trigger()}>
-                  <Select.ValueText>{typeTitle}</Select.ValueText>
-                </Select.Trigger>
-                <div className={selectVariant.indicators()}>
-                  <Select.Indicator className={selectVariant.indicator()}>
-                    <Icon name="sprite:selector" className="size-5" />
-                  </Select.Indicator>
-                </div>
-              </Select.Control>
-              <Portal>
-                <Select.Positioner>
-                  <Select.Content className={selectVariant.content()} style={selectContentBaseStyle}>
-                    <Select.ItemGroup className={selectVariant.itemGroup()}>
-                      {TYPE_ITEMS.map((item) => (
-                        <Select.Item key={item.value} item={item} className={selectVariant.item()}>
-                          <Select.ItemText className={selectVariant.itemText()}>{item.title}</Select.ItemText>
-                          <Select.ItemIndicator className={selectVariant.itemIndicator()}>
-                            <Icon name="sprite:check" className="size-4" />
-                          </Select.ItemIndicator>
-                        </Select.Item>
-                      ))}
-                    </Select.ItemGroup>
-                  </Select.Content>
-                </Select.Positioner>
-              </Portal>
-              <Select.HiddenSelect />
-            </Select.Root>
-          </Field>
-          <Field label={translate["panel.currency"]()} required>
-            <Select.Root
-              collection={collectionf}
-              value={[ctx.spy(createStoreItemState.currency)]}
-              onValueChange={({ value }) => createStoreItemState.currency(ctx, value[0] as AtomState<typeof createStoreItemState.currency>)}
-            >
-              <Select.Control className={selectVariant.control()}>
-                <Select.Trigger className={selectVariant.trigger()}>
-                  <Select.ValueText>{getCurrencyTitle(ctx, ctx.spy(createStoreItemState.currency))}</Select.ValueText>
-                </Select.Trigger>
-                <div className={selectVariant.indicators()}>
-                  <Select.Indicator className={selectVariant.indicator()}>
-                    <Icon name="sprite:selector" className="size-5" />
-                  </Select.Indicator>
-                </div>
-              </Select.Control>
-              <Portal>
-                <Select.Positioner>
-                  <Select.Content className={selectVariant.content()} style={selectContentBaseStyle}>
-                    <Select.ItemGroup className={selectVariant.itemGroup()}>
-                      {items.map((item) => (
-                        <Select.Item key={item.value} item={item} className={selectVariant.item()}>
-                          <Select.ItemText className={selectVariant.itemText()}>{item.title}</Select.ItemText>
-                          <Select.ItemIndicator className={selectVariant.itemIndicator()}>
-                            <Icon name="sprite:check" className="size-4" />
-                          </Select.ItemIndicator>
-                        </Select.Item>
-                      ))}
-                    </Select.ItemGroup>
-                  </Select.Content>
-                </Select.Positioner>
-              </Portal>
-              <Select.HiddenSelect />
-            </Select.Root>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <FormSelect
+            label={translate["panel.type"]()}
+            required
+            items={TYPE_ITEMS}
+            value={type}
+            onValueChange={(value) => createStoreItemState.type(
+              ctx,
+              value as AtomState<typeof createStoreItemState.type>,
+            )}
+          />
+          <FormSelect
+            label={translate["panel.currency"]()}
+            required
+            items={CURRENCY_ITEMS(ctx)}
+            value={currency}
+            onValueChange={(value) => {
+              const nextCurrency = value as AtomState<typeof createStoreItemState.currency>
+              createStoreItemState.currency(ctx, nextCurrency)
+              if (nextCurrency === "CHARISM") {
+                createStoreItemState.sellableForFiat(ctx, false)
+              }
+            }}
+          />
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <FormSelect
+            label={translate["panel.gameplay-impact"]()}
+            required
+            items={IMPACT_ITEMS}
+            value={impact}
+            hint={impact === "advantage" || type === "kit"
+              ? translate["panel.kit-policy-hint"]()
+              : undefined}
+            error={fieldError(ctx, "gameplay_impact", validation.errors)}
+            onValueChange={(value) => {
+              const nextImpact = value as AtomState<typeof createStoreItemState.gameplayImpact>
+              createStoreItemState.gameplayImpact(ctx, nextImpact)
+              if (nextImpact === "advantage") {
+                createStoreItemState.sellableForFiat(ctx, false)
+              }
+            }}
+          />
+          <Field
+            label={translate["panel.sellable-for-fiat"]()}
+            hint={translate["panel.sellable-compliance-hint"]()}
+            error={fieldError(ctx, "sellable_for_fiat", validation.errors)}
+          >
+            <div className="flex min-h-10 items-center">
+              <Switch
+                checked={sellable && canSell}
+                disabled={!canSell}
+                label={translate["panel.on-sale"]()}
+                onCheckedChange={({ checked }) => {
+                  if (typeof checked === "boolean") {
+                    createStoreItemState.sellableForFiat(ctx, checked)
+                  }
+                }}
+              />
+            </div>
           </Field>
         </div>
-        <div className="grid gap-2 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2">
           <Field label={translate["panel.price"]()} required error={fieldError(ctx, "price", validation.errors)}>
             <Input
               value={ctx.spy(createStoreItemState.price) ?? ""}
@@ -304,54 +468,25 @@ export const CreateItem = reatomComponent(({ ctx }) => {
           onFile={(file) => onFile(file)}
           onClear={() => createStoreItemState.imgUrl(ctx, null)}
         />
-        <div className="flex flex-col gap-1">
-          <span className="text-xs font-medium text-neutral-400">{translate["panel.content-3"]()}</span>
-          <div className="flex flex-col">
-            <EditorMenuBar editor={editor} />
-            <EditorContent editor={editor} />
-          </div>
-        </div>
+        <EditorField editor={editor} />
       </div>
-      <aside className="flex flex-col gap-2 rounded-xl border border-neutral-800 bg-neutral-900/60 p-3 lg:sticky lg:top-2">
-        <span className="text-xs font-medium uppercase tracking-wide text-neutral-500">
-          {translate["panel.preview"]()}</span>
-        <img
-          src={imgUrl ? storeImageSrc(imgUrl) : getStaticImage("icons/adventure_icon.png")}
-          alt=""
-          className="aspect-square w-full rounded-lg object-cover bg-neutral-800"
-        />
-        <Typography className="font-semibold truncate">
-          {ctx.spy(createStoreItemState.title) || translate["panel.item-name"]()}
-        </Typography>
-        <Typography color="gray" className="text-xs line-clamp-3">
-          {ctx.spy(createStoreItemState.description) || translate["panel.item-description"]()}
-        </Typography>
-        <div className="flex items-center justify-between gap-2 text-sm">
-          <span className="font-semibold">
-            {ctx.spy(createStoreItemState.price) || "0"} {getCurrencyTitle(ctx, ctx.spy(createStoreItemState.currency))}
-          </span>
-          <span className="rounded-lg bg-neutral-800 px-1.5 py-0.5 text-[11px] text-neutral-400">
-            {typeTitle}
-          </span>
-        </div>
-        <Button
-          className="h-10 w-full items-center gap-2 justify-center px-4 bg-neutral-800 mt-2"
-          onClick={() => {
-            createAttemptedAtom(ctx, true)
-            if (validation.valid) createStoreItem.submit(ctx)
-          }}
-          disabled={pending || imageUploading}
-        >
-          <Typography className="font-semibold text-lg text-neutral-50">
-            {translate["panel.create"]()}</Typography>
-          <Icon name="sprite:check" className="size-4.5" />
-        </Button>
-        {!validation.valid && ctx.spy(createAttemptedAtom) && (
-          <span className="text-[11px] text-red">
-            {translate["panel.fill-in-the-required-fields"]()}{Object.keys(validation.errors).join(", ")}
-          </span>
-        )}
-      </aside>
+      <ItemPreviewCard
+        imgUrl={imgUrl}
+        title={ctx.spy(createStoreItemState.title)}
+        description={ctx.spy(createStoreItemState.description)}
+        price={ctx.spy(createStoreItemState.price)}
+        currencyTitle={currencyTitle}
+        typeTitle={typeTitle}
+        impact={impact}
+        sellable={sellable && canSell}
+        actionLabel={translate["panel.create"]()}
+        actionDisabled={pending || imageUploading}
+        onAction={() => {
+          createAttemptedAtom(ctx, true)
+          if (validation.valid) createStoreItem.submit(ctx)
+        }}
+        errorText={attempted && !validation.valid ? validationSummary(validation.errors) : undefined}
+      />
     </div>
   )
 }, "CreateItem")
@@ -382,197 +517,200 @@ export const EditItem = reatomComponent(({ ctx }) => {
     return <Typography>{translate["panel.item-not-found"]()}</Typography>;
   }
 
-  const currencyCollection = createListCollection({ items: CURRENCY_ITEMS(ctx) })
-  const typeCollection = createListCollection({ items: TYPE_ITEMS })
-  const typeTitle = TYPE_ITEMS.find((item) => item.value === ctx.spy(editStoreItemState.type))?.title ?? ""
+  const type = ctx.spy(editStoreItemState.type)
+  const typeTitle = TYPE_ITEMS.find((item) => item.value === type)?.title ?? type
   const validation = ctx.spy(editStoreItemValidationAtom)
   const attempted = ctx.spy(editStoreItemAttemptedAtom)
   const imageUploading = ctx.spy(editStoreItemState.imageUploading)
   const imageError = ctx.spy(editStoreItemState.imageError)
   const fieldError = (field: string) => attempted ? validation.errors[field] : undefined
+  const impact = ctx.spy(editStoreItemState.gameplayImpact)
+  const currency = ctx.spy(editStoreItemState.currency)
+  const currencyTitle = getCurrencyTitle(ctx, currency)
+  const sellable = ctx.spy(editStoreItemState.sellableForFiat)
+  const canSell = impact !== "advantage" && currency === "BELKOIN"
+  const imageUrl = ctx.spy(editStoreItemState.imageUrl)
+  const pending = ctx.spy(editStoreItem.submit.statusesAtom).isPending
+  const errorText = attempted && !validation.valid ? validationSummary(validation.errors) : undefined
+  const submit = () => {
+    editStoreItemAttemptedAtom(ctx, true)
+    if (validation.valid) editStoreItem.submit(ctx, data.id)
+  }
 
   return (
-    <div className="flex flex-col gap-3 w-full h-full">
-      <div className="flex items-center justify-between gap-2">
-        <Typography className="text-2xl font-semibold truncate">
-          {ctx.spy(editStoreItemState.title)}
-        </Typography>
-        <span className="text-[11px] text-neutral-500">#{data.id}</span>
+    <div className="grid w-full items-start gap-4 lg:grid-cols-[minmax(0,1fr)_280px]">
+      <div className="flex min-w-0 flex-col gap-4">
+        <Field label={translate["panel.title-2"]()} required error={fieldError("title")}>
+          <Input
+            value={ctx.spy(editStoreItemState.title)}
+            onChange={e => editStoreItemState.title(ctx, e.target.value)}
+            placeholder={translate["panel.for-example-archon"]()}
+          />
+        </Field>
+        <Field
+          label={translate["panel.description"]()}
+          hint={translate["panel.short-text-under-the-name-in-the-store"]()}
+        >
+          <textarea
+            value={ctx.spy(editStoreItemState.description) ?? ""}
+            onChange={e => editStoreItemState.description(ctx, e.target.value || null)}
+            placeholder={translate["panel.what-the-player-gets"]()}
+            className={textareaClass}
+          />
+        </Field>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <FormSelect
+            label={translate["panel.type"]()}
+            required
+            items={TYPE_ITEMS}
+            value={type}
+            onValueChange={(value) => editStoreItemState.type(ctx, value)}
+          />
+          <FormSelect
+            label={translate["panel.currency"]()}
+            required
+            items={CURRENCY_ITEMS(ctx)}
+            value={currency}
+            onValueChange={(value) => {
+              editStoreItemState.currency(ctx, value)
+              if (value === "CHARISM") {
+                editStoreItemState.sellableForFiat(ctx, false)
+              }
+            }}
+          />
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <FormSelect
+            label={translate["panel.gameplay-impact"]()}
+            required
+            items={IMPACT_ITEMS}
+            value={impact}
+            hint={impact === "advantage" || type === "kit"
+              ? translate["panel.kit-policy-hint"]()
+              : undefined}
+            error={fieldError("gameplay_impact")}
+            onValueChange={(value) => {
+              const nextImpact = value as "none" | "cosmetic" | "advantage"
+              editStoreItemState.gameplayImpact(ctx, nextImpact)
+              if (nextImpact === "advantage") {
+                editStoreItemState.sellableForFiat(ctx, false)
+              }
+            }}
+          />
+          <Field
+            label={translate["panel.sellable-for-fiat"]()}
+            hint={translate["panel.sellable-compliance-hint"]()}
+            error={fieldError("sellable_for_fiat")}
+          >
+            <div className="flex min-h-10 items-center">
+              <Switch
+                checked={sellable && canSell}
+                disabled={!canSell}
+                label={translate["panel.on-sale"]()}
+                onCheckedChange={({ checked }) => {
+                  if (typeof checked === "boolean") {
+                    editStoreItemState.sellableForFiat(ctx, checked)
+                  }
+                }}
+              />
+            </div>
+          </Field>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Field label={translate["panel.price"]()} required error={fieldError("price")}>
+            <Input
+              value={ctx.spy(editStoreItemState.price)}
+              onChange={e => editStoreItemState.price(ctx, e.target.value)}
+              placeholder="0"
+              type="number"
+              min={0}
+            />
+          </Field>
+          <Field
+            label={translate["panel.value"]()}
+            required
+            hint={translate["panel.what-is-substituted-into-the-command-as-value"]({ value: "{value}" })}
+            error={fieldError("value")}
+          >
+            <Input
+              value={ctx.spy(editStoreItemState.value)}
+              onChange={e => editStoreItemState.value(ctx, e.target.value)}
+              placeholder={translate["panel.for-example-1"]()}
+            />
+          </Field>
+        </div>
+        <Field
+          label={translate["panel.grant-command"]()}
+          hint={translate["panel.tokens-player-and-value-the-command-runs-from-th"]({ player: "{player}", value: "{value}" })}
+          error={fieldError("command")}
+        >
+          <Input
+            value={ctx.spy(editStoreItemState.command)}
+            onChange={e => editStoreItemState.command(ctx, e.target.value)}
+            placeholder={translate["panel.grant-command-2"]()}
+          />
+        </Field>
+        <Field label={translate["panel.refund-command"]()} hint={translate["panel.optional-what-to-run-on-refund"]()}>
+          <Input
+            value={ctx.spy(editStoreItemState.refundCmd) ?? ""}
+            onChange={e => editStoreItemState.refundCmd(ctx, e.target.value || null)}
+            placeholder={translate["panel.refund-command-optional"]()}
+          />
+        </Field>
+        <StoreImageField
+          value={imageUrl}
+          uploading={imageUploading}
+          error={imageError ?? undefined}
+          onFile={(file) => editStoreItem.uploadImage(ctx, file)}
+          onClear={() => editStoreItemState.imageUrl(ctx, "")}
+        />
+        <EditorField editor={editor} />
       </div>
-      <StoreImageField
-        value={ctx.spy(editStoreItemState.imageUrl)}
-        uploading={imageUploading}
-        error={imageError ?? undefined}
-        onFile={(file) => editStoreItem.uploadImage(ctx, file)}
-        onClear={() => editStoreItemState.imageUrl(ctx, "")}
+      <ItemPreviewCard
+        imgUrl={imageUrl}
+        title={ctx.spy(editStoreItemState.title)}
+        description={ctx.spy(editStoreItemState.description)}
+        price={ctx.spy(editStoreItemState.price)}
+        currencyTitle={currencyTitle}
+        typeTitle={typeTitle}
+        impact={impact}
+        sellable={sellable && canSell}
+        itemId={data.id}
+        actionLabel={translate["panel.apply"]()}
+        actionDisabled={pending || imageUploading}
+        onAction={submit}
+        errorText={errorText}
       />
-      <Field label={translate["panel.title-2"]()} required error={fieldError("title")}>
-        <Input
-          value={ctx.spy(editStoreItemState.title)}
-          onChange={e => editStoreItemState.title(ctx, e.target.value)}
-          placeholder={translate["panel.title"]()}
-        />
-      </Field>
-      <Field
-        label={translate["panel.description"]()}
-        hint={translate["panel.short-text-under-the-name-in-the-store"]()}
-      >
-        <textarea
-          value={ctx.spy(editStoreItemState.description) ?? ""}
-          onChange={e => editStoreItemState.description(ctx, e.target.value || null)}
-          placeholder={translate["panel.what-the-player-gets"]()}
-          className={textareaClass}
-        />
-      </Field>
-      <div className="grid gap-2 sm:grid-cols-2">
-        <Field label={translate["panel.value"]()} required error={fieldError("value")}>
-          <Input
-            value={ctx.spy(editStoreItemState.value)}
-            onChange={e => editStoreItemState.value(ctx, e.target.value)}
-            placeholder={translate["panel.value"]()}
-          />
-        </Field>
-        <Field label={translate["panel.price"]()} required error={fieldError("price")}>
-          <Input
-            value={ctx.spy(editStoreItemState.price)}
-            onChange={e => editStoreItemState.price(ctx, e.target.value)}
-            placeholder={translate["panel.price"]()}
-            type="number"
-            min={0}
-          />
-        </Field>
-      </div>
-      <Field label={translate["panel.grant-command"]()} error={fieldError("command")}>
-        <Input
-          value={ctx.spy(editStoreItemState.command)}
-          onChange={e => editStoreItemState.command(ctx, e.target.value)}
-          placeholder={translate["panel.grant-command-2"]()}
-        />
-      </Field>
-      <Field label={translate["panel.refund-command"]()}>
-        <Input
-          value={ctx.spy(editStoreItemState.refundCmd) ?? ""}
-          onChange={e => editStoreItemState.refundCmd(ctx, e.target.value || null)}
-          placeholder={translate["panel.refund-command-optional"]()}
-        />
-      </Field>
-      <div className="grid gap-2 sm:grid-cols-2">
-        <Field label={translate["panel.currency"]()} required>
-        <Select.Root
-          collection={currencyCollection}
-          value={[ctx.spy(editStoreItemState.currency)]}
-          onValueChange={({ value }) => editStoreItemState.currency(ctx, value[0])}
-          className="flex flex-col gap-1 w-full"
-        >
-          <Select.Control className={selectVariant.control()}>
-            <Select.Trigger className={selectVariant.trigger()}>
-              <Select.ValueText className="border border-neutral-800 h-8 px-4">
-                {getCurrencyTitle(ctx, ctx.spy(editStoreItemState.currency))}
-              </Select.ValueText>
-            </Select.Trigger>
-            <div className={selectVariant.indicators()}>
-              <Select.ClearTrigger className={selectVariant.clearTrigger()}>
-                <Icon name="sprite:x" className="size-5" />
-              </Select.ClearTrigger>
-              <Select.Indicator className={selectVariant.indicator()}>
-                <Icon name="sprite:selector" className="size-5" />
-              </Select.Indicator>
-            </div>
-          </Select.Control>
-          <Portal>
-            <Select.Positioner>
-              <Select.Content className={selectVariant.content()} style={selectContentBaseStyle}>
-                <Select.ItemGroup className={selectVariant.itemGroup()}>
-                  {CURRENCY_ITEMS(ctx).map((item) => (
-                    <Select.Item key={item.value} item={item} className={selectVariant.item()}>
-                      <Select.ItemText className={selectVariant.itemText()}>
-                        {item.title}
-                      </Select.ItemText>
-                      <Select.ItemIndicator className={selectVariant.itemIndicator()}>
-                        <Icon name="sprite:check" className="size-4" />
-                      </Select.ItemIndicator>
-                    </Select.Item>
-                  ))}
-                </Select.ItemGroup>
-              </Select.Content>
-            </Select.Positioner>
-          </Portal>
-          <Select.HiddenSelect />
-        </Select.Root>
-        </Field>
-        <Field label={translate["panel.type"]()} required>
-        <Select.Root
-          collection={typeCollection}
-          value={[ctx.spy(editStoreItemState.type)]}
-          onValueChange={({ value }) => editStoreItemState.type(ctx, value[0])}
-          className="flex flex-col gap-1 w-full"
-        >
-          <Select.Control className={selectVariant.control()}>
-            <Select.Trigger className={selectVariant.trigger()}>
-              <Select.ValueText className="border border-neutral-800 h-8 px-4">
-                {typeTitle}
-              </Select.ValueText>
-            </Select.Trigger>
-            <div className={selectVariant.indicators()}>
-              <Select.ClearTrigger className={selectVariant.clearTrigger()}>
-                <Icon name="sprite:x" className="size-5" />
-              </Select.ClearTrigger>
-              <Select.Indicator className={selectVariant.indicator()}>
-                <Icon name="sprite:selector" className="size-5" />
-              </Select.Indicator>
-            </div>
-          </Select.Control>
-          <Portal>
-            <Select.Positioner>
-              <Select.Content className={selectVariant.content()} style={selectContentBaseStyle}>
-                <Select.ItemGroup className={selectVariant.itemGroup()}>
-                  {TYPE_ITEMS.map((item) => (
-                    <Select.Item key={item.value} item={item} className={selectVariant.item()}>
-                      <Select.ItemText className={selectVariant.itemText()}>
-                        {item.title}
-                      </Select.ItemText>
-                      <Select.ItemIndicator className={selectVariant.itemIndicator()}>
-                        <Icon name="sprite:check" className="size-4" />
-                      </Select.ItemIndicator>
-                    </Select.Item>
-                  ))}
-                </Select.ItemGroup>
-              </Select.Content>
-            </Select.Positioner>
-          </Portal>
-          <Select.HiddenSelect />
-        </Select.Root>
-        </Field>
-      </div>
-      <div className="flex flex-col gap-4 rounded-lg border border-neutral-800 w-full p-2">
-        <EditorMenuBar editor={editor} />
-        <EditorContent editor={editor} />
-      </div>
-      <div className="flex flex-col gap-1 items-end">
-        <Button
-          onClick={() => {
-            editStoreItemAttemptedAtom(ctx, true)
-            if (validation.valid) editStoreItem.submit(ctx, data.id)
-          }}
-          disabled={ctx.spy(editStoreItem.submit.statusesAtom).isPending || imageUploading}
-          className="bg-neutral-50 text-neutral-950 font-semibold text-lg"
-        >
-          {translate["panel.apply"]()}</Button>
-        {attempted && !validation.valid && (
-          <span className="text-[11px] text-red">
-            {translate["panel.fill-in-the-required-fields"]()}{Object.keys(validation.errors).join(", ")}
-          </span>
-        )}
-      </div>
     </div>
   )
 }, "EditItem")
 
 
-const StoreItem = reatomComponent<StoreItemProps>(({ ctx, imageUrl, description, title, id, ...base }) => {
+const StoreItem = reatomComponent<AdminStoreItem>(({ ctx, imageUrl, description, title, id, gameplay_impact, sellable_for_fiat, ...base }) => {
   const item = {
-    imageUrl, description, title, id, ...base
+    imageUrl, description, title, id, gameplay_impact, sellable_for_fiat, ...base
   }
+  const visibilityLabel = sellable_for_fiat
+    ? translate["panel.on-sale"]()
+    : translate["panel.hidden-in-store"]()
+  const typeLabel = TYPE_ITEMS.find((item) => item.value === base.type)?.title ?? base.type
+  const impactLabel = impactTitle(gameplay_impact)
+  const badges = (
+    <div className="flex flex-wrap items-center gap-1">
+      <span className="rounded-md bg-neutral-800 px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-neutral-300">
+        {typeLabel}
+      </span>
+      <span className="rounded-md bg-neutral-800 px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-neutral-400">
+        {impactLabel}
+      </span>
+      <span className={cn(
+        "rounded-md px-1.5 py-0.5 text-[10px] uppercase tracking-wide",
+        sellable_for_fiat ? "bg-green-950 text-green-300" : "bg-neutral-800 text-neutral-500",
+      )}>
+        {visibilityLabel}
+      </span>
+    </div>
+  )
 
   const permissions = ctx.spy(currentUserState.perms)
   const canCreate = permissions.includes("store.item.create")
@@ -580,48 +718,50 @@ const StoreItem = reatomComponent<StoreItemProps>(({ ctx, imageUrl, description,
   const canDelete = permissions.includes("store.item.delete")
 
   return (
-    <div
-      className="
-        flex items-center border border-neutral-800 gap-2 sm:gap-4 justify-between
-        px-2 sm:px-4 py-2 w-full h-18 rounded-lg
-      "
-    >
-      <div className="flex min-w-0 items-center gap-2 overflow-hidden">
+    <div className="flex w-full flex-col gap-2 rounded-lg border border-neutral-800 px-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-4">
+      <div className="flex min-w-0 flex-1 items-center gap-3">
         <img
           src={imageUrl}
           alt=""
           className="hidden size-10 min-h-10 min-w-10 rounded-lg bg-neutral-800 object-contain sm:block"
         />
-        <div className="flex min-w-0 w-full flex-col">
-          <Typography className="text-nowrap truncate ">
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <Typography className="truncate">
             {title}
           </Typography>
-          <Typography className='text-neutral-400 text-sm text-nowrap truncate'>
+          <Typography color="gray" className="truncate text-sm">
             {description}
           </Typography>
+          <div className="mt-1 flex flex-wrap items-center gap-2 sm:hidden">
+            <span className="text-xs font-semibold tabular-nums">
+              {base.price} {getCurrencyTitle(ctx, base.currency)}
+            </span>
+            {badges}
+          </div>
         </div>
       </div>
-      <div className="hidden shrink-0 flex-col items-end gap-0.5 sm:flex">
+      <div className="hidden shrink-0 flex-col items-end gap-1 sm:flex">
         <span className="text-sm font-semibold tabular-nums">
           {base.price} {getCurrencyTitle(ctx, base.currency)}
         </span>
-        <span className="rounded-md bg-neutral-800 px-1.5
-          py-0.5 text-[10px] uppercase tracking-wide text-neutral-400">
-          {TYPE_ITEMS.find((item) => item.value === base.type)?.title ?? base.type}
-        </span>
+        {badges}
       </div>
-      <div className="flex items-center gap-2 h-full w-fit">
-        <div className="flex items-center border border-neutral-800 p-1 rounded-lg gap-1">
+      <div className="flex shrink-0 items-center justify-end gap-2">
+        <div className="flex items-center gap-1 rounded-lg border border-neutral-800 p-1">
           <LinkButton
             link={createLink("store", id)}
+            label={translate["panel.open-the-preview"]()}
           />
           {canUpdate && (
             <EditButton
+              aria-label={translate["panel.edit"]()}
+              title={translate["panel.edit"]()}
               onClick={() => storeState.openEdit(ctx, id)}
             />
           )}
           {canCreate && canUpdate && (
             <Button
+              aria-label={translate["panel.duplicate"]()}
               className="p-0! h-6! w-6! aspect-square bg-neutral-800 hover:bg-neutral-700"
               title={translate["panel.duplicate"]()}
               onClick={() => duplicateStoreItem(ctx, id)}
@@ -631,6 +771,8 @@ const StoreItem = reatomComponent<StoreItemProps>(({ ctx, imageUrl, description,
           )}
           {canDelete && (
             <DeleteButton
+              aria-label={translate["panel.delete"]()}
+              title={translate["panel.delete"]()}
               onClick={() => deleteStoreItem.before(ctx, item)}
             />
           )}
@@ -739,9 +881,11 @@ export const Wrapper = reatomComponent<PropsWithChildren>(({ ctx, children }) =>
 
 
 const STORE_CATEGORIES: { value: AdminStoreItemsParams["category"], title: () => string }[] = [
-  { value: "all", title: translate["panel.all"] },
+  { value: "all", title: translate["panel.all-categories"] },
   { value: "donate", title: translate["panel.donation"] },
   { value: "event", title: translate["panel.event"] },
+  { value: "cosmetic", title: translate["panel.cosmetic"] },
+  { value: "kit", title: translate["panel.kit"] },
 ]
 
 export const StoreFilters = reatomComponent(({ ctx }) => {
@@ -750,7 +894,7 @@ export const StoreFilters = reatomComponent(({ ctx }) => {
   const searchQuery = ctx.spy(storeState.searchQuery)
 
   const wallets: { value: AdminStoreItemsParams["wallet"], title: string }[] = [
-    { value: "ALL", title: translate["panel.all"]() },
+    { value: "ALL", title: translate["panel.all-wallets"]() },
     ...CURRENCY_ITEMS(ctx).map((item) => ({
       value: item.value as AdminStoreItemsParams["wallet"],
       title: item.title,

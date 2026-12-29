@@ -191,6 +191,7 @@
         "title": "Подтверждение входа",
         "description": "Введи код из приложения-аутентификатора.",
         "label": "Код",
+        "remember-device": "Запомнить это устройство на 30 дней",
         "submit": "Подтвердить",
         "back": "Назад",
         "invalid": "Неверный код"
@@ -670,7 +671,9 @@
         "variants": {
           "all": "Все",
           "donate": "Привилегии",
-          "event": "Ивенты"
+          "event": "Ивенты",
+          "cosmetic": "Косметика",
+          "kit": "Киты"
         }
       },
       "wallet": {
@@ -1195,9 +1198,39 @@
       "title": "Выйти"
     },
     "title": "Настройки",
-    "security": {
-      "title": "Безопасность",
-      "notice": {
+  "security": {
+    "title": "Безопасность",
+    "notifications": {
+      "title": "Уведомления безопасности",
+      "description": "Последние входы и изменения настроек безопасности. События хранятся 90 дней.",
+      "unread": "Новое",
+      "unread-count": "Новых событий безопасности: {count}",
+      "banner-description": "Проверьте последние входы и изменения безопасности в настройках аккаунта.",
+      "open": "Открыть настройки безопасности",
+      "mark-all-read": "Отметить все прочитанными",
+      "mark-read": "Отметить прочитанным",
+      "load-error": "Не удалось загрузить уведомления безопасности.",
+      "empty": "Событий безопасности пока нет.",
+      "client-web": "Веб-приложение",
+      "client-launcher": "Лаунчер",
+      "type-new-login": "Новый вход",
+      "type-lockout": "Вход временно заблокирован",
+      "type-password-changed": "Пароль изменён",
+      "type-password-reset": "Пароль сброшен по фразе восстановления",
+      "type-two-factor-enabled": "Двухфакторная аутентификация включена",
+      "type-two-factor-disabled": "Двухфакторная аутентификация отключена",
+      "type-recovery-phrase-created": "Фраза восстановления создана",
+      "type-session-revoked": "Сессия завершена",
+      "detail-new-login": "{device} · {ip}",
+      "detail-lockout": "Контекст: {context} · {ip}",
+      "detail-password-changed": "Все сессии и доверенные устройства отозваны · {ip}",
+      "detail-password-reset": "2FA, резервные коды и доверенные устройства очищены · {ip}",
+      "detail-two-factor-enabled": "Доверенные устройства сброшены · {ip}",
+      "detail-two-factor-disabled": "Защита 2FA снята · {ip}",
+      "detail-recovery-phrase-created": "Создана новая фраза восстановления · {ip}",
+      "detail-session-revoked": "Сессия завершена · {ip}"
+    },
+    "notice": {
         "both-title": "Аккаунт защищён только паролем",
         "both-description": "Включите 2FA и создайте фразу восстановления - так доступ не потеряется, даже если вы забудете пароль.",
         "recovery-title": "Нет фразы восстановления",
@@ -1279,7 +1312,16 @@
         "error-code": "Неверный код 2FA или резервный код.",
         "error-many": "Слишком много попыток, попробуйте позже.",
         "error-generic": "Не удалось создать фразу. Попробуйте ещё раз.",
-        "load-error": "Не удалось загрузить статус фразы."
+        "load-error": "Не удалось загрузить статус фразы.",
+        "confirm": {
+          "title": "Подтвердите фразу",
+          "description": "Введите три указанных слова из сохранённой фразы, чтобы подтвердить, что вы её сохранили.",
+          "label": "Слово №{position}",
+          "continue": "Продолжить",
+          "submit": "Завершить",
+          "back": "Назад к фразе",
+          "mismatch": "Слова не совпадают с фразой. Проверьте написание и попробуйте снова."
+        }
       }
     },
     "errors": {
@@ -1322,6 +1364,11 @@
     "rules-hint": "Перед обращением"
   },
   "home": {
+    "staff-two-factor": {
+      "title": "Для доступа к панели нужна двухфакторная аутентификация",
+      "description": "Включи 2FA в настройках безопасности, чтобы открыть системную панель.",
+      "action": "Открыть настройки безопасности"
+    },
     "hero": {
       "welcome": "С возвращением",
       "brand": "Biomebay",
@@ -1582,7 +1629,10 @@
     "command-starts": "Команда должна начинаться с {parents}",
     "price": "Цена должна быть целым числом",
     "title-required": "Укажите название",
-    "value-required": "Укажите значение"
+    "value-required": "Укажите значение",
+    "store-item-advantage": "Товар с влиянием на геймплей нельзя продавать",
+    "store-item-currency": "Продавать можно только товары за BELKOIN",
+    "store-item-kit": "Преимущество допустимо только для китов"
   },
   "panel": {
     "resourcepacks": "Ресурспаки",
@@ -1699,6 +1749,9 @@
     "add": "Добавить",
     "add-a-rate": "Добавить курс",
     "donation": "Донат",
+    "cosmetic": "Косметика",
+    "kit": "Киты",
+    "kit-policy-hint": "Преимущество допустимо только для китов с нейтральным содержимым; максимум 16 китов.",
     "available": "доступен",
     "available-permissions": "Доступные разрешения",
     "available-roles": "Доступные роли",
@@ -1983,6 +2036,14 @@
     "item-updated": "Товар обновлён",
     "item-created": "Товар создан",
     "item-deleted": "Товар удален",
+    "gameplay-impact": "Влияние на геймплей",
+    "gameplay-impact-none": "Нет",
+    "gameplay-impact-cosmetic": "Косметика",
+    "gameplay-impact-advantage": "Преимущество",
+    "sellable-for-fiat": "Доступен для продажи",
+    "sellable-compliance-hint": "Доступно только для BELKOIN и товаров без влияния на геймплей (none/cosmetic).",
+    "on-sale": "В продаже",
+    "hidden-in-store": "Скрыт",
     "tokens-player-and-value-the-command-runs-from-th": "Токены {player} и {value}; команда выполняется от консоли",
     "kills": "Убийства",
     "remove": "Убрать",
@@ -2047,6 +2108,7 @@
     "servers-flags-hint": "«Для игры» пускает игроков в лаунчер. «Скрыт из списков» убирает сервер из всех списков, включая сайт; это отдельный флаг.",
     "servers-content": "Контент серверов",
     "anticheat": "Античит",
+    "anticheat.note": "Флаги GrimAC приходят с серверных проверок. Аттестация клиента — отдельный слой: она подтверждает происхождение от лаунчера и ожидаемый список модов, не является DRM или полноценным античитом и может быть подделана модифицированным клиентом.",
     "anticheat.nickname": "Игрок",
     "anticheat.check": "Проверка",
     "anticheat.server": "Сервер",
@@ -2116,7 +2178,24 @@
       "users": "Поиск, роли и ограничения игроков"
     },
     "application": "Приложение",
-    "category": "Категория"
+    "category": "Категория",
+    "all-categories": "Все категории",
+    "all-wallets": "Все валюты",
+    "security-title": "Безопасность аккаунта",
+    "security-enabled": "Включено",
+    "security-disabled": "Выключено",
+    "security-recovery": "Фраза восстановления",
+    "security-active": "Активно",
+    "security-backup-codes": "Резервных кодов",
+    "security-sessions": "Активные сессии",
+    "security-devices": "Доверенные устройства",
+    "security-events": "События безопасности",
+    "security-no-sessions": "Нет активных сессий",
+    "security-no-devices": "Нет доверенных устройств",
+    "security-no-events": "Событий нет",
+    "security-password-updated": "Пароль обновлён",
+    "security-last-seen": "Последняя активность",
+    "security-expires": "Истекает"
   },
   "payments": {
     "topup": {

@@ -12,7 +12,7 @@ import { withSearchParamsPersist } from '@reatom/url';
 import { withSsr } from "@/shared/models/ssr"
 import { pageState } from "@/shared/models/page-context.model"
 
-type StoreCategory = "donate" | "event" | "all"
+type StoreCategory = "donate" | "event" | "cosmetic" | "kit" | "all"
 type StoreWallet = "CHARISM" | "BELKOIN" | "ALL"
 
 // TODO: replace to generated types
@@ -65,7 +65,7 @@ export const storeItems = atom(null, "storeItems").pipe(
 
       const ctx = createCtx();
 
-      const category = (pageCtx.urlParsed.search["c"] ?? "all") as "all" | "donate" | "event"
+      const category = (pageCtx.urlParsed.search["c"] ?? "all") as "all" | "donate" | "event" | "cosmetic" | "kit"
       const wallet = (pageCtx.urlParsed.search["w"] ?? "ALL") as "CHARISM" | "BELKOIN" | "ALL"
       const searchQuery = pageCtx.urlParsed.search["sq"] ?? undefined;
 

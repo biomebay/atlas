@@ -15,15 +15,25 @@ import { translate } from "@/shared/locales/helpers"
 
 const cardClass = "rounded-xl bg-neutral-900 p-4 sm:p-5"
 
-const itemCategory = (item: StoreItemData): "donate" | "event" | "all" =>
-  item.type === "donate" || item.type === "event" ? item.type : "all"
+const itemCategory = (item: StoreItemData): "donate" | "event" | "cosmetic" | "kit" | "all" =>
+  item.type === "donate" || item.type === "event" || item.type === "cosmetic" || item.type === "kit"
+    ? item.type
+    : "all"
 
-const itemTypeLabel = (item: StoreItemData) =>
-  item.type === "donate"
-    ? translate["store.filters.type.variants.donate"]()
-    : item.type === "event"
-      ? translate["store.filters.type.variants.event"]()
-      : item.type
+const itemTypeLabel = (item: StoreItemData) => {
+  switch (item.type) {
+    case "donate":
+      return translate["store.filters.type.variants.donate"]()
+    case "event":
+      return translate["store.filters.type.variants.event"]()
+    case "cosmetic":
+      return translate["store.filters.type.variants.cosmetic"]()
+    case "kit":
+      return translate["store.filters.type.variants.kit"]()
+    default:
+      return item.type
+  }
+}
 
 const Breadcrumbs = reatomComponent(({ ctx }) => {
   const data = ctx.spy(storeItemState.data)

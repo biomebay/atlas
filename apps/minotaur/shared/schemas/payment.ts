@@ -3,7 +3,12 @@ import * as z from "zod";
 import { editorFieldSchema } from "./news";
 import { translate } from "@/shared/locales/helpers"
 
-export const STORE_TYPES = ["donate", "event"] as const;
+export const GAMEPLAY_IMPACTS = ["none", "cosmetic", "advantage"] as const;
+export type GameplayImpact = (typeof GAMEPLAY_IMPACTS)[number];
+
+export const STORE_TYPES = ["donate", "event", "cosmetic", "kit"] as const;
+
+export const STORE_KIT_LIMIT = 16;
 
 export const STORE_COMMAND_PARENTS = ["lp", "sudo", "cmi", "p"] as const;
 
@@ -51,6 +56,8 @@ export const storeItemSchema = z.object({
 	value: z.string().trim().min(1),
 	currency: z.string(),
 	price: z.number().int().nonnegative(),
+	gameplay_impact: z.enum(GAMEPLAY_IMPACTS),
+	sellable_for_fiat: z.boolean(),
 	content: editorFieldSchema,
 });
 

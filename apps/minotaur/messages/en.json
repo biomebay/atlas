@@ -191,6 +191,7 @@
         "title": "Two-factor check",
         "description": "Enter the code from your authenticator app.",
         "label": "Code",
+        "remember-device": "Remember this device for 30 days",
         "submit": "Confirm",
         "back": "Back",
         "invalid": "Invalid code"
@@ -670,7 +671,9 @@
         "variants": {
           "all": "All",
           "donate": "Ranks",
-          "event": "Events"
+          "event": "Events",
+          "cosmetic": "Cosmetics",
+          "kit": "Kits"
         }
       },
       "wallet": {
@@ -1195,9 +1198,39 @@
       "title": "Log out"
     },
     "title": "Settings",
-    "security": {
-      "title": "Security",
-      "notice": {
+  "security": {
+    "title": "Security",
+    "notifications": {
+      "title": "Security notifications",
+      "description": "Recent sign-ins and account security changes. Events are kept for 90 days.",
+      "unread": "New",
+      "unread-count": "{count} new security events",
+      "banner-description": "Review recent sign-ins and security changes in your account settings.",
+      "open": "Open security settings",
+      "mark-all-read": "Mark all as read",
+      "mark-read": "Mark as read",
+      "load-error": "Could not load security notifications.",
+      "empty": "No security events yet.",
+      "client-web": "Web app",
+      "client-launcher": "Launcher",
+      "type-new-login": "New sign-in",
+      "type-lockout": "Sign-in temporarily locked",
+      "type-password-changed": "Password changed",
+      "type-password-reset": "Password reset via recovery phrase",
+      "type-two-factor-enabled": "Two-factor authentication enabled",
+      "type-two-factor-disabled": "Two-factor authentication disabled",
+      "type-recovery-phrase-created": "Recovery phrase created",
+      "type-session-revoked": "Session revoked",
+      "detail-new-login": "{device} · {ip}",
+      "detail-lockout": "Context: {context} · {ip}",
+      "detail-password-changed": "All sessions and trusted devices were revoked · {ip}",
+      "detail-password-reset": "2FA, backup codes and trusted devices were cleared · {ip}",
+      "detail-two-factor-enabled": "Trusted devices were reset · {ip}",
+      "detail-two-factor-disabled": "2FA protection was removed · {ip}",
+      "detail-recovery-phrase-created": "A new recovery phrase was generated · {ip}",
+      "detail-session-revoked": "Session revoked · {ip}"
+    },
+    "notice": {
         "both-title": "Account protected by password only",
         "both-description": "Enable 2FA and create a recovery phrase so you do not lose access even if you forget your password.",
         "recovery-title": "No recovery phrase",
@@ -1279,7 +1312,16 @@
         "error-code": "Wrong 2FA or backup code.",
         "error-many": "Too many attempts, try again later.",
         "error-generic": "Could not create the phrase. Try again.",
-        "load-error": "Could not load the recovery phrase status."
+        "load-error": "Could not load the recovery phrase status.",
+        "confirm": {
+          "title": "Confirm the phrase",
+          "description": "Enter the three requested words from your saved phrase to confirm you saved it.",
+          "label": "Word #{position}",
+          "continue": "Continue",
+          "submit": "Finish",
+          "back": "Back to the phrase",
+          "mismatch": "The words do not match the phrase. Check the spelling and try again."
+        }
       }
     },
     "errors": {
@@ -1322,6 +1364,11 @@
     "rules-hint": "Before contacting"
   },
   "home": {
+    "staff-two-factor": {
+      "title": "Two-factor authentication is required for the panel",
+      "description": "Enable 2FA in security settings to open the staff panel.",
+      "action": "Open security settings"
+    },
     "hero": {
       "welcome": "Welcome back",
       "brand": "Biomebay",
@@ -1582,7 +1629,10 @@
     "command-starts": "The command must start with {parents}",
     "price": "Price must be a whole number",
     "title-required": "Enter a title",
-    "value-required": "Enter a value"
+    "value-required": "Enter a value",
+    "store-item-advantage": "Items with gameplay advantage cannot be sold",
+    "store-item-currency": "Only BELKOIN items can be sold",
+    "store-item-kit": "Advantage is allowed only for kits"
   },
   "panel": {
     "resourcepacks": "Resource packs",
@@ -1699,6 +1749,9 @@
     "add": "Add",
     "add-a-rate": "Add a rate",
     "donation": "Donation",
+    "cosmetic": "Cosmetics",
+    "kit": "Kits",
+    "kit-policy-hint": "Advantage is allowed only for neutral-content kits; at most 16 kits.",
     "available": "available",
     "available-permissions": "Available permissions",
     "available-roles": "Available roles",
@@ -1983,6 +2036,14 @@
     "item-updated": "Item updated",
     "item-created": "Item created",
     "item-deleted": "Item deleted",
+    "gameplay-impact": "Gameplay impact",
+    "gameplay-impact-none": "None",
+    "gameplay-impact-cosmetic": "Cosmetic",
+    "gameplay-impact-advantage": "Advantage",
+    "sellable-for-fiat": "Available for sale",
+    "sellable-compliance-hint": "Only available for BELKOIN items without gameplay advantage (none/cosmetic).",
+    "on-sale": "On sale",
+    "hidden-in-store": "Hidden",
     "tokens-player-and-value-the-command-runs-from-th": "Tokens {player} and {value}; the command runs from the console",
     "kills": "Kills",
     "remove": "Remove",
@@ -2047,6 +2108,7 @@
     "servers-flags-hint": "\"For play\" lets players into the launcher. \"Hidden from lists\" removes the server from every list, the site included; it is a separate flag.",
     "servers-content": "Server content",
     "anticheat": "Anticheat",
+    "anticheat.note": "GrimAC flags come from server-side checks. Client attestation is separate: it confirms launcher provenance and the expected mod list, is not DRM or full anticheat, and can be spoofed by a modified client.",
     "anticheat.nickname": "Player",
     "anticheat.check": "Check",
     "anticheat.server": "Server",
@@ -2116,7 +2178,24 @@
       "users": "Search, roles and player restrictions"
     },
     "application": "Application",
-    "category": "Category"
+    "category": "Category",
+    "all-categories": "All categories",
+    "all-wallets": "All wallets",
+    "security-title": "Account security",
+    "security-enabled": "Enabled",
+    "security-disabled": "Disabled",
+    "security-recovery": "Recovery phrase",
+    "security-active": "Active",
+    "security-backup-codes": "Backup codes",
+    "security-sessions": "Active sessions",
+    "security-devices": "Trusted devices",
+    "security-events": "Security events",
+    "security-no-sessions": "No active sessions",
+    "security-no-devices": "No trusted devices",
+    "security-no-events": "No events",
+    "security-password-updated": "Password updated",
+    "security-last-seen": "Last seen",
+    "security-expires": "Expires"
   },
   "payments": {
     "topup": {

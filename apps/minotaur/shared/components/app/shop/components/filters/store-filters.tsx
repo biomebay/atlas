@@ -19,6 +19,8 @@ const FILTERS = [
       { value: "all", label: "store.filters.type.variants.all" },
       { value: "donate", label: "store.filters.type.variants.donate" },
       { value: "event", label: "store.filters.type.variants.event" },
+      { value: "cosmetic", label: "store.filters.type.variants.cosmetic" },
+      { value: "kit", label: "store.filters.type.variants.kit" },
     ],
   },
   {

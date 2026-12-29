@@ -1,4 +1,9 @@
-import { storeItemCreateSchema } from '@/shared/schemas/store';
+import {
+  getStoreItemComplianceError,
+  getStoreItemComplianceMessage,
+  storeItemBaseSchema,
+  storeItemCreateSchema,
+} from '@/shared/schemas/store';
 import { logError } from "@/shared/lib/log";
 import { action, atom, type AtomState, withErrorAtom } from "@reatom/framework";
 import {
@@ -20,21 +25,30 @@ import { isError } from '@/shared/lib/utils';
 
 type CreateItemStoreSchema = z.infer<typeof storeItemCreateSchema>
 
+export type AdminStoreItem = StoreItem & {
+  gameplay_impact: "none" | "cosmetic" | "advantage"
+  sellable_for_fiat: boolean
+}
+
 export type AdminStoreItemsParams = {
-  category: "all" | "donate" | "event"
+  category: "all" | "donate" | "event" | "cosmetic" | "kit"
   wallet: "ALL" | "CHARISM" | "BELKOIN"
   searchQuery?: string
   endCursor?: string
 }
 
-/** Admin page size; same payload as the shop. */
-async function getAdminStoreItems(params: AdminStoreItemsParams) {
-  return client.get("/privated/store/item/list", {
+type AdminStoreItemsPayload = Omit<NonNullable<StoreItemsPayload>, "data"> & {
+  data: AdminStoreItem[]
+}
+
+/** Admin page size; the API returns hidden/legacy items and compliance fields too. */
+async function getAdminStoreItems(params: AdminStoreItemsParams): Promise<AdminStoreItemsPayload> {
+  return client.raw.get<AdminStoreItemsPayload>("/privated/store/item/list", {
     params: { query: params },
   })
 }
 
-type StoreItemsPage = NonNullable<StoreItemsPayload>
+type StoreItemsPage = AdminStoreItemsPayload
 
 export const createStoreItemState = atom(null, "createStoreItemState").pipe(
   withAssign((_, name) => ({
@@ -43,13 +57,15 @@ export const createStoreItemState = atom(null, "createStoreItemState").pipe(
     imgUrl: atom<Nullable<CreateItemStoreSchema["imageUrl"]>>(null, `${name}.imgUrl`).pipe(withReset()),
     imageUploading: atom(false, `${name}.imageUploading`),
     imageError: atom<Nullable<string>>(null, `${name}.imageError`),
-    currency: atom<CreateItemStoreSchema["currency"]>("CHARISM", `${name}.currency`).pipe(withReset()),
+    currency: atom<CreateItemStoreSchema["currency"]>("BELKOIN", `${name}.currency`).pipe(withReset()),
     value: atom<Nullable<CreateItemStoreSchema["value"]>>(null, `${name}.value`).pipe(withReset()),
     content: atom<JSONContent>({}, `${name}.content`).pipe(withReset()),
     price: atom<CreateItemStoreSchema["price"]>("0", `${name}.price`).pipe(withReset()),
     command: atom<CreateItemStoreSchema["command"]>("", `${name}.command`).pipe(withReset()),
     refundCmd: atom<Nullable<CreateItemStoreSchema["refund_cmd"]>>(null, `${name}.refundCmd`).pipe(withReset()),
-    type: atom<CreateItemStoreSchema["type"]>("donate", `${name}.type`).pipe(withReset())
+    type: atom<CreateItemStoreSchema["type"]>("donate", `${name}.type`).pipe(withReset()),
+    gameplayImpact: atom<CreateItemStoreSchema["gameplay_impact"]>("none", `${name}.gameplayImpact`).pipe(withReset()),
+    sellableForFiat: atom<CreateItemStoreSchema["sellable_for_fiat"]>(false, `${name}.sellableForFiat`).pipe(withReset()),
   }))
 )
 export const createStoreItemBodyAtom = atom((ctx) => ({
@@ -63,6 +79,8 @@ export const createStoreItemBodyAtom = atom((ctx) => ({
   command: ctx.spy(createStoreItemState.command),
   refund_cmd: ctx.spy(createStoreItemState.refundCmd),
   type: ctx.spy(createStoreItemState.type),
+  gameplay_impact: ctx.spy(createStoreItemState.gameplayImpact),
+  sellable_for_fiat: ctx.spy(createStoreItemState.sellableForFiat),
 }), "createStoreItemBody")
 
 /** Field-level errors; the API validates again. */
@@ -95,6 +113,8 @@ export const createStoreItem = atom(null, "createStoreItem").pipe(
       createStoreItemState.command.reset(ctx)
       createStoreItemState.refundCmd.reset(ctx)
       createStoreItemState.type.reset(ctx)
+      createStoreItemState.gameplayImpact.reset(ctx)
+      createStoreItemState.sellableForFiat.reset(ctx)
     }),
     uploadImage: reatomAsync(async (_ctx, file: File) => {
       const form = new FormData()
@@ -139,7 +159,7 @@ export const createStoreItem = atom(null, "createStoreItem").pipe(
 )
 
 export const duplicateStoreItem = reatomAsync(async (_, id: number) => {
-  return await client.raw.get<StoreItem>("/privated/store/item/{id}", {
+  return await client.raw.get<AdminStoreItem>("/privated/store/item/{id}", {
     params: { path: { id } }
   })
 }, {
@@ -156,7 +176,10 @@ export const duplicateStoreItem = reatomAsync(async (_, id: number) => {
     createStoreItemState.price(ctx, String(item.price))
     createStoreItemState.command(ctx, item.command ?? "")
     createStoreItemState.refundCmd(ctx, item.refund_cmd ?? null)
-    createStoreItemState.type(ctx, item.type)
+    createStoreItemState.type(ctx, item.type as AtomState<typeof createStoreItemState.type>)
+    createStoreItemState.gameplayImpact(ctx, item.gameplay_impact)
+    // A duplicate must never go live automatically.
+    createStoreItemState.sellableForFiat(ctx, false)
     storeState.openCreate(ctx)
   },
   onReject: (_, e) => {
@@ -193,7 +216,7 @@ export const deleteStoreItem = atom(null, "deleteStoreItem").pipe(
   }))
 )
 
-export const itemToEditAtom = atom<StoreItem | null>(null).pipe(withReset())
+export const itemToEditAtom = atom<AdminStoreItem | null>(null).pipe(withReset())
 export const editStoreItemAttemptedAtom = atom(false, "editStoreItemAttempted")
 
 export const editStoreItemState = atom(null, "editStoreItemState").pipe(
@@ -203,13 +226,15 @@ export const editStoreItemState = atom(null, "editStoreItemState").pipe(
     imageUrl: atom<string>("", `${name}.imageUrl`),
     imageUploading: atom(false, `${name}.imageUploading`),
     imageError: atom<string | null>(null, `${name}.imageError`),
-    currency: atom<string>("CHARISM", `${name}.currency`),
+    currency: atom<string>("BELKOIN", `${name}.currency`),
     value: atom<string>("", `${name}.value`),
     content: atom<JSONContent>({}, `${name}.content`),
     price: atom<string>("0", `${name}.price`),
     command: atom<string>("", `${name}.command`),
     refundCmd: atom<string | null>(null, `${name}.refundCmd`),
-    type: atom<string>("event", `${name}.type`)
+    type: atom<string>("event", `${name}.type`),
+    gameplayImpact: atom<"none" | "cosmetic" | "advantage">("none", `${name}.gameplayImpact`),
+    sellableForFiat: atom(false, `${name}.sellableForFiat`),
   }))
 )
 
@@ -224,26 +249,41 @@ export const editStoreItemBodyAtom = atom((ctx) => ({
   command: ctx.spy(editStoreItemState.command),
   refund_cmd: ctx.spy(editStoreItemState.refundCmd),
   type: ctx.spy(editStoreItemState.type),
+  gameplay_impact: ctx.spy(editStoreItemState.gameplayImpact),
+  sellable_for_fiat: ctx.spy(editStoreItemState.sellableForFiat),
 }), "editStoreItemBody")
 
 /** Same rules as create; the API validates again. */
 export const editStoreItemValidationAtom = atom((ctx) => {
-  const result = storeItemCreateSchema.safeParse(ctx.spy(editStoreItemBodyAtom))
+  const previous = ctx.spy(itemToEditAtom)
+  const result = storeItemBaseSchema.safeParse(ctx.spy(editStoreItemBodyAtom))
   const errors: Record<string, string> = {}
+  let valid = result.success
 
   if (!result.success) {
     for (const issue of result.error.issues) {
       const key = String(issue.path[0] ?? "")
       if (key && !errors[key]) errors[key] = issue.message
     }
+  } else {
+    const complianceError = getStoreItemComplianceError(
+      result.data,
+      previous ? { type: previous.type, gameplay_impact: previous.gameplay_impact } : undefined,
+    )
+
+    if (complianceError) {
+      valid = false
+      errors[complianceError === "kit" ? "gameplay_impact" : "sellable_for_fiat"] =
+        getStoreItemComplianceMessage(complianceError)
+    }
   }
 
-  return { valid: result.success, errors }
+  return { valid, errors }
 }, "editStoreItemValidation")
 
 export const editStoreItem = atom(null, "editStoreItem").pipe(
   withAssign((_, name) => ({
-    load: action((ctx, item: StoreItem) => {
+    load: action((ctx, item: AdminStoreItem) => {
       editStoreItemState.title(ctx, item.title)
       editStoreItemState.description(ctx, item.description ?? null)
       editStoreItemState.imageUrl(ctx, item.imageUrl)
@@ -256,6 +296,8 @@ export const editStoreItem = atom(null, "editStoreItem").pipe(
       editStoreItemState.command(ctx, item.command ?? "")
       editStoreItemState.refundCmd(ctx, item.refund_cmd ?? null)
       editStoreItemState.type(ctx, item.type)
+      editStoreItemState.gameplayImpact(ctx, item.gameplay_impact)
+      editStoreItemState.sellableForFiat(ctx, item.sellable_for_fiat)
       editStoreItemAttemptedAtom(ctx, false)
     }),
     uploadImage: reatomAsync(async (_, file: File) => {
@@ -289,6 +331,8 @@ export const editStoreItem = atom(null, "editStoreItem").pipe(
         { field: "value", value: ctx.get(editStoreItemState.value) },
         { field: "currency", value: ctx.get(editStoreItemState.currency) },
         { field: "price", value: Number(ctx.get(editStoreItemState.price)) },
+        { field: "gameplay_impact", value: ctx.get(editStoreItemState.gameplayImpact) },
+        { field: "sellable_for_fiat", value: ctx.get(editStoreItemState.sellableForFiat) },
         { field: "content", value: ctx.get(editStoreItemState.content) },
       ]
 
@@ -391,7 +435,7 @@ storeState.editId.onChange(async (ctx, id) => {
   if (id === null) return
 
   const item = await client.raw
-    .get<StoreItem>("/privated/store/item/{id}", { params: { path: { id } } })
+    .get<AdminStoreItem>("/privated/store/item/{id}", { params: { path: { id } } })
     .catch(() => null)
 
   if (!item) {

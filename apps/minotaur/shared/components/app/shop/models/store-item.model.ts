@@ -1,4 +1,7 @@
-import { reatomAsync, withDataAtom, withInit, withReset, withStatusesAtom } from "@reatom/framework";
+import {
+  reatomAsync,
+  withDataAtom, withInit, withReset, withStatusesAtom
+} from "@reatom/framework";
 import { atom } from "@reatom/framework";
 import { client } from "@/shared/lib/client-wrapper";
 import { withSsr } from "@/shared/models/ssr";
@@ -48,7 +51,7 @@ appState.current.isMobile.onChange((ctx, state) => {
 })
 
 export type RelatedItemsParams = {
-  category: "donate" | "event" | "all"
+  category: "donate" | "event" | "cosmetic" | "kit" | "all"
   wallet: string
   excludeId: number
 }

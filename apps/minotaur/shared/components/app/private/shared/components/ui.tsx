@@ -47,11 +47,14 @@ export const EditButton = ({ className, ...props }: ButtonProps) => {
     </Button>
   )
 }
-export const LinkButton = ({ link }: { link: string }) => {
+export const LinkButton = ({ link, label }: { link: string; label?: string }) => {
   return (
     <Link
       href={link}
       target="_blank"
+      rel="noopener noreferrer"
+      aria-label={label}
+      title={label}
       className={buttonVariant({ className: "flex items-center justify-center rounded-xl" })}
     >
       <Icon name="sprite:arrow-right" className="size-4 -rotate-45" />
